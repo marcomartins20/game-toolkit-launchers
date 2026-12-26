@@ -1,41 +1,66 @@
-﻿﻿# The Chronicles of Riddick Launcher 1.0 · SkyforgerPT
+# The Chronicles of Riddick Toolkit Launcher 1.1 by SkyforgerPT
 
-Both campaigns, ultrawide, borderless mode, SDL controller fallback and startup checks. This release brings a Windows 11 interface built with WinUI 3, game-specific colors, Mica and animated navigation.
+[Download the Windows ZIP](https://github.com/marcomartins20/riddick-toolkit-launcher/releases/download/v1.1.0/Riddick-Toolkit-Launcher-1.1.zip) · [Setup and controls](https://github.com/marcomartins20/riddick-toolkit-launcher#windows-11-interface) · [Screenshots](https://github.com/marcomartins20/riddick-toolkit-launcher#screenshots)
 
-[Download the Windows x64 ZIP](https://github.com/marcomartins20/riddick-launcher/releases/download/v1.0.0/Riddick-Launcher-1.0-EN.zip) · [Setup and controls](https://github.com/marcomartins20/riddick-launcher#readme)
+Manage Escape from Butcher Bay and Assault on Dark Athena, ultrawide support, compatibility fixes and controller fallback. Keep local profiles and progress under `Saves`.
 
-## Install and upgrade
+## Changes
 
-1. Close the game and complete any interrupted session in the old launcher. Back up your game and profiles.
-2. Extract the whole ZIP beside the game. Keep `LauncherUI` next to **Riddick Launcher.exe**.
-3. Open **Dependencies** and review detected components. Use the launcher every time to keep progress local in `Saves`.
+- Updates shows the current toolkit, mods and dependencies. Select Check for updates for publisher versions. Installed files remain visible when a remote check is unavailable.
+- The interface displays local versions and installation sources. Installed buttons are disabled until an update is available.
+- Synchronized sliders and numeric fields, explicit On and Off labels, aligned buttons and compact credits.
+- Controller setup is available on the Controller page when a compatible device is connected.
 
-Check **Dependencies** for SDL, OpenGL, legacy DirectX and CUbe UW. Open **System check** for game files and portable storage. **Mods & fixes** links to the author and can install the optional CUbe UW archive. Both campaigns use `Saves/SaveGames`. Keep the short launch path enabled if Solidshield reports an initialization error.
+## Installation
+
+Extract the complete ZIP into the game directory. Start **Riddick Toolkit Launcher.exe** and keep LauncherUI beside it. Preserve Saves and all game settings. 
+
+Interface and startup checks used a separate local test installation. Full gameplay, wheel input and live update installation remain unverified.
+
+SHA-256 `e96dd67532d22ca095e046ec0f34ac6e2d019aa37f9f6f5e8e066284d641da0c`
 
 ## Screenshots
 
-Select a screenshot to open it at full size. Controller availability depends on the connected device.
+### Overview
 
-| Overview | Display |
-| --- | --- |
-| [![Riddick Launcher — Overview](media/Overview.png)](media/Overview.png) | [![Riddick Launcher — Display](media/Display.png)](media/Display.png) |
+![Overview](https://raw.githubusercontent.com/marcomartins20/riddick-toolkit-launcher/v1.1.0/media/Overview.png)
 
-| Graphics | Mods & fixes |
-| --- | --- |
-| [![Riddick Launcher — Graphics](media/Graphics.png)](media/Graphics.png) | [![Riddick Launcher — Mods & fixes](media/Mods.png)](media/Mods.png) |
+### Display
 
-| Mouse & keys | Controller |
-| --- | --- |
-| [![Riddick Launcher — Mouse & keys](media/Mouse.png)](media/Mouse.png) | [![Riddick Launcher — Controller](media/Controller.png)](media/Controller.png) |
+![Display](https://raw.githubusercontent.com/marcomartins20/riddick-toolkit-launcher/v1.1.0/media/Display.png)
 
-| Audio & story | Saves & profiles |
-| --- | --- |
-| [![Riddick Launcher — Audio & story](media/Audio.png)](media/Audio.png) | [![Riddick Launcher — Saves & profiles](media/Profiles.png)](media/Profiles.png) |
+### Graphics
 
-| System check | Dependencies |
-| --- | --- |
-| [![Riddick Launcher — System check](media/System.png)](media/System.png) | [![Riddick Launcher — Dependencies](media/Dependencies.png)](media/Dependencies.png) |
+![Graphics](https://raw.githubusercontent.com/marcomartins20/riddick-toolkit-launcher/v1.1.0/media/Graphics.png)
 
-## Verification
+### Mods & fixes
 
-WinUI navigation and page rendering were checked in an isolated installation. This build retains short-path startup and borderless desktop mode. Desktop switching during extended gameplay still needs verification. Physical controller testing remains open. The ZIP contains no game installation or player saves.
+![Mods & fixes](https://raw.githubusercontent.com/marcomartins20/riddick-toolkit-launcher/v1.1.0/media/Mods.png)
+
+### Mouse & keys
+
+![Mouse & keys](https://raw.githubusercontent.com/marcomartins20/riddick-toolkit-launcher/v1.1.0/media/Mouse.png)
+
+### Controller
+
+![Controller](https://raw.githubusercontent.com/marcomartins20/riddick-toolkit-launcher/v1.1.0/media/Controller.png)
+
+### Audio & story
+
+![Audio & story](https://raw.githubusercontent.com/marcomartins20/riddick-toolkit-launcher/v1.1.0/media/Audio.png)
+
+### Saves & profiles
+
+![Saves & profiles](https://raw.githubusercontent.com/marcomartins20/riddick-toolkit-launcher/v1.1.0/media/Profiles.png)
+
+### System check
+
+![System check](https://raw.githubusercontent.com/marcomartins20/riddick-toolkit-launcher/v1.1.0/media/System.png)
+
+### Dependencies
+
+![Dependencies](https://raw.githubusercontent.com/marcomartins20/riddick-toolkit-launcher/v1.1.0/media/Dependencies.png)
+
+### Updates
+
+![Updates](https://raw.githubusercontent.com/marcomartins20/riddick-toolkit-launcher/v1.1.0/media/Updates.png)

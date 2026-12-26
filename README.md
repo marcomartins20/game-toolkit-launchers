@@ -1,59 +1,72 @@
-﻿﻿# Riddick Launcher
+# The Chronicles of Riddick Toolkit Launcher 1.1
 
-**SkyforgerPT** · Windows 10 / 11 x64 · **1.0** · English
+**by SkyforgerPT** · Windows x64 · [Download Riddick-Toolkit-Launcher-1.1.zip](https://github.com/marcomartins20/riddick-toolkit-launcher/releases/download/v1.1.0/Riddick-Toolkit-Launcher-1.1.zip) · [Release notes](https://github.com/marcomartins20/riddick-toolkit-launcher/releases/tag/v1.1.0) · [Screenshots](#screenshots)
 
-[Download the Windows ZIP](https://github.com/marcomartins20/riddick-launcher/releases/download/v1.0.0/Riddick-Launcher-1.0-EN.zip) · [Release notes](https://github.com/marcomartins20/riddick-launcher/releases/tag/v1.0.0) · [Setup](#setup) · [Troubleshooting](#troubleshooting) · [Checksums](SHA256SUMS.txt)
-
-Launch **Escape from Butcher Bay** and **Assault on Dark Athena** from the 2009 PC collection. Choose a campaign in the game's own menu. The launcher keeps saves beside the game, checks the engine and includes a short-path workaround for a Solidshield startup failure.
-
-[View all 10 launcher tabs](#screenshots)
+Manage Escape from Butcher Bay and Assault on Dark Athena, ultrawide support, compatibility fixes and controller fallback. Keep local profiles and progress under `Saves`.
 
 ## Windows 11 interface
 
-**WinUI 3 · 1.0 · SkyforgerPT**  
-[Download Riddick-Launcher-1.0-EN.zip](https://github.com/marcomartins20/riddick-launcher/releases/download/v1.0.0/Riddick-Launcher-1.0-EN.zip) · [Release notes](https://github.com/marcomartins20/riddick-launcher/releases/tag/v1.0.0)
+Extract the complete ZIP into the game folder. Keep **Riddick Toolkit Launcher.exe** beside **LauncherUI**. When upgrading, close the previous version and move its old launcher executable out of the game folder. Preserve Saves, profiles, mod originals and game files. The WinUI 3 interface includes synchronized sliders, numeric fields, explicit On and Off labels, game artwork and controller instructions.
 
-Extract the **entire ZIP** into the game directory. Keep **Riddick Launcher.exe** and **LauncherUI** together. The x64 UI includes its .NET and Windows App SDK runtimes. The game settings engine uses .NET Framework 4.8. If the UI folder is missing, the previous settings window opens for recovery.
+## Updates
 
-Open **Dependencies** before the first launch. **Refresh** checks again. For a missing Microsoft runtime, use **Download**, then **Install…** and select the signed setup file. Complete the publisher's prompts. File detection checks presence and does not guarantee a working driver.
+Open **Dependencies** to check local components and **Updates → Check for updates** to contact publishers. Installed buttons are disabled when no installation is needed. A local file without readable version metadata shows **Version unknown**. Online checks can be unavailable while local play remains accessible. Newer upstream mods may require compatibility testing. Grouped libraries show the lowest detected version.
 
-Check **Dependencies** for SDL, OpenGL, legacy DirectX and CUbe UW. Open **System check** for game files and portable storage. **Mods & fixes** links to the author and can install the optional CUbe UW archive. Both campaigns use `Saves/SaveGames`. Keep the short launch path enabled if Solidshield reports an initialization error.
-
-The resolution menu includes modes reported by the primary display alongside common ultrawide and 5K2K presets. Use the SDL fallback only when native controls need it. The interface follows the Windows animation setting. Mica depends on Windows transparency settings.
-
-**Local saves** live under `Saves` beside the launcher. With the game closed, a legacy save directory is renamed on first start. If both directories contain data, back them up and reconcile them before launching. Finish any interrupted game session with your previous launcher before upgrading.
+The toolkit checks stable GitHub releases and verifies the ZIP digest before updating the interface and updater. A recovery copy stays in LauncherUpdates. A new game-specific executable or a runtime change requires a complete ZIP upgrade. For controller setup, connect the device and open Controller before starting the game.
 
 ## Setup
 
 1. Start with a working, legally installed copy of the 2009 collection in a writable local NTFS folder. Keep the original game binaries. The separate 2004 Butcher Bay release uses a different engine layout.
-2. Extract **Riddick Launcher.exe** next to **System**, **LauncherContent** and **Content**. Keep the SDL license. Windows needs .NET Framework 4.8 or later and an OpenGL-capable driver. Use a short parent directory such as a Games folder near the drive root.
+2. Extract **Riddick Toolkit Launcher.exe** next to **System**, **LauncherContent** and **Content**. Keep the SDL license. Windows needs .NET Framework 4.8 or later and an OpenGL-capable driver. Use a short parent directory such as a Games folder near the drive root.
 3. Open **System check**. If the Windows profile already contains progress, import the missing files when prompted or use **Saves & profiles**. Otherwise, create a profile in the game and return to the launcher.
 4. Keep **Short launch path** enabled. If the game reports a GLSL error, enable **Modern OpenGL fix** under **Mods & fixes**. For desktop switching, try **Display → Borderless desktop**. Click **Play game** and leave the launcher running. The game language is set to English.
 5. On exit, the launcher restores the original Windows folders. Exit both applications before moving or renaming the game. To update the launcher, replace its executable and keep the data folders.
 
 ## Screenshots
 
-Select a screenshot to open it at full size. Controller availability depends on the connected device.
+### Overview
 
-| Overview | Display |
-| --- | --- |
-| [![Riddick Launcher — Overview](media/Overview.png)](media/Overview.png) | [![Riddick Launcher — Display](media/Display.png)](media/Display.png) |
+![Overview](media/Overview.png)
 
-| Graphics | Mods & fixes |
-| --- | --- |
-| [![Riddick Launcher — Graphics](media/Graphics.png)](media/Graphics.png) | [![Riddick Launcher — Mods & fixes](media/Mods.png)](media/Mods.png) |
+### Display
 
-| Mouse & keys | Controller |
-| --- | --- |
-| [![Riddick Launcher — Mouse & keys](media/Mouse.png)](media/Mouse.png) | [![Riddick Launcher — Controller](media/Controller.png)](media/Controller.png) |
+![Display](media/Display.png)
 
-| Audio & story | Saves & profiles |
-| --- | --- |
-| [![Riddick Launcher — Audio & story](media/Audio.png)](media/Audio.png) | [![Riddick Launcher — Saves & profiles](media/Profiles.png)](media/Profiles.png) |
+### Graphics
 
-| System check | Dependencies |
-| --- | --- |
-| [![Riddick Launcher — System check](media/System.png)](media/System.png) | [![Riddick Launcher — Dependencies](media/Dependencies.png)](media/Dependencies.png) |
+![Graphics](media/Graphics.png)
+
+### Mods & fixes
+
+![Mods & fixes](media/Mods.png)
+
+### Mouse & keys
+
+![Mouse & keys](media/Mouse.png)
+
+### Controller
+
+![Controller](media/Controller.png)
+
+### Audio & story
+
+![Audio & story](media/Audio.png)
+
+### Saves & profiles
+
+![Saves & profiles](media/Profiles.png)
+
+### System check
+
+![System check](media/System.png)
+
+### Dependencies
+
+![Dependencies](media/Dependencies.png)
+
+### Updates
+
+![Updates](media/Updates.png)
 
 ## Display and performance
 
@@ -109,4 +122,4 @@ Launcher by **SkyforgerPT**. Original game by Starbreeze Studios. Game images an
 
 ## Build the WinUI 3 interface
 
-Install the .NET 8 SDK and a Windows SDK. Run `dotnet publish UI/Hub.csproj -c Release -o LauncherUI` on Windows x64. Keep the published folder beside the launcher executable. Source builds use the game-specific build steps above.
+Publish UI/Hub.csproj with .NET 8 and Windows App SDK, or run `Build-Toolkit.ps1` against the extracted release runtime. Keep ToolkitUpdate.exe under LauncherUI. The game adapter retains its original internal build identifier. The visible toolkit version is 1.1.
