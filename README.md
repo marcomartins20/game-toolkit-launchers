@@ -1,4 +1,4 @@
-﻿# Driver San Francisco Launcher 1.3
+﻿﻿# Driver San Francisco Launcher 1.3
 
 **Launcher by SkyforgerPT**
 
@@ -8,11 +8,11 @@ Windows launcher for Driver: San Francisco v1.04. Your progress, replays, contro
 
 [Download Driver SF Launcher 1.3](https://github.com/marcomartins20/driver-san-francisco-launcher/releases/tag/v1.3)
 
-![Display settings and FPS controls](docs/images/display.png)
-
 **DSF-Launcher-1.3-EN.zip** includes the Windows launcher, DxWrapper, the controller adapter, source and license information. The original game and five optional mods are supplied separately. No compiler is needed to play.
 
 Version 1.3 fixes switch backgrounds and keyboard focus outlines on the Display, Mods, Controller and Wheel tabs.
+
+[View all 6 launcher tabs](#screenshots)
 
 ## Windows 11 interface
 
@@ -29,8 +29,6 @@ The resolution menu includes modes reported by the primary display alongside com
 
 **Local saves** live under `Saves` beside the launcher. With the game closed, a legacy save directory is renamed on first start. If both directories contain data, back them up and reconcile them before launching. Finish any interrupted game session with your previous launcher before upgrading.
 
-[![Dependencies and optional components](docs/images/dependencies.png)](docs/images/dependencies.png)
-
 ## Play
 
 1. Extract the ZIP and place **Driver SF Launcher.exe** beside **Driver.exe** in a writable local folder. Keep the English game resources installed.
@@ -42,13 +40,19 @@ Save and Play configure English menus, subtitles, dialogue and video audio. The 
 
 ## Screenshots
 
-| Local mods | XInput controller |
-| --- | --- |
-| [![Optional mods installed](docs/images/mods.png)](docs/images/mods.png) | [![Runtime checks](docs/images/dependencies.png)](docs/images/dependencies.png) |
-| **Local portable saves** | **Display and frame rate** |
-| [![Save management](docs/images/saves.png)](docs/images/saves.png) | [![Display](docs/images/display.png)](docs/images/display.png) |
+Select a screenshot to open it at full size. Controller and wheel tabs are shown without connected hardware.
 
-Screenshots show a configured installation with optional mods and a controller connected.
+| Display | Mods |
+| --- | --- |
+| [![Driver SF Launcher — Display](docs/images/display.png)](docs/images/display.png) | [![Driver SF Launcher — Mods](docs/images/mods.png)](docs/images/mods.png) |
+
+| Controller | Wheel |
+| --- | --- |
+| [![Driver SF Launcher — Controller](docs/images/controller.png)](docs/images/controller.png) | [![Driver SF Launcher — Wheel](docs/images/wheel.png)](docs/images/wheel.png) |
+
+| Saves | Dependencies |
+| --- | --- |
+| [![Driver SF Launcher — Saves](docs/images/saves.png)](docs/images/saves.png) | [![Driver SF Launcher — Dependencies](docs/images/dependencies.png)](docs/images/dependencies.png) |
 
 ## Display and controls
 
@@ -121,7 +125,6 @@ The launcher compares SHA-256 hashes before changing managed files and verifies 
 ## Verification
 
 The previous public build passed standalone and local-mod tests. Tested on an isolated local copy with all four file pairs and the shader components. Applying and reversing the patches reproduced the expected hashes. Save redirection, Documents restoration, profile backup and restore, and English configuration passed local checks. Version 1.1 passed preset selection checks and file-level switching from 3440×1440 to 5120×2160, then to 1920×1080 and back to 3440×1440. Both original executable hashes matched on return. Version 1.2 was tested with an isolated Direct3D 9 benchmark and the shader fix loaded. All six targets measured within 1 FPS. The controller adapter read a connected XInput pad. Input transforms were also checked using simulated values. Full gameplay, wheel hardware and visual results still need in-game verification.
-
 
 ## Build the WinUI 3 interface
 
