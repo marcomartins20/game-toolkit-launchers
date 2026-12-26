@@ -1,30 +1,47 @@
-# Driver Parallel Lines Launcher 1.0
+# Driver Parallel Lines Launcher 1.1
 
-Portable Windows launcher for the PC edition of Driver: Parallel Lines. Configure graphics, camera, turn signals and audio, then launch with portable profiles and automatic backups.
+**By SkyforgerPT** · Windows · English
 
-**Tested in-game.** Version 1.0 has been confirmed to work during gameplay on Windows.
+Play Driver: Parallel Lines with **local portable saves**, ultrawide support, a 5K2K resolution filter and a configurable FPS limit. Adjust your display, camera, turn signals, controller and audio before starting the game.
+
+[Download the latest release](https://github.com/marcomartins20/driver-parallel-lines-launcher/releases/latest) · [All releases](https://github.com/marcomartins20/driver-parallel-lines-launcher/releases)
+
+![Driver PL Launcher showing resolution, window mode and FPS controls](docs/images/display.png)
 
 ## Quick start
 
-1. Download **DPL-Launcher-1.0-EN.zip** from [Releases](https://github.com/marcomartins20/driver-parallel-lines-launcher/releases/tag/v1.0).
-2. Extract the archive beside **DriverParallelLines.exe** in a writable local folder. Back up existing mods first.
-3. Run **Launcher.exe**. It extracts missing components on startup. Existing DLL, ASI and INI files take priority, so older versions may lack some options. Use a clean game installation for the bundled defaults.
-4. Choose **Save** to apply settings or **Play** to save and launch. **Reload** discards unsaved edits.
+1. Download **DPL-Launcher-1.1-EN.zip** from Releases. Back up your game and existing mods before upgrading.
+2. Place **Driver PL Launcher.exe** next to **DriverParallelLines.exe** in a writable local folder. Keep the included licenses. If upgrading from 1.0, use the new filename in your shortcuts.
+3. Open **Driver PL Launcher.exe**. It extracts missing components and keeps existing settings. It reads the artwork from supported copies of the game's own opening videos. Other builds use a text or icon fallback.
+4. Choose **Save** to apply changes or **Play** to save and launch. **Reload** discards unsaved edits. Always start through the launcher to use portable saves.
 
-## Launcher screenshots
+## What's new in 1.1
 
-Select a screenshot to view it at full size.
-
-| Display and frame rate | Widescreen Fix and graphics |
+| Display and graphics | Mod controls |
 | --- | --- |
-| [![Window mode, FPS limit and VSync](docs/images/display.png)](docs/images/display.png) | [![Field of view, anti-aliasing and filtering](docs/images/graphics.png)](docs/images/graphics.png) |
-| **Resolution filters** | **Camera and turn signals** |
-| [![Minimum and maximum resolution filters](docs/images/resolutions.png)](docs/images/resolutions.png) | [![Free look, camera return and turn signal controls](docs/images/driving.png)](docs/images/driving.png) |
+| [![Graphics panel](docs/images/graphics.png)](docs/images/graphics.png) | [![Mod switches](docs/images/mods.png)](docs/images/mods.png) |
+| **Controller tuning** | **Driving and camera** |
+| [![XInput controller settings](docs/images/controller.png)](docs/images/controller.png) | [![Driving settings](docs/images/driving.png)](docs/images/driving.png) |
+
+- **Display** offers a resolution filter, window modes, refresh rate, VSync and an FPS counter. Choose Native for no wrapper limit, select a preset or type a custom FPS value. Existing configuration takes priority over the bundled 60 FPS windowed defaults.
+- **[Resolutions](docs/images/resolutions.png)** filters the game's list of up to 100 display modes through Widescreen Fix. Choose a supported mode such as 3440×1440 or 5120×2160 (5K2K), then confirm it in the game's video menu. Select All supported modes to clear the filter. The launcher leaves the binary game profile intact.
+- **Graphics** controls field of view, console gamma, anti-aliasing and filtering. Disable MSAA here and in the game when using SMAA.
+- **Mods** switches Widescreen Fix, DxWrapper and DSOAL on or off. Only matching bundled binaries are renamed. Keep DxWrapper and its Direct3D 9 wrapper enabled for FPS and display overrides.
+- **Driving** adjusts mouse look, camera return and turn signals. Free look replaces the side and rear view controls. Click a signal key field and press a key to rebind it.
+- **Controller** becomes active when a compatible XInput gamepad is connected. Adjust vibration, stick and trigger dead zones, right stick Y inversion and trigger swapping. Live readings show raw input. Non-default settings use a temporary XInput adapter. Reset the controller settings if another XInput override is installed.
+- **Wheel** becomes active for recognized USB wheels with a DirectInput configuration. Edit the default driving buttons. Existing profiles may require in-game rebinding. Wheel recognition is limited to known hardware IDs and devices reporting the driving simulator usage.
+- **Audio** controls OpenAL Soft output, sample rate, stereo encoding, HRTF, resampling, limiting and EAX.
+
+## Local saves and recovery
+
+**Save** holds profiles, Config.DPLUser and controller preferences. An existing ! Portable Save folder becomes Save if Save does not exist. During play the launcher temporarily redirects Documents/My Games/Driver Parallel Lines to Save with a junction. It moves any ordinary local profile folder aside and restores it after the game exits. A different existing junction blocks launch.
+
+Keep the drive connected. After an interruption, reopen the same launcher from the same path before moving the folder. **Saves** lets you open, back up and restore your profiles. Select a snapshot's Save folder to restore it. Restoring replaces the whole Save folder after creating a safety copy. Mod settings are left unchanged. Never share Save or Backups.
 
 ## Required separately
 
 - A working Windows PC installation of Driver: Parallel Lines, including its original files and libraries. The game is not included.
-- Windows with [Microsoft .NET Framework 4.8 or later](https://dotnet.microsoft.com/en-us/download/dotnet-framework/net48) for Windows Forms and System.Drawing.
+- Windows 10 or 11 with [Microsoft .NET Framework 4.8 or later](https://dotnet.microsoft.com/en-us/download/dotnet-framework/net48) for Windows Forms and System.Drawing.
 - [DirectX End-User Runtimes, June 2010](https://www.microsoft.com/en-us/download/details.aspx?id=8109) for legacy DirectX 9 and XInput components, including D3DX9_30 and D3DX9_43. Windows provides Direct3D 9 and the graphics driver must support the game.
 - [Microsoft Visual C++ v14 Redistributable, x86](https://aka.ms/vs/17/release/vc_redist.x86.exe) for the 32-bit plugins, including VCRUNTIME140, MSVCP140 and MSVCP140_ATOMIC_WAIT. Use x86 even on 64-bit Windows.
 - Write access to the game folder and Documents, a local drive, NTFS junction support and the Windows command processor for mklink /J. No separate batch file is required.
@@ -43,18 +60,11 @@ The launcher does not install system runtimes or download files at startup.
 
 The [official Widescreen Fix archive](https://github.com/ThirteenAG/WidescreenFixesPack/releases/tag/driverpl) supplies the first three components. Its SHA-256 is `9d3fd135d9de6a3538de0a43f24f6bb505722bb75a9191c6bfed0a4cbab176be`. Third-party notices are in the licenses folder.
 
-## Playing and saving
-
-The included settings start in windowed mode at 60 FPS. Select the actual resolution in the game. The Resolutions tab filters its list of up to 100 modes. Disable MSAA in the launcher and game when using SMAA. Free look replaces the side and rear view controls. Click a signal key field and press a key to rebind it.
-
-Always start through Launcher.exe. **Save** holds profiles and Config.DPLUser. An existing ! Portable Save folder is renamed to Save if Save does not exist. During play, the launcher temporarily redirects Documents/My Games/Driver Parallel Lines to Save with a junction. It moves any ordinary local profile folder aside and restores it after the game exits. A different existing junction blocks launch.
-
-Keep the drive connected. After an interruption, reopen the launcher from the same path to recover. Backups accumulate in **Backups**. Restoring replaces the whole Save folder after creating a safety copy. Mod settings are left unchanged. Never share Save or Backups.
 
 ## Building and verification
 
-Use Windows PowerShell 5.1 and the .NET Framework C# compiler. Run Source/build.ps1 from the extracted release. It reads embedded resources from the adjacent release Launcher.exe and builds Source/public/Launcher.exe. If starting from the GitHub source archive, place the release Launcher.exe in the repository root first. No game files are required to compile.
+Use Windows PowerShell 5.1 and the .NET Framework C# compiler. Run `Source\build.ps1` from the extracted release. It reads resources from the adjacent **Driver PL Launcher.exe** and builds **Source/public/Driver PL Launcher.exe**. For a source checkout, put the release executable in the repository root first. To rebuild the controller adapter from source, compile Source/Controller.cpp with `cl /O2 /MT /EHsc /LD Controller.cpp` in an x86 Visual Studio developer shell inside Source before running the build script.
 
-Separate tests with a simulated game process and an isolated Documents folder covered junction cleanup, settings, plugin toggling, backup and restore.
+The 1.1 launcher was tested with isolated profiles and a simulated game process. Checks covered device detection, the 5K2K filter, custom FPS settings, audio, component switches, local save redirection, recovery and restore. Version 1.0 was tested in gameplay. Full gameplay and physical wheel testing for 1.1 remain unverified.
 
-This is an independent community project.
+Independent community project by **SkyforgerPT**. Driver: Parallel Lines and the original game artwork belong to their respective owners.
