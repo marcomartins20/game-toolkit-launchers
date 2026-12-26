@@ -1,45 +1,70 @@
-﻿﻿# Driver Parallel Lines Launcher 1.2 · SkyforgerPT
+# Driver Parallel Lines Toolkit Launcher 1.3 by SkyforgerPT
 
-Bundled widescreen and audio fixes, 5K2K, borderless mode and FPS controls. This release brings a Windows 11 interface built with WinUI 3, game-specific colors, Mica and animated navigation.
+[Download the Windows ZIP](https://github.com/marcomartins20/driver-parallel-lines-toolkit-launcher/releases/download/v1.3.0/DPL-Toolkit-Launcher-1.3.zip) · [Setup and controls](https://github.com/marcomartins20/driver-parallel-lines-toolkit-launcher#windows-11-interface) · [Screenshots](https://github.com/marcomartins20/driver-parallel-lines-toolkit-launcher#screenshots)
 
-[Download the Windows x64 ZIP](https://github.com/marcomartins20/driver-parallel-lines-launcher/releases/download/v1.2/DPL-Launcher-1.2-EN.zip) · [Setup and controls](https://github.com/marcomartins20/driver-parallel-lines-launcher#readme)
+Adjust ultrawide resolution filtering, camera, wheel input, audio and bundled widescreen fixes. Keep local profiles and progress under `Saves`.
 
-## Install and upgrade
+## Changes
 
-1. Close the game and complete any interrupted session in the old launcher. Back up your game and profiles.
-2. Extract the whole ZIP beside the game. Keep `LauncherUI` next to **Driver PL Launcher.exe**.
-3. Open **Dependencies** and review detected components. Use the launcher every time to keep progress local in `Saves`.
+- Updates shows the current toolkit, mods and dependencies. Select Check for updates for publisher versions. Installed files remain visible when a remote check is unavailable.
+- The interface displays local versions and installation sources. Installed buttons are disabled until an update is available.
+- Synchronized sliders and numeric fields, explicit On and Off labels, aligned buttons and compact credits.
+- Controller setup is available on the Controller page when a compatible device is connected.
 
-The launcher restores missing bundled components on startup. Use **Components** for Widescreen Fix, DxWrapper and DSOAL. For borderless mode, keep DxWrapper enabled and choose **Display → Borderless fullscreen**. Use **Dependencies** to check Microsoft x86 runtimes.
+## Installation
+
+Extract the complete ZIP into the game directory. Start **Driver PL Toolkit Launcher.exe** and keep LauncherUI beside it. Preserve Saves and all game settings. 
+
+Interface and startup checks used a separate local test installation. Full gameplay, wheel input and live update installation remain unverified.
+
+SHA-256 `36c904ffba2c48f06cc30fa9fb5f6edd3b967809d5015179a3c9f004dbe7e851`
 
 ## Screenshots
 
-Select a screenshot to open it at full size. Controller and wheel tabs are shown without connected hardware.
+### Display
 
-| Display | Graphics |
-| --- | --- |
-| [![Driver PL Launcher — Display](docs/images/display.png)](docs/images/display.png) | [![Driver PL Launcher — Graphics](docs/images/graphics.png)](docs/images/graphics.png) |
+![Display](https://raw.githubusercontent.com/marcomartins20/driver-parallel-lines-toolkit-launcher/v1.3.0/docs/images/display.png)
 
-| Resolutions | Driving |
-| --- | --- |
-| [![Driver PL Launcher — Resolutions](docs/images/resolutions.png)](docs/images/resolutions.png) | [![Driver PL Launcher — Driving](docs/images/driving.png)](docs/images/driving.png) |
+### Graphics
 
-| Controller | Wheel |
-| --- | --- |
-| [![Driver PL Launcher — Controller](docs/images/controller.png)](docs/images/controller.png) | [![Driver PL Launcher — Wheel](docs/images/wheel.png)](docs/images/wheel.png) |
+![Graphics](https://raw.githubusercontent.com/marcomartins20/driver-parallel-lines-toolkit-launcher/v1.3.0/docs/images/graphics.png)
 
-| Audio | Advanced |
-| --- | --- |
-| [![Driver PL Launcher — Audio](docs/images/audio.png)](docs/images/audio.png) | [![Driver PL Launcher — Advanced](docs/images/advanced.png)](docs/images/advanced.png) |
+### Resolutions
 
-| Components | Saves |
-| --- | --- |
-| [![Driver PL Launcher — Components](docs/images/mods.png)](docs/images/mods.png) | [![Driver PL Launcher — Saves](docs/images/saves.png)](docs/images/saves.png) |
+![Resolutions](https://raw.githubusercontent.com/marcomartins20/driver-parallel-lines-toolkit-launcher/v1.3.0/docs/images/resolutions.png)
 
-**Dependencies**
+### Driving
 
-[![Driver PL Launcher — Dependencies](docs/images/dependencies.png)](docs/images/dependencies.png)
+![Driving](https://raw.githubusercontent.com/marcomartins20/driver-parallel-lines-toolkit-launcher/v1.3.0/docs/images/driving.png)
 
-## Verification
+### Controller
 
-WinUI navigation and page rendering were checked in an isolated installation. Tests covered 5K2K, FPS and audio preferences, restoring a profile, toggling components and a simulated game session. Physical controller and wheel testing remains open. The ZIP contains no game installation or player saves.
+![Controller](https://raw.githubusercontent.com/marcomartins20/driver-parallel-lines-toolkit-launcher/v1.3.0/docs/images/controller.png)
+
+### Wheel
+
+![Wheel](https://raw.githubusercontent.com/marcomartins20/driver-parallel-lines-toolkit-launcher/v1.3.0/docs/images/wheel.png)
+
+### Audio
+
+![Audio](https://raw.githubusercontent.com/marcomartins20/driver-parallel-lines-toolkit-launcher/v1.3.0/docs/images/audio.png)
+
+### Advanced
+
+![Advanced](https://raw.githubusercontent.com/marcomartins20/driver-parallel-lines-toolkit-launcher/v1.3.0/docs/images/advanced.png)
+
+### Components
+
+![Components](https://raw.githubusercontent.com/marcomartins20/driver-parallel-lines-toolkit-launcher/v1.3.0/docs/images/mods.png)
+
+### Saves
+
+![Saves](https://raw.githubusercontent.com/marcomartins20/driver-parallel-lines-toolkit-launcher/v1.3.0/docs/images/saves.png)
+
+### Dependencies
+
+![Dependencies](https://raw.githubusercontent.com/marcomartins20/driver-parallel-lines-toolkit-launcher/v1.3.0/docs/images/dependencies.png)
+
+### Updates
+
+![Updates](https://raw.githubusercontent.com/marcomartins20/driver-parallel-lines-toolkit-launcher/v1.3.0/docs/images/updates.png)

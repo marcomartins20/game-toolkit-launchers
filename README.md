@@ -1,62 +1,75 @@
-﻿﻿# Driver Parallel Lines Launcher 1.2
+# Driver Parallel Lines Toolkit Launcher 1.3
 
-**By SkyforgerPT** · Windows · English
+**by SkyforgerPT** · Windows x64 · [Download DPL-Toolkit-Launcher-1.3.zip](https://github.com/marcomartins20/driver-parallel-lines-toolkit-launcher/releases/download/v1.3.0/DPL-Toolkit-Launcher-1.3.zip) · [Release notes](https://github.com/marcomartins20/driver-parallel-lines-toolkit-launcher/releases/tag/v1.3.0) · [Screenshots](#screenshots)
 
-Play Driver: Parallel Lines with **local portable saves**, ultrawide support, a 5K2K resolution filter and a configurable FPS limit. Adjust your display, camera, turn signals, controller and audio before starting the game.
-
-[Download the latest release](https://github.com/marcomartins20/driver-parallel-lines-launcher/releases/latest) · [All releases](https://github.com/marcomartins20/driver-parallel-lines-launcher/releases)
-
-[View all 11 launcher tabs](#screenshots)
+Adjust ultrawide resolution filtering, camera, wheel input, audio and bundled widescreen fixes. Keep local profiles and progress under `Saves`.
 
 ## Windows 11 interface
 
-**WinUI 3 · 1.2 · SkyforgerPT**  
-[Download DPL-Launcher-1.2-EN.zip](https://github.com/marcomartins20/driver-parallel-lines-launcher/releases/download/v1.2/DPL-Launcher-1.2-EN.zip) · [Release notes](https://github.com/marcomartins20/driver-parallel-lines-launcher/releases/tag/v1.2)
+Extract the complete ZIP into the game folder. Keep **Driver PL Toolkit Launcher.exe** beside **LauncherUI**. When upgrading, close the previous version and move its old launcher executable out of the game folder. Preserve Saves, profiles, mod originals and game files. The WinUI 3 interface includes synchronized sliders, numeric fields, explicit On and Off labels, game artwork and controller instructions.
 
-Extract the **entire ZIP** into the game directory. Keep **Driver PL Launcher.exe** and **LauncherUI** together. The x64 UI includes its .NET and Windows App SDK runtimes. The game settings engine uses .NET Framework 4.8. If the UI folder is missing, the previous settings window opens for recovery.
+## Updates
 
-Open **Dependencies** before the first launch. **Refresh** checks again. For a missing Microsoft runtime, use **Download**, then **Install…** and select the signed setup file. Complete the publisher's prompts. File detection checks presence and does not guarantee a working driver.
+Open **Dependencies** to check local components and **Updates → Check for updates** to contact publishers. Installed buttons are disabled when no installation is needed. A local file without readable version metadata shows **Version unknown**. Online checks can be unavailable while local play remains accessible. Newer upstream mods may require compatibility testing. Grouped libraries show the lowest detected version.
 
-The launcher restores missing bundled components on startup. Use **Components** for Widescreen Fix, DxWrapper and DSOAL. For borderless mode, keep DxWrapper enabled and choose **Display → Borderless fullscreen**. Use **Dependencies** to check Microsoft x86 runtimes.
-
-The resolution menu includes modes reported by the primary display alongside common ultrawide and 5K2K presets. Native XInput is preferred. When XInput is absent, a detected legacy joystick can use the optional arrow key, Enter and Escape mapping while the game has focus. Disable competing input mappers. The interface follows the Windows animation setting. Mica depends on Windows transparency settings.
-
-**Local saves** live under `Saves` beside the launcher. With the game closed, a legacy save directory is renamed on first start. If both directories contain data, back them up and reconcile them before launching. Finish any interrupted game session with your previous launcher before upgrading.
+The toolkit checks stable GitHub releases and verifies the ZIP digest before updating the interface and updater. A recovery copy stays in LauncherUpdates. A new game-specific executable or a runtime change requires a complete ZIP upgrade. For controller setup, connect the device and open Controller before starting the game.
 
 ## Quick start
 
 1. Download **DPL-Launcher-1.2-EN.zip** from Releases. Back up your game and existing mods before upgrading.
-2. Place **Driver PL Launcher.exe** next to **DriverParallelLines.exe** in a writable local folder. Keep the included licenses. If upgrading from 1.0, use the new filename in your shortcuts.
-3. Open **Driver PL Launcher.exe**. It extracts missing components and keeps existing settings. It reads the artwork from supported copies of the game's own opening videos. Other builds use a text or icon fallback.
+2. Place **Driver PL Toolkit Launcher.exe** next to **DriverParallelLines.exe** in a writable local folder. Keep the included licenses. If upgrading from 1.0, use the new filename in your shortcuts.
+3. Open **Driver PL Toolkit Launcher.exe**. It extracts missing components and keeps existing settings. It reads the artwork from supported copies of the game's own opening videos. Other builds use a text or icon fallback.
 4. Choose **Save** to apply changes or **Play** to save and launch. Reopen the launcher to discard pending edits. Always start through the launcher to use portable saves.
 
 ## Screenshots
 
-Select a screenshot to open it at full size. Controller and wheel tabs are shown without connected hardware.
+### Display
 
-| Display | Graphics |
-| --- | --- |
-| [![Driver PL Launcher — Display](docs/images/display.png)](docs/images/display.png) | [![Driver PL Launcher — Graphics](docs/images/graphics.png)](docs/images/graphics.png) |
+![Display](docs/images/display.png)
 
-| Resolutions | Driving |
-| --- | --- |
-| [![Driver PL Launcher — Resolutions](docs/images/resolutions.png)](docs/images/resolutions.png) | [![Driver PL Launcher — Driving](docs/images/driving.png)](docs/images/driving.png) |
+### Graphics
 
-| Controller | Wheel |
-| --- | --- |
-| [![Driver PL Launcher — Controller](docs/images/controller.png)](docs/images/controller.png) | [![Driver PL Launcher — Wheel](docs/images/wheel.png)](docs/images/wheel.png) |
+![Graphics](docs/images/graphics.png)
 
-| Audio | Advanced |
-| --- | --- |
-| [![Driver PL Launcher — Audio](docs/images/audio.png)](docs/images/audio.png) | [![Driver PL Launcher — Advanced](docs/images/advanced.png)](docs/images/advanced.png) |
+### Resolutions
 
-| Components | Saves |
-| --- | --- |
-| [![Driver PL Launcher — Components](docs/images/mods.png)](docs/images/mods.png) | [![Driver PL Launcher — Saves](docs/images/saves.png)](docs/images/saves.png) |
+![Resolutions](docs/images/resolutions.png)
 
-**Dependencies**
+### Driving
 
-[![Driver PL Launcher — Dependencies](docs/images/dependencies.png)](docs/images/dependencies.png)
+![Driving](docs/images/driving.png)
+
+### Controller
+
+![Controller](docs/images/controller.png)
+
+### Wheel
+
+![Wheel](docs/images/wheel.png)
+
+### Audio
+
+![Audio](docs/images/audio.png)
+
+### Advanced
+
+![Advanced](docs/images/advanced.png)
+
+### Components
+
+![Components](docs/images/mods.png)
+
+### Saves
+
+![Saves](docs/images/saves.png)
+
+### Dependencies
+
+![Dependencies](docs/images/dependencies.png)
+
+### Updates
+
+![Updates](docs/images/updates.png)
 
 ## Settings
 
@@ -99,7 +112,7 @@ The [official Widescreen Fix archive](https://github.com/ThirteenAG/WidescreenFi
 
 ## Building and verification
 
-Use Windows PowerShell 5.1 and the .NET Framework C# compiler. Run `Source\build.ps1` from the extracted release. It reads resources from the adjacent **Driver PL Launcher.exe** and builds **Source/public/Driver PL Launcher.exe**. For a source checkout, put the release executable in the repository root first. To rebuild the controller adapter from source, compile Source/Controller.cpp with `cl /O2 /MT /EHsc /LD Controller.cpp` in an x86 Visual Studio developer shell inside Source before running the build script.
+Use Windows PowerShell 5.1 and the .NET Framework C# compiler. Run `Source\build.ps1` from the extracted release. It reads resources from the adjacent **Driver PL Toolkit Launcher.exe** and builds **Source/public/Driver PL Toolkit Launcher.exe**. For a source checkout, put the release executable in the repository root first. To rebuild the controller adapter from source, compile Source/Controller.cpp with `cl /O2 /MT /EHsc /LD Controller.cpp` in an x86 Visual Studio developer shell inside Source before running the build script.
 
 The previous launcher was tested with isolated profiles and a simulated game process. Checks covered device detection, the 5K2K filter, custom FPS settings, audio, component switches, local save redirection, recovery and restore. Version 1.0 was tested in gameplay. Full gameplay and physical wheel testing for 1.2 remain unverified.
 
@@ -107,4 +120,4 @@ Independent community project by **SkyforgerPT**. Driver: Parallel Lines and the
 
 ## Build the WinUI 3 interface
 
-Install the .NET 8 SDK and a Windows SDK. Run `dotnet publish UI/Hub.csproj -c Release -o LauncherUI` on Windows x64. Keep the published folder beside the launcher executable. Source builds use the game-specific build steps above.
+Publish UI/Hub.csproj with .NET 8 and Windows App SDK, or run `Build-Toolkit.ps1` against the extracted release runtime. Keep ToolkitUpdate.exe under LauncherUI. The game adapter retains its original internal build identifier. The visible toolkit version is 1.3.
