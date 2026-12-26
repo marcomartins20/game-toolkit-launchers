@@ -18,7 +18,7 @@ public partial class Home{
  static string Clean(string s)=>Regex.Replace(Regex.Replace(s??"","[ ]+/[ ]+"," / "),"[ ]{2,}"," ").Trim();
  void Configure(string name){
  game=name.Contains("Parallel")?0:name.Contains("Francisco")?1:name=="Pariah"?2:3;
- current=new[]{"1.3","1.4","1.3","1.1"}[game];
+ current=new[]{"1.3","1.4.1","1.3","1.1"}[game];
  repo="marcomartins20/"+new[]{"driver-parallel-lines","driver-san-francisco","pariah","riddick"}[game]+"-toolkit-launcher";
  prefix=new[]{"DPL","DSF","Pariah","Riddick"}[game]+"-Toolkit-Launcher-";
  host=new[]{"Driver PL","Driver SF","Pariah","Riddick"}[game]+" Toolkit Launcher.exe";

@@ -95,7 +95,9 @@ public partial class Home:Window {
  enc.SetPixelData(BitmapPixelFormat.Bgra8,BitmapAlphaMode.Straight,(uint)b.PixelWidth,(uint)b.PixelHeight,96,96,pixels.ToArray());await enc.FlushAsync();}
  shot++;if(shot==last.pages.Length)OpenUpdates();else Send(shot>last.pages.Length?"quit":"page "+shot);
  }
+ int generation;
  void Draw(State s,bool top){
+ generation++;
  double y=view.VerticalOffset;bool init=last==null;
  if(init){
  accent=s.game.Contains("Francisco")?Brush(255,255,194,44):s.game.Contains("Parallel")?Brush(255,255,105,82):s.game=="Pariah"?Brush(255,77,217,213):Brush(255,246,165,83);
@@ -169,14 +171,17 @@ public partial class Home:Window {
  content.Children.Add(new Border{Child=row,CornerRadius=new CornerRadius(8),Padding=new Thickness(14,8,14,8),Background=Brush(inputs.Length==0?(byte)9:(byte)19,250,250,255),BorderBrush=Brush(13,255,255,255),BorderThickness=new Thickness(1)});
  }
  Control Make(Field f){
- void Set(string value="")=>Send("set "+f.id+" "+Convert.ToBase64String(Encoding.UTF8.GetBytes(value)));
+ int owner=generation;
+ void Set(string value=""){
+ if(owner!=generation||painting||waiting||onUpdates||value==null)return;
+ Send("set "+f.id+" "+Convert.ToBase64String(Encoding.UTF8.GetBytes(value)));}
  string N(double v)=>v.ToString(System.Globalization.CultureInfo.InvariantCulture);
  switch(f.kind){
  case "toggle":var sw=new ToggleSwitch{OnContent="",OffContent="",MinWidth=0,Width=48,IsOn=f.val!=0};sw.Toggled+=(_,_)=>Set();return sw;
  case "drop":case "edit":
  var cb=new ComboBox{Width=244,ItemsSource=f.items?.Select(Clean).ToArray(),IsEditable=f.kind=="edit",SelectedIndex=(int)f.val,PlaceholderText=f.text};
- if(cb.IsEditable){cb.Text=f.text;cb.TextSubmitted+=(_,e)=>{e.Handled=true;Set(e.Text);};}
- cb.SelectionChanged+=(_,_)=>{if(cb.SelectedIndex>=0&&cb.SelectedIndex!=(int)f.val)Set(f.items[cb.SelectedIndex]);};return cb;
+ if(cb.IsEditable){cb.Text=Clean(f.text);cb.TextSubmitted+=(_,e)=>{e.Handled=true;if(cb.IsLoaded&&!string.IsNullOrWhiteSpace(e.Text)&&Clean(e.Text)!=Clean(f.text))Set(e.Text);};}
+ cb.SelectionChanged+=(_,_)=>{if(cb.IsLoaded&&cb.SelectedIndex>=0&&cb.SelectedIndex<(f.items?.Length??0)&&cb.SelectedIndex!=(int)f.val&&Clean(f.items[cb.SelectedIndex])!=Clean(f.text))Set(f.items[cb.SelectedIndex]);};return cb;
  case "key":var key=Btn(f.text,()=>{});key.Width=160;key.KeyDown+=(_,e)=>{if(e.Key!=Windows.System.VirtualKey.Tab){e.Handled=true;Set(((int)e.Key).ToString());}};return key;
  case "number":case "slider":
  var nb=new NumberBox{Width=128,Minimum=f.min,Maximum=f.max,SmallChange=f.step,Value=f.val,SpinButtonPlacementMode=NumberBoxSpinButtonPlacementMode.Inline};

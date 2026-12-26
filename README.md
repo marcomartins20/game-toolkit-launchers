@@ -1,6 +1,6 @@
-# Driver San Francisco Toolkit Launcher 1.4
+# Driver San Francisco Toolkit Launcher 1.4.1
 
-**by SkyforgerPT** · Windows x64 · [Download DSF-Toolkit-Launcher-1.4.zip](https://github.com/marcomartins20/driver-san-francisco-toolkit-launcher/releases/download/v1.4.0/DSF-Toolkit-Launcher-1.4.zip) · [Release notes](https://github.com/marcomartins20/driver-san-francisco-toolkit-launcher/releases/tag/v1.4.0) · [Screenshots](#screenshots)
+**by SkyforgerPT** · Windows x64 · [Download DSF-Toolkit-Launcher-1.4.1.zip](https://github.com/marcomartins20/driver-san-francisco-toolkit-launcher/releases/download/v1.4.1/DSF-Toolkit-Launcher-1.4.1.zip) · [Release notes](https://github.com/marcomartins20/driver-san-francisco-toolkit-launcher/releases/tag/v1.4.1) · [Screenshots](#screenshots)
 
 Manage ultrawide settings, frame limits, controller tuning and five verified mod imports. Keep local profiles and progress under `Saves`.
 
@@ -127,4 +127,4 @@ The previous public build passed standalone and local-mod tests. Tested on an is
 
 ## Build the WinUI 3 interface
 
-Publish UI/Hub.csproj with .NET 8 and Windows App SDK, or run `Build-Toolkit.ps1` against the extracted release runtime. Keep ToolkitUpdate.exe under LauncherUI. The game adapter retains its original internal build identifier. The visible toolkit version is 1.4.
+Publish UI/Hub.csproj with .NET 8 and Windows App SDK, or run `Build-Toolkit.ps1` against the extracted release runtime. Keep ToolkitUpdate.exe under LauncherUI. The game adapter retains its original internal build identifier. The visible toolkit version is 1.4.1.
