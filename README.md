@@ -4,6 +4,10 @@
 
 Manage ultrawide settings, frame limits, controller tuning and five verified mod imports. Keep local profiles and progress under `Saves`.
 
+## Graphics and startup
+
+Use **Display** to tune render quality, anti-aliasing and radial blur alongside ultrawide resolution and frame limits. Startup videos remain unchanged in this build.
+
 ## Windows 11 interface
 
 Extract the complete ZIP into the game folder. Keep **Driver SF Toolkit Launcher.exe** beside **LauncherUI**. When upgrading, close the previous version and move its old launcher executable out of the game folder. Preserve Saves, profiles, mod originals and game files. For an existing build with embedded mods, retain your original executable under the new name and update LauncherUI only. The WinUI 3 interface includes synchronized sliders, numeric fields, explicit On and Off labels, game artwork and controller instructions.
