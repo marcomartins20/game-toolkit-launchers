@@ -1,6 +1,6 @@
 $ErrorActionPreference='Stop'
 Add-Type -AssemblyName System.IO.Compression.FileSystem
-$package="$pwd\BW2-Toolkit-Launcher-1.0-Beta5.zip"
+$package="$pwd\BW2-Toolkit-Launcher-1.0.zip"
 $z=[IO.Compression.ZipFile]::Open($package,'Create')
 try{
 foreach($f in Get-ChildItem -LiteralPath LauncherUI -File -Recurse){

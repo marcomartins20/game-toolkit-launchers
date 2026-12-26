@@ -1,6 +1,6 @@
 # Black & White 2 Toolkit Launcher by SkyforgerPT
 
-**[Download 1.0 Beta 5](https://github.com/marcomartins20/black-white-2-toolkit-launcher/releases/download/v1.0-beta.5/BW2-Toolkit-Launcher-1.0-Beta5.zip)** · Windows 11 x64 · [Release notes](https://github.com/marcomartins20/black-white-2-toolkit-launcher/releases/tag/v1.0-beta.5) · [Controller layout](#controller-layout) · [Screenshots](#screenshots)  
+**[Download 1.0](https://github.com/marcomartins20/black-white-2-toolkit-launcher/releases/download/v1.0.0/BW2-Toolkit-Launcher-1.0.zip)** · Windows 11 x64 · [Release notes](https://github.com/marcomartins20/black-white-2-toolkit-launcher/releases/tag/v1.0.0) · [Controller layout](#controller-layout) · [Screenshots](#screenshots)  
 Launch Black & White 2 and Battle of the Gods from one window. Both campaigns use local saves, a shared display configuration and separate compatibility switches.
 
 ## Installation
@@ -13,10 +13,10 @@ Launch Black & White 2 and Battle of the Gods from one window. Both campaigns us
 
 ## Controller layout
 
-The game uses a mouse and keyboard. The launcher can translate an XInput controller into mouse actions for either campaign.
+The game uses a mouse and keyboard. The launcher can translate an XInput or Windows Gaming Input gamepad into mouse actions for either campaign.
 
 1. Connect an Xbox-compatible XInput controller. Disable duplicate mouse mappings in Steam Input or other remappers.
-2. Open **Controller** and enable **XInput mouse control** before pressing **Play**. The guide stays visible when disconnected. Only the switch requires a detected controller.
+2. Open **Controller** and enable **XInput mouse control** before pressing **Play**. The guide stays visible when disconnected. You can switch it on even before connecting. The launcher waits for a controller and reconnects automatically. Press A or move the left stick on this page to test input. If Windows only detects the Xbox Wireless Adapter, pair the controller or use a USB data cable.
 3. Keep the launcher running and the game window focused. Keep a keyboard and mouse handy for shortcuts, text entry and precise gestures.
 
 | Control | Action |
@@ -30,7 +30,9 @@ The game uses a mouse and keyboard. The launcher can translate an XInput control
 
 **Profiles & backups** opens the local `Saves` folder and lets you create and restore snapshots. Restoring creates a safety copy first. During play the toolkit temporarily links the game folders under Documents to local saves or synchronizes a session copy. Existing unrelated Documents folders are protected. If a session is interrupted, reopen the launcher in the same location before moving it.
 
-**Updates → Check for updates** checks this repository, BlackFixer, DxWrapper, the game patches and Visual C++ x86. DirectX and OpenAL checks use local files. Launcher updates require a matching GitHub SHA-256 digest. Other downloads open their publisher pages. A newer mod may need compatibility testing.
+**Dependencies** and **Updates** show the detected local version, installation source and status. An inactive **Installed** button means no install is needed. A missing component offers a download. **Not checked** refers to the online version only. Mixed installations show the lowest detected version.
+
+**Updates → Check for updates** checks stable releases in this repository, BlackFixer, DxWrapper, the game patches and Visual C++ x86. DirectX and OpenAL checks use local files. Launcher updates require a matching GitHub SHA-256 digest. Other downloads open their publisher pages. A newer mod may need compatibility testing.
 
 ## Supported builds
 
@@ -41,7 +43,7 @@ The game uses a mouse and keyboard. The launcher can translate an XInput control
 
 The portable ZIP contains the launcher, .NET 8 and Windows App SDK runtime files, and [DxWrapper 1.6.8300.25 by Elisha Riedlinger](https://github.com/elishacloud/dxwrapper) with configuration for each campaign. See the license files under `LauncherUI`. Supply your own game, expansion, patches and optional BlackFixer archive.
 
-Beta testing covers the interface, navigation, sliders and component switches. Physical controller input, full campaign playthroughs, live self-update installation and every ultrawide resolution remain unverified.
+Testing covers the interface, navigation, sliders and component switches. Physical controller input, full campaign playthroughs, live self-update installation and every ultrawide resolution remain unverified.
 
 ## Rebuilding the launcher
 

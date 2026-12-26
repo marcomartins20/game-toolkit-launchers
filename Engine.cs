@@ -13,7 +13,7 @@ using System.Runtime.InteropServices;
 using System.Collections.Generic;
 using System.Threading;
 [assembly:System.Reflection.AssemblyCompany("SkyforgerPT")]
-[assembly:System.Reflection.AssemblyVersion("1.0.0.5")]
+[assembly:System.Reflection.AssemblyVersion("1.0.0.0")]
 partial class Program {
  const string B=@"Black & White 2 Battle of the Gods\", L=@"LauncherData\", S="Saves", Old="! Portable Save", A="white.exe", G=B+"BattleOfTheGods.exe";
  static string[] ex={A,G}, hashes={"CA745211AC9C63C439493FF14FA27507C4B99D199AF4FD2B48577BCCFD851DB2","0B6C9509A68A515BD7891D56304EEDD8283B1C8B7FF706A9393B3CADC76567A5"};
@@ -41,7 +41,12 @@ partial class Program {
  [DllImport("user32.dll")]static extern void mouse_event(uint flags,int x,int y,int data,UIntPtr extra);
  [DllImport("xinput1_4.dll")]static extern uint XInputGetState(int n,out State s);
  [StructLayout(LayoutKind.Sequential)]struct State{public uint packet;public ushort buttons;public byte lt,rt;public short x,y,rx,ry;}
- static int Pad(out State s){s=new State();try{for(int j=0;j<4;j++)if(XInputGetState(j,out s)==0)return j;}catch(DllNotFoundException){}return -1;}
+ static int Pad(out State s){s=new State();try{for(int j=0;j<4;j++)if(XInputGetState(j,out s)==0)return j;}catch(DllNotFoundException){}
+ try{var pads=Windows.Gaming.Input.Gamepad.Gamepads;if(pads.Count>0){
+ var r=pads[0].GetCurrentReading();uint b=(uint)r.Buttons;
+ s.x=(short)(r.LeftThumbstickX*32767);s.y=(short)(r.LeftThumbstickY*32767);
+ s.buttons=(ushort)(((b&4)!=0?4096:0)|((b&8)!=0?8192:0)|((b&1024)!=0?256:0)|((b&2048)!=0?512:0));return 4;}}
+ catch(Exception){}return -1;}
  static SortedSet<long> Modes(){var m=new SortedSet<long>();IntPtr p=Marshal.AllocHGlobal(220);try{for(int j=0;j<4096;j++){Marshal.WriteInt16(p,68,220);if(!EnumDisplaySettings(null,j,p))break;m.Add(Marshal.ReadInt32(p,172)*100000L+Marshal.ReadInt32(p,176));}}finally{Marshal.FreeHGlobal(p);}return m;}
  static string SizeText(long n){return (n/100000)+" x "+(n%100000);}
  void Poll(){bool done=game.HasExited;uint pid=0;State s=new State();bool active=!done&&padOn&&GetWindowThreadProcessId(GetForegroundWindow(),out pid)!=0&&pid==game.Id&&Pad(out s)>=0;

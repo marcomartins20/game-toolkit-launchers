@@ -4,7 +4,7 @@ using System.Diagnostics;
 using System.Threading;
 using System.Windows.Forms;
 [assembly:System.Reflection.AssemblyCompany("SkyforgerPT")]
-[assembly:System.Reflection.AssemblyVersion("1.0.0.5")]
+[assembly:System.Reflection.AssemblyVersion("1.0.0.0")]
 class Boot{
  const string name="BW2 Toolkit Launcher.exe";
  static void Apply(int pid){

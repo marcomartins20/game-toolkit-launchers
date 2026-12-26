@@ -77,9 +77,14 @@ partial class Program:Application,IXamlMetadataProvider{
  }
  [DllImport("user32.dll")]static extern int GetSystemMetrics(int i);
  static string NativeSize()=>GetSystemMetrics(0)+" × "+GetSystemMetrics(1);
- ToggleSwitch padSwitch;TextBlock padInfo;
- void RefreshPad(){if(padSwitch==null)return;bool ok=Pad(out _)>=0;padSwitch.IsEnabled=ok;padInfo.Text=ok?"XInput controller connected":"Connect an Xbox-compatible XInput controller to enable this switch.";}
- void Components(){
+ DispatcherTimer padTimer;ToggleSwitch padSwitch;TextBlock padInfo;
+ void RefreshPad(){
+ if(padSwitch==null)return;
+ int slot=Pad(out var state);
+ var msg=slot<0?(padOn?"On / Waiting for a controller. Reconnect or pair it in Windows.":"No controller detected. You can enable this before connecting."):(slot<4?"XInput "+(slot+1):"Windows Gamepad")+" / "+(padOn?"Ready":"Connected / Turn on to use")+" / "+((state.buttons&4096)!=0?"A":(state.buttons&8192)!=0?"B":(state.buttons&256)!=0?"LB":(state.buttons&512)!=0?"RB":Math.Abs((int)state.x)>7600||Math.Abs((int)state.y)>7600?"Stick moving":"Press A to test");
+ if(padInfo.Text!=msg)padInfo.Text=msg;
+ }
+ void Components(){sync.Clear();switches.Clear();
  foreach(var path in new[]{"",B}){string title=path==""?"Original campaign":"Battle of the Gods";Section(title);
  var a=Switch(false,title+" DxWrapper");var b=Switch(false,title+" BlackFixer");switches.AddRange(new[]{a,b});
  var file=path+"version.dll";var mod=path+@"Scripts\BlackFixer.asi";bool updating=false;
@@ -87,7 +92,9 @@ partial class Program:Application,IXamlMetadataProvider{
  void Change(string f,bool on){if(updating)return;try{if(on!=File.Exists(f))Toggle(f);status.Text=title+" • Component settings saved";}catch(Exception ex){status.Text=ex.Message;}finally{Sync();}}
  a.Toggled+=(o,e)=>Change(file,a.IsOn);b.Toggled+=(o,e)=>Change(mod,b.IsOn);sync.Add(Sync);Sync();
  Card("DxWrapper","Frame limit, window mode and mouse fixes",SwitchLabel(a));Card("BlackFixer","HUD scaling, fonts and advisor aspect correction",SwitchLabel(b));}
- Card("BlackFixer 2.0.0","Enable DxWrapper first. Save BlackFixer.7z in Downloads or beside the launcher, then import the two plug-ins.",Line(Btn("Download",()=>Open(FixUrl)),Btn("Import",()=>{ImportFix();Show(2,true);status.Text="BlackFixer imported. Refresh display settings."; })));}
+ var detected=FixScan();
+ if(detected.Complete)Card("BlackFixer",detected.Summary,Btn("Installed",()=>{},false,false));
+ else Card("BlackFixer 2.0.0",detected.State+" / Save BlackFixer.7z in Downloads, then import.",Line(Btn("Download",()=>Open(FixUrl)),Btn("Import",()=>{ImportFix();Show(2,true);status.Text="BlackFixer imported. Refresh display settings."; })));}
  static void Open(string s)=>Process.Start(new ProcessStartInfo(s){UseShellExecute=true});
  static Image Picture(string f,int h){var img=new Image{Height=h,Stretch=Stretch.UniformToFill,HorizontalAlignment=HorizontalAlignment.Stretch};var bm=new Microsoft.UI.Xaml.Media.Imaging.BitmapImage();using var fs=File.OpenRead(f);bm.SetSource(System.IO.WindowsRuntimeStreamExtensions.AsRandomAccessStream(fs));img.Source=bm;return img;}
  Program(){UnhandledException+=(o,e)=>Log(e.Exception.ToString());}
@@ -114,7 +121,7 @@ root.Width=1094;root.Height=766;surface.SizeChanged+=(o,e)=>{double ratio=Math.M
  }catch(Exception err){Log(err.ToString());Exit();}}
  void Build(){
  root.Children.Clear();if(File.Exists("BW2 Toolkit Launcher.exe"))w.AppWindow.SetIcon(Path.GetFullPath("BW2 Toolkit Launcher.exe"));
- w.AppWindow.Closing+=(o,e)=>{if(game!=null||busy){e.Cancel=true;status.Text="Finish the current session first.";}};padOn=File.Exists(L+"controller")&&File.ReadAllText(L+"controller")=="True";
+ w.AppWindow.Closing+=(o,e)=>{if(game!=null||busy){e.Cancel=true;status.Text="Finish the current session first.";}};padOn=!File.Exists(L+"controller")||File.ReadAllText(L+"controller").Trim()=="True";
  root.ColumnDefinitions.Add(new ColumnDefinition{Width=new GridLength(248)});root.ColumnDefinitions.Add(new ColumnDefinition());
  root.RowDefinitions.Add(new RowDefinition());root.RowDefinitions.Add(new RowDefinition{Height=new GridLength(72)});
  var hero=new Grid{Height=154};if(File.Exists(@"Data\load_screen_1.bmp"))hero.Children.Add(Picture(@"Data\load_screen_1.bmp",154));
@@ -128,7 +135,7 @@ root.Width=1094;root.Height=766;surface.SizeChanged+=(o,e)=>{double ratio=Math.M
  status=Txt("Settings loaded",13);status.MaxLines=2;status.TextTrimming=TextTrimming.CharacterEllipsis;
  scroll=new ScrollViewer{Content=pages,HorizontalContentAlignment=HorizontalAlignment.Stretch,HorizontalScrollMode=ScrollMode.Disabled};
  var content=new Border{BorderBrush=Ink(34,44,45),Background=Ink(7,13,14),BorderThickness=new Thickness(1),CornerRadius=new CornerRadius(12),Padding=new Thickness(22,18,22,12),Child=scroll};Grid.SetColumn(content,1);root.Children.Add(content);
- var foot=Txt("TOOLKIT LAUNCHER    1.0 BETA 5",12,true,Ink(180,195,195));foot.Margin=new Thickness(23,0,0,0);Grid.SetRow(foot,1);root.Children.Add(foot);
+ var foot=Txt("TOOLKIT LAUNCHER 1.0",12,true,Ink(180,195,195));foot.Margin=new Thickness(23,0,0,0);Grid.SetRow(foot,1);root.Children.Add(foot);
  var refresh=Btn("Refresh",()=>{LoadDisplay();foreach(var a in sync)a();if(active==7)_=RunCheck();else Show(active,true);status.Text="Settings refreshed";});refresh.Width=90;
  save=Btn("Save",StoreDisplay);save.Width=72;
  var launch=Btn("▶    Play",()=>{if(dirty||ResolutionChanged())StoreDisplay();Play(campaign.SelectedIndex);},true);launch.Width=142;
@@ -136,14 +143,14 @@ root.Width=1094;root.Height=766;surface.SizeChanged+=(o,e)=>{double ratio=Math.M
  actions.AddRange(new[]{refresh,save,launch});var bar=Row(status,Line(campaign,refresh,save,launch));bar.Margin=new Thickness(22,0,22,0);Grid.SetRow(bar,1);Grid.SetColumn(bar,1);root.Children.Add(bar);
  rail.SelectionChanged+=(o,e)=>Try(()=>{if(rail.SelectedItem is not ListViewItem selected)return;foreach(ListViewItem item in rail.Items){var r=(StackPanel)item.Content;var col=item==selected?gold:Ink(205,217,217);((FontIcon)r.Children[0]).Foreground=col;((TextBlock)r.Children[1]).Foreground=col;}Show((int)selected.Tag);});
  rail.SelectedIndex=0;
- var poll=new DispatcherTimer{Interval=TimeSpan.FromSeconds(1)};poll.Tick+=(o,e)=>{if(active==3)RefreshPad();};poll.Start();
+ padTimer=new DispatcherTimer{Interval=TimeSpan.FromMilliseconds(125)};padTimer.Tick+=(o,e)=>{if(active==3)RefreshPad();};padTimer.Start();w.Closed+=(o,e)=>padTimer.Stop();
  }
  int active=-1;
  void Show(int i,bool force=false){
  if(i<0||i>=tabs.Length)return;if(i!=active&&!busy)status.Text=dirty?"Unsaved display settings":"Settings loaded";
  if(active!=i)scroll.ChangeView(null,0,null,true);active=i;
  foreach(var v in views)if(v!=null)v.Visibility=Visibility.Collapsed;
- if(views[i]!=null){if(i==1||i==2||(!force&&(i==0||i==6))){page=views[i];page.Visibility=Visibility.Visible;return;}pages.Children.Remove(views[i]);}
+ if(views[i]!=null){if(i==1||(!force&&i==0)){page=views[i];page.Visibility=Visibility.Visible;return;}pages.Children.Remove(views[i]);}
  page=views[i]=new StackPanel{Spacing=6};pages.Children.Add(page);var heading=Txt(tabs[i],27,true);heading.Margin=new Thickness(2,0,0,12);Add(heading);
  switch(i){
  case 0:
@@ -153,23 +160,23 @@ root.Width=1094;root.Height=766;surface.SizeChanged+=(o,e)=>{double ratio=Math.M
  case 2:Components();break;
  case 3:
  padSwitch=Switch(padOn,"XInput mouse control");padInfo=Txt("",13);RefreshPad();
- padSwitch.Toggled+=(o,e)=>Try(()=>{padOn=padSwitch.IsOn;File.WriteAllText(L+"controller",padOn.ToString());});
+ padSwitch.Toggled+=(o,e)=>Try(()=>{padOn=padSwitch.IsOn;RefreshPad();File.WriteAllText(L+"controller",padOn.ToString());});
  Add(Tile(Row(Stack(Txt("XInput mouse control",14,true),padInfo),SwitchLabel(padSwitch))));
  Section("Getting started");
- Card("1. Connect your controller","Disable any duplicate mouse mapping in Steam Input or other remapping software.");
- Card("2. Turn on the switch above and press Play","Leave the launcher open. The controller works only while the game window has focus.");
+ Card("1. Connect your controller","Pair in Windows or use a USB data cable. An Xbox adapter alone is not a connected controller.");
+ Card("2. Turn on the switch above and press Play","Keep the game focused and the launcher open. Disable duplicate mouse mappings in Steam Input.");
  Section("Controller layout");
  Card("Left stick","Move the hand.");
- Card("A  /  B","A sends a left click. B sends a right click. Hold either button while moving the stick to drag.");
- Card("LB  /  RB","Tap LB to zoom out or RB to zoom in.");
+ Card("A / B","A sends a left click. B sends a right click. Hold either button while moving the stick to drag.");
+ Card("LB / RB","Tap LB to zoom out or RB to zoom in.");
  Add(Txt("This is mouse emulation. Keep a keyboard and mouse nearby for shortcuts, text entry and precise gestures.",13));break;
- case 4:Card("Local profiles",Directory.GetFiles(S,"Game.sav",SearchOption.AllDirectories).Length+" save slots   •   Shared across both games",Btn("Open Saves",()=>Open(Path.GetFullPath(S))));
+ case 4:Card("Local profiles",Directory.GetFiles(S,"Game.sav",SearchOption.AllDirectories).Length+" save slots / Shared across both games",Btn("Open Saves",()=>Open(Path.GetFullPath(S))));
  Card("Manual backups","Create a restore point when you want one.",Btn("Back up now",()=>{Backup(S,"manual");Show(4);status.Text="Manual backup created";},true));
  var files=Directory.GetFiles(Back,"*.zip").OrderByDescending(x=>x).ToArray();var picker=Box(files.Select(f=>Path.GetFileNameWithoutExtension(f)),"");picker.Width=315;picker.IsEnabled=files.Length>0;picker.PlaceholderText="No restore points yet";
  Card("Restore point","A safety copy is created first.",picker);
  Add(Row(Btn("Open backups",()=>Open(Path.GetFullPath(Back))),Btn("Restore selected",()=>RestoreSelected(files[picker.SelectedIndex]),false,files.Length>0)));break;
- case 5:Section("Windows x86 libraries");foreach(var n in new[]{"d3dx9_25.dll","msvcp140.dll","vcruntime140.dll","OpenAL32.dll"}){var sys=File.Exists(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.SystemX86),n));bool local=File.Exists(n)&&File.Exists(B+n);string url=n.StartsWith("d3")?"https://www.microsoft.com/en-us/download/details.aspx?id=35":n.StartsWith("Open")?"https://www.openal.org/downloads/":"https://aka.ms/vs/17/release/vc_redist.x86.exe";Card(n,(local?"Game folder":sys?"Windows x86":"Missing")+(n.StartsWith("Open")?"   •   Optional":""),Btn("Download & install",()=>Open(url),false,!sys&&!local));}Add(Txt("Run the installer from the official source, then refresh. File checks do not test the driver."));break;
- case 7:UpdateView();break;case 6:Card("26 December 2026    /    Beta 5","Public release channel and controller setup guide.");Card("BlackFixer 2.0.0    /    zoli456","Separate widescreen files for both campaigns.",Btn("Source",()=>Open("https://community.pcgamingwiki.com/files/file/3983-black-white-2-fixer/")));Card("DxWrapper    /    Elisha Cloud","The version shipped by the Fixer author.",Btn("Source",()=>Open("https://github.com/elishacloud/dxwrapper")));Card("Supported game builds","Black & White 2 v1.42 and Battle of the Gods v1.1. See Updates for patch links.");break;}
+ case 5:Dependencies();break;
+ case 7:UpdateView();break;case 6:Card("26 December 2026 / 1.0","Installed versions, missing components and update checks.");Card("BlackFixer / zoli456",FixScan().Summary,Btn("Source",()=>Open("https://community.pcgamingwiki.com/files/file/3983-black-white-2-fixer/")));Card("DxWrapper / Elisha Riedlinger",Scan(false,"dxwrapper.dll").Summary,Btn("Source",()=>Open("https://github.com/elishacloud/dxwrapper")));Card("Supported game builds","Black & White 2 v1.42 and Battle of the Gods v1.1. See Updates for patch links.");break;}
  }
  void Block(bool on){rail.IsEnabled=!on;scroll.IsTabStop=!on;foreach(FrameworkElement c in root.Children)if(c is Control ctrl)ctrl.IsEnabled=!on;foreach(var b in actions)b.IsEnabled=!on;}List<Button> actions=new();bool busy;
  async void RestoreSelected(string f){try{var dlg=new ContentDialog{Title="Restore local saves?",Content=Path.GetFileName(f),PrimaryButtonText="Restore",CloseButtonText="Cancel",XamlRoot=root.XamlRoot,RequestedTheme=ElementTheme.Dark};if(await dlg.ShowAsync()==ContentDialogResult.Primary){Restore(f);LoadDisplay();Show(4);status.Text="Restored.";}}catch(Exception e){status.Text=e.Message;}}
@@ -202,7 +209,7 @@ partial class Program{
  rail.SelectedIndex=2;await System.Threading.Tasks.Task.Delay(100);
  if(Path.GetFileName(Directory.GetCurrentDirectory())=="portable-test"&&File.Exists("../allow-component-tests")){
  foreach(var t in switches){if(!t.IsEnabled)continue;bool old=t.IsOn;t.IsOn=!old;Check(t.IsOn!=old,"Switch failed");t.IsOn=old;Check(t.IsOn==old,"Switch rollback failed");}
- bool before=vsync.IsOn;vsync.IsOn=!before;Check(vsync.IsOn!=before,"VSync");vsync.IsOn=before;LoadDisplay();Log("Switches OK");}
+ bool before=vsync.IsOn;vsync.IsOn=!before;Check(vsync.IsOn!=before,"VSync");vsync.IsOn=before;LoadDisplay();Show(3);Check(padSwitch.IsEnabled,"Controller locked");bool was=padSwitch.IsOn;padSwitch.IsOn=!was;Check(padOn!=was,"Controller toggle");padSwitch.IsOn=was;Check(padOn==was,"Controller restore");Log("Controller and switches OK");}
  for(int r=0;r<3;r++)foreach(int j in new[]{6,2,0,1,7,5,3,0}){rail.SelectedIndex=j;await System.Threading.Tasks.Task.Delay(50);}
  if(Environment.GetCommandLineArgs().Contains("--online"))await RunCheck();Check(!checking,"Update check stuck");Log("Navigation and slider QA passed");status.Text="Settings loaded";
  }}
