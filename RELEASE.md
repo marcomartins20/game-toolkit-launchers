@@ -17,7 +17,9 @@ Extract the complete ZIP into the game directory. Start **Driver PL Toolkit Laun
 
 Interface and startup checks used a separate local test installation. Full gameplay, wheel input and live update installation remain unverified.
 
-SHA-256 `36c904ffba2c48f06cc30fa9fb5f6edd3b967809d5015179a3c9f004dbe7e851`
+The ZIP was repacked to correct screenshot links in the included README. Launcher files are unchanged.
+
+SHA-256 `2ade5b25b0e0df2a6f86bab0be3ce34175bc0b3949bea5891457a83f25fe5d5e`
 
 ## Screenshots
 
