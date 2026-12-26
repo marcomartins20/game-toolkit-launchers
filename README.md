@@ -6,9 +6,9 @@
 
 [Português](LEIA-ME.md) · [Installation](#installation) · [Tuning notes](TUNING.md) · [Recovery](#recovery)
 
-![Pariah in a rocky canyon with the first-person weapon and ammo HUD visible](media/pariah-00000.jpg)
+![Pariah v6.0 with the defence objective, weapon and HUD visible across the upper catwalk](media/v6-defence.jpg)
 
-*Archive screenshot from the game folder, before this patch. The ammunition display on the right is one of the elements the patch moves.*
+*Pariah Ultrawide Fix v6.0 · 3440 × 1440 · 110° camera FOV · [More screenshots](#campaign-gallery)*
 
 Digital Extremes’ **Pariah** (2005) takes you across a hostile Earth as Dr. Jack Mason. A prison transport goes down, the prisoner in your care disappears, and the search takes you from rocky passes into industrial compounds. You can spend weapon energy cores to upgrade your equipment along the way.
 
@@ -52,9 +52,26 @@ Campaign progress normally lives in **Saves/SavedGame**. Keep **Save**, **Saves*
 - **Missing audio** — The reference setup had EAX disabled. Try disabling EAX in-game if sounds drop out. This installer does not replace OpenAL or apply an audio mod.
 - **Intro videos** — [PCGamingWiki](https://www.pcgamingwiki.com/wiki/Pariah#Skip_intro_videos) describes an optional workaround. To keep it reversible, move `Cinematics/NTSC/Chapter01Scene0.bik` to a backup folder and put it back to restore the opening.
 
-![Find Karina objective and weapon in the canyon](media/pariah-00005.jpg)
+## Campaign gallery
 
-*Earlier 5120 × 2160 capture from the installation. It illustrates the original objective display and predates the v6 changes.*
+Captured in Pariah with v6.0 installed. Open any image to inspect the full 3440 × 1440 frame.
+
+![Stairs and yellow handrails surrounding the central reticle](media/v6-stairs.jpg)
+
+*The lower landing stays visible between the weapon and the railings.*
+
+| Grenade launcher | In combat |
+| --- | --- |
+| [![Grenade launcher and ammunition counter in the upper right](media/v6-launcher.jpg)](media/v6-launcher.jpg) | [![Red reticle over an enemy below the catwalk](media/v6-combat.jpg)](media/v6-combat.jpg) |
+
+<details>
+<summary>Archive · Before the patch</summary>
+
+![Find Karina objective and original HUD in the canyon](media/pariah-00005.jpg)
+
+This earlier 5120 × 2160 capture shows a different area. It predates the patch and does not demonstrate v6.0 at 5K2K.
+
+</details>
 
 ## Credits and references
 
