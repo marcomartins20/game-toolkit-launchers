@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.IO;
 using System.Diagnostics;
 using System.Linq;
@@ -29,7 +29,7 @@ partial class Ultrawide {
         "3440 × 1440 is the tested ultrawide mode. Other ultrawide resolutions are experimental.",
         "Your graphics driver or dgVoodoo may override these settings.",
         "Increase weapon FOV to make the weapon look smaller. Offsets use game units.",
-        "Beta  ·  Some fonts may still appear too large or too small in the game.",
+        "Some fonts may still appear too large or too small in the game.",
         "If sounds are missing, try disabling EAX and 3D audio.",
         "Mouse settings are saved to the selected player profile.",
         "Output scaling is independent of the internal resolution. Adjust the FPS limit in Display & camera.",
@@ -67,9 +67,7 @@ partial class Ultrawide {
                 item.MouseLeave+=(s,e)=>item.Foreground=B(white);
                 item.Click+=(s,e)=>Try(()=>change(k));m.Items.Add(item);
             }
-            m.IsOpen=true;
-        });
-        return b;
+            m.IsOpen=true;});b.Tag=new NativeChoice{list=entries.Select(caption).ToArray(),index=Array.IndexOf(entries,text),set=change};return b;
     }
     static void Update(){
         if(!ready)return;
@@ -96,7 +94,7 @@ partial class Ultrawide {
                 var track=new Grid{Width=38,Height=20};
                 track.Children.Add(new Border{CornerRadius=new CornerRadius(10),Background=B(on?gold:"#597382")});
                 track.Children.Add(new Ellipse{Width=14,Height=14,Fill=B(on?ink:white),Margin=new Thickness(3),HorizontalAlignment=on?HorizontalAlignment.Right:HorizontalAlignment.Left});
-                b.Background=Brushes.Transparent;b.Padding=new Thickness(0);b.Content=track;
+                b.Background=Brushes.Transparent;b.Padding=new Thickness(0);b.Content=track;b.Tag=on;
                 System.Windows.Automation.AutomationProperties.SetName(b,o.label+(on?" on":" off"));
             }else{b=Drop(o.value,o.choices,i=>{o.value=o.choices[i];Render(false);},o.key=="FPSLimit");b.Width=221;}
             b.HorizontalAlignment=HorizontalAlignment.Right;Place(g,b,1);
@@ -194,3 +192,4 @@ partial class Ultrawide {
         Update();
     }
 }
+

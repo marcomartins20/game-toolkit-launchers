@@ -1,26 +1,43 @@
-# Pariah Launcher
+﻿# Pariah Launcher
 
-**SkyforgerPT** · Windows PC · Pariah 1.03 · **1.2 Beta 2**
+**SkyforgerPT** · Windows PC · Pariah 1.03 · **1.2**
 
-[Download the beta ZIP](https://github.com/marcomartins20/pariah-launcher/releases/download/v1.2.0-beta.2/Pariah-Launcher-1.2-beta.2-EN.zip) · [Release notes](https://github.com/marcomartins20/pariah-launcher/releases/tag/v1.2.0-beta.2) · [Installation](#installation) · [Settings](#all-settings) · [Controller layout](#controller-layout)
+[Download the Windows ZIP](https://github.com/marcomartins20/pariah-launcher/releases/download/v1.2.0/Pariah-Launcher-1.2-EN.zip) · [Release notes](https://github.com/marcomartins20/pariah-launcher/releases/tag/v1.2.0) · [Installation](#installation) · [Settings](#all-settings) · [Controller layout](#controller-layout)
 
 Play the campaign with **portable local saves**, the built-in ultrawide fix, per-weapon adjustments and controller support. The launcher includes SDL and an optional dgVoodoo wrapper with a frame limiter.
 
-> **Beta** — 3440 × 1440 is the only ultrawide resolution tested in gameplay. All other ultrawide modes, including 5120 × 2160 (5K2K), remain untested in game. Some fonts may still appear too large or too small. The earlier campaign test used an Xbox Elite Series 2.
+> **Test coverage** — 3440 × 1440 is the only ultrawide resolution tested in gameplay. All other ultrawide modes, including 5120 × 2160 (5K2K), remain untested in game. Some fonts may still appear too large or too small. The earlier campaign test used an Xbox Elite Series 2.
 
 [![Display settings and FPS controls](media/Display.png)](media/Display.png)
 
 [![Pariah campaign at 3440 × 1440](media/v6-defence.jpg)](media/v6-defence.jpg)
 
+## Windows 11 interface
+
+**WinUI 3 · 1.2 · SkyforgerPT**  
+[Download Pariah-Launcher-1.2-EN.zip](https://github.com/marcomartins20/pariah-launcher/releases/download/v1.2.0/Pariah-Launcher-1.2-EN.zip) · [Release notes](https://github.com/marcomartins20/pariah-launcher/releases/tag/v1.2.0)
+
+Extract the **entire ZIP** into the game directory. Keep **Pariah Launcher.exe** and **LauncherUI** together. The x64 UI includes its .NET and Windows App SDK runtimes. The game settings engine uses .NET Framework 4.8. If the UI folder is missing, the previous settings window opens for recovery.
+
+Open **Dependencies** before the first launch. **Refresh** checks again. For a missing Microsoft runtime, use **Download**, then **Install…** and select the signed setup file. Complete the publisher's prompts. File detection checks presence and does not guarantee a working driver.
+
+Use **Dependencies** to check SDL, dgVoodoo 2 and Creative ALchemy. Open **dgVoodoo 2** to install the included wrapper for borderless mode. **Audio** provides the official Creative download and installer check. Campaign progress stays in `Saves/SavedGame`.
+
+The resolution menu includes modes reported by the primary display alongside common ultrawide and 5K2K presets. Use the SDL fallback only when native controls need it. The interface follows the Windows animation setting. Mica depends on Windows transparency settings.
+
+**Local saves** live under `Saves` beside the launcher. Keep engine-created temporary folders with the game. Finish any interrupted game session with your previous launcher before upgrading.
+
+[![Dependencies and optional components](media/Dependencies.png)](media/Dependencies.png)
+
 ## Installation
 
 1. Use a writable **Pariah 1.03** folder on 64-bit Windows with .NET Framework 4.8. The [game update](https://community.pcgamingwiki.com/files/file/551-pariah-v103-patch/) is separate. The Russian 1.078 edition is incompatible. Start the game once, create a profile and exit.
-2. Place the unsigned **Pariah Launcher.exe** beside the **System** folder. It detects the game there. You can also use **Select game** and choose **System/Pariah.exe**.
+2. Place the unsigned **Pariah Launcher.exe** beside the **System** folder. It detects the game there. 
 3. For a fresh installation, select **dgVoodoo 2 → Install dgVoodoo 2.87.8** if you want scaling, borderless mode or an FPS limit. The launcher protects existing wrappers.
 4. To apply the full fix, choose **Profiles & backups → Apply ultrawide preset**, then confirm the resolution under **Display & camera**. Skip the preset to keep your current tuning. The preset targets 3440 × 1440. Other aspects may need manual FOV and HUD adjustments.
-5. Connect a gamepad to unlock **Controller**, select its slot and enable **Controller fix**. Click **Save & play**, review the changes and keep the launcher open for gamepad input. Reload after playing.
+5. Connect a gamepad to unlock **Controller**, select its slot and enable **Controller fix**. Click **Play**, review the changes and keep the launcher open for gamepad input. Reload after playing.
 
-## Creative ALchemy in Beta 2
+## Creative ALchemy in Pariah
 
 **Audio** checks for the Windows application and the Pariah audio DLL separately. A detected DLL means the file is present. It does not confirm that EAX is active.
 
@@ -32,7 +49,7 @@ ALchemy is optional and installed system-wide. Its installer is separate from th
 
 ## Local saves and recovery
 
-Campaign files stay in **Saves/SavedGame**. Keep the **Save**, **Saves**, **SavesTemp**, **System** and **PariahData** folders together when moving your installation. Before launch, the launcher backs up changed campaign progress in **PariahData/Campaign**. You can also back up manually and restore a complete snapshot from **Profiles & backups**. Configuration backups are separate.
+Campaign files stay in **Saves/SavedGame**. Keep the **Saves**, **SavesTemp**, **System** and **PariahData** folders together when moving your installation. Before launch, the launcher backs up changed campaign progress in **PariahData/Campaign**. You can also back up manually and restore a complete snapshot from **Profiles & backups**. Configuration backups are separate.
 
 [![Portable saves, presets and backups](media/Profiles.png)](media/Profiles.png)
 
@@ -103,7 +120,7 @@ The launcher verifies the five supported packages and backs up each changed file
 
 ## Campaign gallery
 
-These full-resolution captures show the ultrawide preset used as the starting point for the beta.
+These full-resolution captures show the ultrawide preset used as the starting point for this release.
 
 [![View down the stairs with the reticle centered between yellow railings](media/v6-stairs.jpg)](media/v6-stairs.jpg)
 
@@ -117,3 +134,8 @@ Created by [SkyforgerPT](https://github.com/marcomartins20) for Digital Extremes
 
 **Version history** · 1.0 was the standalone ultrawide fix, originally published under the preset revision tag [v6.0](https://github.com/marcomartins20/pariah-ultrawide-fix/releases/tag/v6.0). 1.1 is the first full launcher release. [Release notes](RELEASE.md) · [Checksums](SHA256SUMS.txt)
 
+
+
+## Build the WinUI 3 interface
+
+Install the .NET 8 SDK and a Windows SDK. Run `dotnet publish UI/Hub.csproj -c Release -o LauncherUI` on Windows x64. Keep the published folder beside the launcher executable. Source builds use the game-specific build steps above.

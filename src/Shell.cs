@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.IO;
 using System.Diagnostics;
 using System.Linq;
@@ -78,7 +78,7 @@ partial class Ultrawide {
         <Track.DecreaseRepeatButton><RepeatButton Command='Slider.DecreaseLarge'><RepeatButton.Template><ControlTemplate TargetType='RepeatButton'><Border Background='#52DBED' Height='4' CornerRadius='2'/></ControlTemplate></RepeatButton.Template></RepeatButton></Track.DecreaseRepeatButton>
         <Track.Thumb><Thumb Width='14' Height='14' Cursor='Hand'><Thumb.Template><ControlTemplate TargetType='Thumb'><Ellipse Fill='#89ECFA' Stroke='#D4FBFF'/></ControlTemplate></Thumb.Template></Thumb></Track.Thumb>
         <Track.IncreaseRepeatButton><RepeatButton Command='Slider.IncreaseLarge' Opacity='0'/></Track.IncreaseRepeatButton></Track></Grid>");
-        win=new Window{Title="Pariah Launcher   •   1.2 Beta 2   /   SkyforgerPT",Width=Math.Min(1120,SystemParameters.WorkArea.Width),Height=Math.Min(836,SystemParameters.WorkArea.Height),MinWidth=860,MinHeight=590,WindowStartupLocation=WindowStartupLocation.CenterScreen,Background=B(ink),FontFamily=new FontFamily("Segoe UI")};
+        win=new Window{Title="Pariah Launcher   •   1.2   /   SkyforgerPT",Width=Math.Min(1120,SystemParameters.WorkArea.Width),Height=Math.Min(836,SystemParameters.WorkArea.Height),MinWidth=860,MinHeight=590,WindowStartupLocation=WindowStartupLocation.CenterScreen,Background=B(ink),FontFamily=new FontFamily("Segoe UI")};
         win.Activated+=(s,e)=>{if(ready&&page==4&&!running)Render(false);};
         win.Closing+=(s,e)=>{if(!Discard())e.Cancel=true;};
         layout=Col(230,0);layout.Background=B(ink);win.Content=layout;
@@ -102,7 +102,7 @@ partial class Ultrawide {
         banner=new ImageBrush{Stretch=Stretch.UniformToFill,AlignmentY=AlignmentY.Center};hero.Background=banner;
         hero.Children.Add(new Border{Background=new LinearGradientBrush(new GradientStopCollection{new GradientStop(Color.FromArgb(255,5,21,30),0),new GradientStop(Color.FromArgb(240,5,21,30),.36),new GradientStop(Color.FromArgb(5,5,21,30),.76)},0)});
         var heroText=new StackPanel{Margin=new Thickness(29,0,0,0),VerticalAlignment=VerticalAlignment.Center};
-        heroText.Children.Add(T("PARIAH   1.03      /      LAUNCHER   1.2   BETA 2",11,gold,true));
+        heroText.Children.Add(T("PARIAH   1.03      /      LAUNCHER   1.2",11,gold,true));
         summary=T("PARIAH",29,white,true);summary.Margin=new Thickness(0,4,0,5);heroText.Children.Add(summary);
         note=T("Select the game folder",12,green,true);heroText.Children.Add(note);hero.Children.Add(heroText);
         DockPanel.SetDock(hero,Dock.Top);body.Children.Add(hero);
@@ -124,7 +124,8 @@ partial class Ultrawide {
             string dir=AppDomain.CurrentDomain.BaseDirectory;
             string candidate=args.Length>0?args[0]:File.Exists(Path.Combine(dir,"System","Pariah.exe"))?dir:File.Exists(memory)?File.ReadAllText(memory):null;
             if(candidate!=null&&Directory.Exists(candidate))Try(()=>Open(candidate));
-            StartTimer();app.Run(win);
+            StartTimer();NativeStart();win.Closed+=(sender,args2)=>ExitUI();app.Run(win);
         }catch(Exception e){MessageBox.Show(e.Message,"Pariah");}
     }
 }
+

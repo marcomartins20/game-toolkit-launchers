@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.IO;
 using System.Text;
 using System.Text.RegularExpressions;
@@ -128,7 +128,7 @@ partial class Ultrawide {
             }
         }
         string res=Get(game,client,"WindowedViewportX","3440")+" × "+Get(game,client,"WindowedViewportY","1440");
-        Add("res","Internal resolution",0,res,"3440 × 1440",0,0,0,"","1280 × 720|1280 × 800|1366 × 768|1600 × 900|1680 × 1050|1920 × 1080|1920 × 1200|2560 × 1080|2560 × 1440|2560 × 1600|3440 × 1440|3840 × 1080|3840 × 1600|3840 × 2160|5120 × 1440|5120 × 2160|5120 × 2880",null,null,null);
+        Add("res","Internal resolution",0,res,"3440 × 1440",0,0,0,"",String.Join("|",AllModes("1280 × 720|1280 × 800|1366 × 768|1600 × 900|1680 × 1050|1920 × 1080|1920 × 1200|2560 × 1080|2560 × 1440|2560 × 1600|3440 × 1440|3840 × 1080|3840 × 1600|3840 × 2160|5120 × 1440|5120 × 2160|5120 × 2880".Split('|'))),null,null,null);
         string mode=Get(game,client,"StartupFullscreen","False").ToLower()=="true"?"Fullscreen":wrap&&Get(dg,"GeneralExt","WindowedAttributes","").Contains("borderless")?"Borderless":"Windowed";
         Add("mode","Display mode",0,mode,wrap?"Borderless":"Fullscreen",0,0,0,"",wrap?"Borderless|Windowed|Fullscreen":"Windowed|Fullscreen",null,null,null);
         Num(0,game,d3d,"DesiredRefreshRate","Refresh rate",30,500,1,null," Hz");
@@ -182,3 +182,4 @@ partial class Ultrawide {
     }
 
 }
+

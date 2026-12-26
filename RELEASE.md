@@ -1,29 +1,21 @@
-## Pariah Launcher 1.2 Beta 2 by SkyforgerPT
+﻿# Pariah Launcher 1.2 · SkyforgerPT
 
-**Only 3440 × 1440 has been tested in ultrawide gameplay.** Other ultrawide modes, including 5120 × 2160 (5K2K), are experimental. Some menu, objective and HUD text may still appear too large or too small.
+Ultrawide HUD and FOV controls, local campaign backups, SDL and Creative ALchemy setup. This release brings a Windows 11 interface built with WinUI 3, game-specific colors, Mica and animated navigation.
 
-## Creative ALchemy in Beta 2
+[Download the Windows x64 ZIP](https://github.com/marcomartins20/pariah-launcher/releases/download/v1.2.0/Pariah-Launcher-1.2-EN.zip) · [Setup and controls](https://github.com/marcomartins20/pariah-launcher/tree/v1.2.0#readme)
 
-**Audio** checks for the Windows application and the Pariah audio DLL separately. A detected DLL means the file is present. It does not confirm that EAX is active.
+![Pariah launcher](https://raw.githubusercontent.com/marcomartins20/pariah-launcher/v1.2.0/media/Display.png)
 
-[![Audio with separate Windows and Pariah detection](media/Audio.png)](media/Audio.png)
+## Install and upgrade
 
-For compatible Creative devices, choose **Download & install** and review the [official Creative license](https://support.creative.com/downloads/download.aspx?nDownloadId=13175) in your browser. After downloading, return to **Audio** within 15 minutes or use **Choose installer** to select `ALMY_PCW8APP_LB_1_45_01.exe`. The launcher verifies the signature and publisher before asking you to start Windows setup. Use **Refresh** to check the result.
+1. Close the game and complete any interrupted session in the old launcher. Back up your game and profiles.
+2. Extract the whole ZIP beside the game. Keep `LauncherUI` next to **Pariah Launcher.exe**.
+3. Open **Dependencies** and review detected components. Use the launcher every time to keep progress local in `Saves`.
 
-ALchemy is optional and installed system-wide. Its installer is separate from the ZIP. Detection and rejection of an unsigned test file were verified. A full installation has not been tested.
+Use **Dependencies** to check SDL, dgVoodoo 2 and Creative ALchemy. Open **dgVoodoo 2** to install the included wrapper for borderless mode. **Audio** provides the official Creative download and installer check. Campaign progress stays in `Saves/SavedGame`.
 
-## Installation
+![Dependency checks](https://raw.githubusercontent.com/marcomartins20/pariah-launcher/v1.2.0/media/Dependencies.png)
 
-Extract **Pariah Launcher.exe** next to the **System** folder of a working Windows copy of Pariah 1.03. Start the game once and create a profile first. Requires 64-bit Windows and .NET Framework 4.8.
+## Verification
 
-- Keep local campaign saves, profiles, settings and backups with the game. Use **Profiles & backups** to restore progress.
-- Adjust camera FOV, ten weapon models, HUD positions and five font sizes. Apply the 3440 × 1440 preset only if you want to replace your current tuning.
-- Connect a controller to unlock remapping and live input. SDL 3.4.22 is embedded.
-- Install the optional dgVoodoo 2.87.8 wrapper from the launcher for borderless play, output scaling and FPS limits. Existing wrappers are protected.
-
-![Display and frame limit](media/Display.png)
-![Campaign at 3440 × 1440](media/v6-defence.jpg)
-![HUD and font controls](media/HUD.png)
-
-Thanks to the SDL contributors and Dégé. The game, patch 1.03, Creative ALchemy and personal data are excluded.
-
+WinUI navigation and page rendering were checked in an isolated installation. Ultrawide gameplay has been checked at 3440 × 1440. Other ultrawide modes and some in-game font sizes still need verification. Physical controller testing remains open. The ZIP contains no game installation or player saves.
