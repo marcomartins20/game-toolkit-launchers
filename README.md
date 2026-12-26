@@ -1,4 +1,4 @@
-﻿# Riddick Launcher
+﻿﻿# Riddick Launcher
 
 **SkyforgerPT** · Windows 10 / 11 x64 · **1.0** · English
 
@@ -6,7 +6,7 @@
 
 Launch **Escape from Butcher Bay** and **Assault on Dark Athena** from the 2009 PC collection. Choose a campaign in the game's own menu. The launcher keeps saves beside the game, checks the engine and includes a short-path workaround for a Solidshield startup failure.
 
-[![Riddick Launcher overview](media/Overview.png)](media/Overview.png)
+[View all 10 launcher tabs](#screenshots)
 
 ## Windows 11 interface
 
@@ -23,8 +23,6 @@ The resolution menu includes modes reported by the primary display alongside com
 
 **Local saves** live under `Saves` beside the launcher. With the game closed, a legacy save directory is renamed on first start. If both directories contain data, back them up and reconcile them before launching. Finish any interrupted game session with your previous launcher before upgrading.
 
-[![Dependencies and optional components](media/Dependencies.png)](media/Dependencies.png)
-
 ## Setup
 
 1. Start with a working, legally installed copy of the 2009 collection in a writable local NTFS folder. Keep the original game binaries. The separate 2004 Butcher Bay release uses a different engine layout.
@@ -33,11 +31,31 @@ The resolution menu includes modes reported by the primary display alongside com
 4. Keep **Short launch path** enabled. If the game reports a GLSL error, enable **Modern OpenGL fix** under **Mods & fixes**. For desktop switching, try **Display → Borderless desktop**. Click **Play game** and leave the launcher running. The game language is set to English.
 5. On exit, the launcher restores the original Windows folders. Exit both applications before moving or renaming the game. To update the launcher, replace its executable and keep the data folders.
 
-## Display and performance
+## Screenshots
 
-| Display | Graphics |
+Select a screenshot to open it at full size. Controller availability depends on the connected device.
+
+| Overview | Display |
 | --- | --- |
-| [![Display controls](media/Display.png)](media/Display.png) | [![Graphics settings](media/Graphics.png)](media/Graphics.png) |
+| [![Riddick Launcher — Overview](media/Overview.png)](media/Overview.png) | [![Riddick Launcher — Display](media/Display.png)](media/Display.png) |
+
+| Graphics | Mods & fixes |
+| --- | --- |
+| [![Riddick Launcher — Graphics](media/Graphics.png)](media/Graphics.png) | [![Riddick Launcher — Mods & fixes](media/Mods.png)](media/Mods.png) |
+
+| Mouse & keys | Controller |
+| --- | --- |
+| [![Riddick Launcher — Mouse & keys](media/Mouse.png)](media/Mouse.png) | [![Riddick Launcher — Controller](media/Controller.png)](media/Controller.png) |
+
+| Audio & story | Saves & profiles |
+| --- | --- |
+| [![Riddick Launcher — Audio & story](media/Audio.png)](media/Audio.png) | [![Riddick Launcher — Saves & profiles](media/Profiles.png)](media/Profiles.png) |
+
+| System check | Dependencies |
+| --- | --- |
+| [![Riddick Launcher — System check](media/System.png)](media/System.png) | [![Riddick Launcher — Dependencies](media/Dependencies.png)](media/Dependencies.png) |
+
+## Display and performance
 
 - Fullscreen mode offers standard and ultrawide presets up to 5120 × 2880, including 5120 × 2160 (5K2K). The refresh dropdown uses Windows display modes. The engine can fall back to another mode. Desktop modes use the current screen.
 - VSync, texture levels, filtering, shadows, motion blur, brightness and gamma are configurable. Choosing anti-aliasing disables ambient occlusion and vice versa.
@@ -45,10 +63,6 @@ The resolution menu includes modes reported by the primary display alongside com
 - The system check compares six engine files to one reference GOG installation. A different build can still work. Never replace a game executable simply because the hash differs.
 
 ## Mods and troubleshooting
-
-| Startup and graphics fixes | Dependency checks |
-| --- | --- |
-| [![Reversible fixes](media/Mods.png)](media/Mods.png) | [![System check](media/System.png)](media/System.png) |
 
 File switches apply immediately while the game is closed. Keep a separate backup before experimenting. The launcher recognizes specific file revisions and protects unfamiliar edits. The OpenGL fix adjusts two shader calls. The film grain switch changes the final image pass. Neutral color grading parks the original texture. Skip studio logos and the pause-menu developer shortcut are experimental. Use developer options offline.
 
@@ -67,10 +81,6 @@ File switches apply immediately while the game is closed. Keep a separate backup
 | Interrupted session | Close DarkAthena.exe and reopen the same launcher from its original path. It checks its session markers and only removes matching junctions. Preserve any RiddickLauncher-held folders until the original data has been recovered. |
 
 ## Controls and audio
-
-| Mouse and keys | Audio and story |
-| --- | --- |
-| [![Mouse and bindings](media/Mouse.png)](media/Mouse.png) | [![Audio and subtitles](media/Audio.png)](media/Audio.png) |
 
 Connect a mapped controller before launch to unlock **Controller**. Start with native game input. Use the live test to check sticks and buttons. If native input fails, **Controller fallback** translates SDL input to default PC controls while the game has focus. It uses digital movement and mouse aiming. Remap buttons and paddles, adjust dead zone and aim speed, or invert the vertical axis. Custom game key bindings can change the results. Disable other remappers if input doubles. Fallback does not add rumble or controller prompts.
 
@@ -96,7 +106,6 @@ Local tests covered config and profile restoration, junction cleanup, shader and
 Run **build.cmd** on Windows with the .NET Framework 4.8 compiler and WPF. The unsigned executable embeds [SDL 3.4.22](https://github.com/libsdl-org/SDL/releases/tag/release-3.4.22) and its [license](SDL-LICENSE.txt). Game artwork loads from the user's own LauncherContent folder. No game files or player profiles are distributed.
 
 Launcher by **SkyforgerPT**. Original game by Starbreeze Studios. Game images and trademarks belong to their respective owners. Independent community project. Technical references include [PCGamingWiki](https://www.pcgamingwiki.com/wiki/The_Chronicles_of_Riddick%3A_Assault_on_Dark_Athena), [Modern Drivers Fix](https://www.nexusmods.com/chroniclesofriddickassaultondarkathena/mods/6), [CUbe UW by mvico](https://www.nexusmods.com/chroniclesofriddickassaultondarkathena/mods/7) and the [NVIDIA settings API](https://github.com/NVIDIA/nvapi).
-
 
 ## Build the WinUI 3 interface
 

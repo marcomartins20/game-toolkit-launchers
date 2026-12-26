@@ -1,10 +1,8 @@
-﻿# The Chronicles of Riddick Launcher 1.0 · SkyforgerPT
+﻿﻿# The Chronicles of Riddick Launcher 1.0 · SkyforgerPT
 
 Both campaigns, ultrawide, borderless mode, SDL controller fallback and startup checks. This release brings a Windows 11 interface built with WinUI 3, game-specific colors, Mica and animated navigation.
 
-[Download the Windows x64 ZIP](https://github.com/marcomartins20/riddick-launcher/releases/download/v1.0.0/Riddick-Launcher-1.0-EN.zip) · [Setup and controls](https://github.com/marcomartins20/riddick-launcher/tree/v1.0.0#readme)
-
-![Riddick launcher](https://raw.githubusercontent.com/marcomartins20/riddick-launcher/v1.0.0/media/Overview.png)
+[Download the Windows x64 ZIP](https://github.com/marcomartins20/riddick-launcher/releases/download/v1.0.0/Riddick-Launcher-1.0-EN.zip) · [Setup and controls](https://github.com/marcomartins20/riddick-launcher#readme)
 
 ## Install and upgrade
 
@@ -14,7 +12,29 @@ Both campaigns, ultrawide, borderless mode, SDL controller fallback and startup 
 
 Check **Dependencies** for SDL, OpenGL, legacy DirectX and CUbe UW. Open **System check** for game files and portable storage. **Mods & fixes** links to the author and can install the optional CUbe UW archive. Both campaigns use `Saves/SaveGames`. Keep the short launch path enabled if Solidshield reports an initialization error.
 
-![Dependency checks](https://raw.githubusercontent.com/marcomartins20/riddick-launcher/v1.0.0/media/Dependencies.png)
+## Screenshots
+
+Select a screenshot to open it at full size. Controller availability depends on the connected device.
+
+| Overview | Display |
+| --- | --- |
+| [![Riddick Launcher — Overview](media/Overview.png)](media/Overview.png) | [![Riddick Launcher — Display](media/Display.png)](media/Display.png) |
+
+| Graphics | Mods & fixes |
+| --- | --- |
+| [![Riddick Launcher — Graphics](media/Graphics.png)](media/Graphics.png) | [![Riddick Launcher — Mods & fixes](media/Mods.png)](media/Mods.png) |
+
+| Mouse & keys | Controller |
+| --- | --- |
+| [![Riddick Launcher — Mouse & keys](media/Mouse.png)](media/Mouse.png) | [![Riddick Launcher — Controller](media/Controller.png)](media/Controller.png) |
+
+| Audio & story | Saves & profiles |
+| --- | --- |
+| [![Riddick Launcher — Audio & story](media/Audio.png)](media/Audio.png) | [![Riddick Launcher — Saves & profiles](media/Profiles.png)](media/Profiles.png) |
+
+| System check | Dependencies |
+| --- | --- |
+| [![Riddick Launcher — System check](media/System.png)](media/System.png) | [![Riddick Launcher — Dependencies](media/Dependencies.png)](media/Dependencies.png) |
 
 ## Verification
 
