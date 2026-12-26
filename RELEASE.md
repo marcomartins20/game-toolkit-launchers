@@ -17,7 +17,9 @@ Extract the complete ZIP into the game directory. Start **Pariah Toolkit Launche
 
 Interface and startup checks used a separate local test installation. Full gameplay, wheel input and live update installation remain unverified.
 
-SHA-256 `5bb7d3d465c60d1c88c6c459ecaf8300111046ba6f7d4e3f1af163e15d525be8`
+The ZIP was repacked to correct screenshot links in the included README. Launcher files are unchanged.
+
+SHA-256 `25e08590576560b7e04fa5d4ee0abc87c3a91c444b1991ad9d38792550250c0c`
 
 ## Screenshots
 
