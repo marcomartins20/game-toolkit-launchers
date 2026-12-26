@@ -17,7 +17,9 @@ Extract the complete ZIP into the game directory. Start **Riddick Toolkit Launch
 
 Interface and startup checks used a separate local test installation. Full gameplay, wheel input and live update installation remain unverified.
 
-SHA-256 `e96dd67532d22ca095e046ec0f34ac6e2d019aa37f9f6f5e8e066284d641da0c`
+The ZIP was repacked to correct screenshot links in the included README. Launcher files are unchanged.
+
+SHA-256 `5af84926ffa62010088071e18e566f73432f13c37232d506383de09e07f64ac7`
 
 ## Screenshots
 
