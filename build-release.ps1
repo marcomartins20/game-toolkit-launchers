@@ -1,4 +1,4 @@
-param([string]$ReleaseExe = "$PSScriptRoot\..\Driver SF Launcher.exe")
+﻿param([string]$ReleaseExe = "$PSScriptRoot\..\Driver SF Launcher.exe")
 $ErrorActionPreference='Stop'
 Set-Location $PSScriptRoot
 $asm=[Reflection.Assembly]::ReflectionOnlyLoadFrom((Resolve-Path -LiteralPath $ReleaseExe).Path)
@@ -12,5 +12,5 @@ foreach($id in 'dx','license','pad'){
  $resources+="/resource:public\$id.bin,$id"
 }
 $csc="$env:WINDIR\Microsoft.NET\Framework\v4.0.30319\csc.exe"
-& $csc /nologo /target:winexe /optimize+ "/out:public\Driver SF Launcher.exe" @resources Launcher.cs KnownFiles.cs
+& $csc /nologo /target:winexe /optimize+ "/out:public\Driver SF Launcher.exe" @resources /r:System.Web.Extensions.dll Native.cs Launcher.cs KnownFiles.cs
 if($LASTEXITCODE){throw 'Build failed'}

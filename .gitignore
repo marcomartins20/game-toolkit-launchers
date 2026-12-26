@@ -10,3 +10,8 @@
 !/docs/
 !/docs/images/
 !/docs/images/*.png
+!/Native.cs
+!/UI/
+!/UI/*
+!/RELEASE.md
+!/SHA256SUMS.txt

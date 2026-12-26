@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.IO;
 using System.Linq;
 using System.Text;
@@ -12,7 +12,7 @@ using System.Runtime.InteropServices;
 using Microsoft.Win32.SafeHandles;
 using System.Threading;
 partial class Launcher: Form {
- static string root=AppDomain.CurrentDomain.BaseDirectory, save=root+"Save", backups=root+"Backups", exe=root+"Driver.exe", ini=save+@"\graphics.ini", lang=root+"gameconfig.txt";
+ static string root=AppDomain.CurrentDomain.BaseDirectory, save=root+"Saves", backups=root+"Backups", exe=root+"Driver.exe", ini=save+@"\graphics.ini", lang=root+"gameconfig.txt";
  static string docs=Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), link=Path.Combine(docs,@"Ubisoft\Driver San Francisco");
  static string held=link+".DSF-Launcher.original";
  static string[] wheels=Directory.Exists(root+"Input")?Directory.GetFiles(root+"Input","ForceFeedback.ini",SearchOption.AllDirectories).OrderBy(f=>f).ToArray():new string[0];
@@ -45,13 +45,13 @@ partial class Launcher: Form {
  string data=File.ReadAllText(prefs);
  string fps=Read(data,"FPS","0"),counter=Read(data,"Counter","0");
  Check(new[]{"0","30","60","75","90","100","120"}.Contains(fps)&&(counter=="0"||counter=="1"),"Invalid FPS settings.");
- bool useDX=fps!="0"||counter=="1", usePad=new[]{"LeftDeadzone","RightDeadzone","TriggerDeadzone","Vibration","InvertRightY","SwapTriggers"}.Any(k=>Read(data,k,"")!=Read(defaults,k,""));
+ bool border=Read(data,"Borderless","0")=="1";bool useDX=border||fps!="0"||counter=="1", usePad=new[]{"LeftDeadzone","RightDeadzone","TriggerDeadzone","Vibration","InvertRightY","SwapTriggers"}.Any(k=>Read(data,k,"")!=Read(defaults,k,""));
  if(!useDX&&!usePad)return;
  bool hasShader=File.Exists(d3d);
  Check(!File.Exists(marker),"Another session is active.");
  if(useDX)Check(!File.Exists(dxini)&&!File.Exists(shader)&&(!hasShader||Hash(d3d)==assets[4][1]),"Conflicting Direct3D files. Disable the FPS limit and counter or check d3d9.ini and DSFShader.dll.");
  if(usePad)Check(!File.Exists(pad),"An XInput override is already installed. Reset controller settings to use it.");
- string config="[General]\r\nDisableLogging = 1\r\n"+(hasShader?"RealDllPath = DSFShader.dll\r\n":"")+"[Compatibility]\r\nEnableD3d9Wrapper = 1\r\n[d3d9]\r\nLimitPerFrameFPS = "+fps+"\r\nShowFPSCounter = "+counter+"\r\n";
+ string config="[General]\r\nDisableLogging = 1\r\n"+(hasShader?"RealDllPath = DSFShader.dll\r\n":"")+"[Compatibility]\r\nEnableD3d9Wrapper = 1\r\n[d3d9]\r\nEnableWindowMode = "+(border?"1":"0")+"\r\nFullscreenWindowMode = "+(border?"1":"0")+"\r\nWindowModeBorder = 0\r\nLimitPerFrameFPS = "+fps+"\r\nShowFPSCounter = "+counter+"\r\n";
  using(var w=new StreamWriter(new FileStream(marker,FileMode.CreateNew,FileAccess.Write))){
  w.WriteLine("Driver SF Launcher 1.2");w.WriteLine(usePad?"1":"0");w.WriteLine(useDX?Digest(Encoding.ASCII.GetBytes(config)):"off");w.WriteLine(hasShader?"1":"0");}
  try{
@@ -136,8 +136,8 @@ partial class Launcher: Form {
  Idle();Check(File.Exists(exe)&&File.Exists(lang),"Place Driver SF Launcher.exe next to Driver.exe and gameconfig.txt.");
  if(!File.Exists(root+"DxWrapper-LICENSE.txt"))InstallPart(root+"DxWrapper-LICENSE.txt","license");
  Check(docs.Length>0,"Documents is unavailable.");
- if(Directory.Exists(root+"! Portable Save")&&!Directory.Exists(save))Directory.Move(root+"! Portable Save",save);
- Directory.CreateDirectory(save);Check((File.GetAttributes(save)&FileAttributes.ReparsePoint)==0,"Save must be a local folder.");
+ MigrateSaves();
+ Directory.CreateDirectory(save);Check((File.GetAttributes(save)&FileAttributes.ReparsePoint)==0,"Saves must be a local folder.");
  if(!File.Exists(prefs))File.WriteAllText(prefs,defaults,Encoding.ASCII);
  Unload();
  if(!File.Exists(ini))File.WriteAllText(ini,"Fullscreen = 1\r\nVSync = 0\r\nPreciseVSync = 0\r\nWidth = "+(bundled?"3440":"1280")+"\r\nHeight = "+(bundled?"1440":"720")+"\r\nRenderQuality = 2\r\nAntiAliasing = 1\r\nRadialBlur = 0\r\n");
@@ -244,7 +244,7 @@ partial class Launcher: Form {
  Page("Display","Graphics","VSync can lower the FPS limit. Select a resolution or type your own. Ultrawide correction needs the optional fix. 5K2K and 32:9 are experimental.");
  LabelAt(area,"Resolution",24,row,255,31,10,Color.White);
  resolution=Add(area,new ComboBox{DropDownStyle=ComboBoxStyle.DropDown,MaxDropDownItems=16,IntegralHeight=false,DropDownHeight=330,FlatStyle=FlatStyle.Flat,BackColor=ink,ForeColor=gold,Font=Face(11,true)},310,row+2,259,30,"");
- resolution.Items.AddRange(modes);
+ resolution.Items.AddRange(AllModes(modes));
  string current=Read(originals[ini],"Width","3440")+" × "+Read(originals[ini],"Height","1440");
  resolution.Text=modes.FirstOrDefault(x=>x.Split('•')[0].Trim()==current)??current;
  row+=42;
@@ -301,7 +301,7 @@ partial class Launcher: Form {
  summary=LabelAt(this,"",29,437,342,32,12,gold,true);
  devicesLabel=LabelAt(this,"",30,473,332,30,10,muted);
  var play=Btn(this,"▶     PLAY",28,527,334,62,Play,true);play.Font=Face(15,true);
- LabelAt(this,"Launcher 1.2.1    /    SkyforgerPT",29,603,340,32,10,muted,true);
+ LabelAt(this,"Launcher 1.3    /    SkyforgerPT",29,603,340,32,10,muted,true);
  }
  void FrameRate(){
  LabelAt(area,"Frame rate limit",24,row,267,32,10,Color.White);
@@ -398,14 +398,14 @@ partial class Launcher: Form {
  }
  static string Backup(string type){
  Idle();string dir=Path.Combine(backups,DateTime.Now.ToString("yyyy-MM-dd_HH-mm-ss-fff")+"_"+type);
- CopyTree(save,dir+@"\Save");
+ CopyTree(save,dir+@"\Saves");
  foreach(string f in wheels){string dest=Path.Combine(dir,f.Substring(root.Length));Directory.CreateDirectory(Path.GetDirectoryName(dest));File.Copy(f,dest);}
  foreach(string f in new[]{lang})File.Copy(f,Path.Combine(dir,Path.GetFileName(f)));
  return dir;
  }
  static void Restore(string source){
  Idle(); Check(Directory.GetFiles(source,"autosave.dat",SearchOption.AllDirectories).Length>0,"This folder contains no autosave.dat.");
- Check(!backups.StartsWith(Path.GetFullPath(source).TrimEnd((char)92)+(char)92,StringComparison.OrdinalIgnoreCase),"Select the Save folder inside the backup.");string dir=Backup("before-restore"), stage=dir+@"\temp";
+ Check(!backups.StartsWith(Path.GetFullPath(source).TrimEnd((char)92)+(char)92,StringComparison.OrdinalIgnoreCase),"Select the Saves folder inside the backup.");string dir=Backup("before-restore"), stage=dir+@"\temp";
  CopyTree(source,stage);
  string old=dir+@"\previous";Directory.Move(save,old);
  try{Directory.Move(stage,save);}catch{Directory.Move(old,save);throw;}
@@ -482,7 +482,7 @@ partial class Launcher: Form {
  void Apply(){
  Idle();var data=new Dictionary<string,string>(originals);
  foreach(var change in changes)change(data);
- data[lang]=English(data[lang]);
+ data[lang]=English(data[lang]);if(Read(data[prefs],"Borderless","0")=="1")data[ini]=Edit(data[ini],"Fullscreen","0");
  var changed=new Dictionary<int,bool>();
  if(ready[0])Check(State(0)>=0,"Unrecognized Driver.exe. Check the game version.");
  var size=ParseMode(resolution.Text);
@@ -512,23 +512,23 @@ partial class Launcher: Form {
  }
  try{
  Mount();LoadRuntime();var p=Process.Start(new ProcessStartInfo(exe){WorkingDirectory=root,UseShellExecute=false});
- playing=true;Hide();
+ playing=true;WatchPad(p);Hide();
  var timer=new System.Windows.Forms.Timer{Interval=800};
- timer.Tick+=(o,e)=>{if(!p.HasExited||Running())return;timer.Stop();timer.Dispose();p.Dispose();playing=false;Show();Activate();
- try{try{Recover();}finally{Unload();}reload=true;Close();status.Text="Game closed";}catch(Exception err){MessageBox.Show(err.Message);}};
+ timer.Tick+=(o,e)=>{if(!p.HasExited||Running())return;timer.Stop();timer.Dispose();p.Dispose();playing=false;if(client==null){Show();Activate();}
+ try{try{Recover();}finally{Unload();}if(client==null){reload=true;Close();}status.Text="Game closed";}catch(Exception err){MessageBox.Show(err.Message);}};
  timer.Start();
  }catch{if(!Running()){try{Recover();}finally{Unload();}}throw;}
  }
  Launcher(){
- Text="Driver: San Francisco   /   Launcher 1.2.1   by SkyforgerPT";BackColor=ink;ForeColor=Color.White;Font=Face(10);ClientSize=new Size(1038,658);StartPosition=FormStartPosition.CenterScreen;
+ Text="Driver: San Francisco   /   Launcher 1.3   by SkyforgerPT";BackColor=ink;ForeColor=Color.White;Font=Face(10);ClientSize=new Size(1038,658);StartPosition=FormStartPosition.CenterScreen;
  FormBorderStyle=FormBorderStyle.FixedSingle;MaximizeBox=false;AutoScaleMode=AutoScaleMode.None;
  Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath);
  Sidebar();Display();
- FrameRate();Toggle(ini,"Fullscreen","Fullscreen");Toggle(ini,"VSync","Vertical sync");Toggle(ini,"PreciseVSync","Precise vertical sync");
+ FrameRate();Toggle(prefs,"Borderless","Borderless (overrides fullscreen)");Toggle(ini,"Fullscreen","Fullscreen");Toggle(ini,"VSync","Vertical sync");Toggle(ini,"PreciseVSync","Precise vertical sync");
  Field(ini,"RenderQuality","Render quality","2","0|1|2");Field(ini,"AntiAliasing","Anti-aliasing","1","0|1|2|3");
  Toggle(ini,"RadialBlur","Radial blur");
 
- Page("Mods",bundled?"Embedded mods":"Local mods",bundled?"Save applies selected patches. Clear a switch and save to restore the original version.":"Add optional mod files under Mods\\Enabled and click Reload. The launcher backs up recognized originals before applying changes.");
+ Page("Mods",bundled?"Embedded mods":"Local mods",bundled?"Save applies selected patches. Clear a switch and save to restore the original version.":"Use Dependencies to download and install optional mods. The launcher backs up recognized originals before applying changes.");
  for(int i=0;i<5;i++){
  int st=State(i);
  ready[i]=CanToggle(i,st);
@@ -541,17 +541,17 @@ partial class Launcher: Form {
  Btn(area,"Credits",302,398,267,43,()=>MessageBox.Show(this,"Driver SF Launcher   /   SkyforgerPT\n\nUltrawide Fix   /   alrayes_brn\nShiny Roads and Character Fix   /   mlleemiles\nUplay and Deluxe Events   /   Patrxgt\nPost Process   /   mlleemiles and Soapy\nFPS control   /   DxWrapper by elishacloud\n\nDxWrapper license details are available in the game folder.","Credits"));
  ShowMode(false);if(ready[0]&&!mods[0].Enabled)mods[0].Checked=false;resolution.TextChanged+=(sender,e)=>ShowMode(true);
  ControllerPage();Wheels();
- Page("Saves","Local portable saves","Save holds your profiles and game settings. Backups contains private copies. Keep both folders out of shared packages.");
+ Page("Saves","Local portable saves","Saves holds your profiles and game settings. Backups contains private copies. Keep both folders out of shared packages.");
  profiles=LabelAt(area,"",24,97,550,42,12,gold,true);UpdateProfiles();
- Btn(area,"Open Save folder",24,153,257,42,()=>Process.Start(save));Btn(area,"Open Backups folder",298,153,257,42,()=>{Directory.CreateDirectory(backups);Process.Start(backups);});
+ Btn(area,"Open Saves folder",24,153,257,42,()=>Process.Start(save));Btn(area,"Open Backups folder",298,153,257,42,()=>{Directory.CreateDirectory(backups);Process.Start(backups);});
  Btn(area,"Create backup",24,207,257,42,()=>{Backup("manual");status.Text="Backup saved in Backups";});
- Btn(area,"Restore backup",298,207,257,42,()=>{using(var dlg=new FolderBrowserDialog{Description="Select the Save folder to restore",SelectedPath=backups,ShowNewFolderButton=false}){
+ Btn(area,"Restore backup",298,207,257,42,()=>{using(var dlg=new FolderBrowserDialog{Description="Select the Saves folder to restore",SelectedPath=backups,ShowNewFolderButton=false}){
  if(dlg.ShowDialog()==DialogResult.OK&&MessageBox.Show("Replace all profiles and game settings? The launcher will back up your current files first.","Restore saved games",MessageBoxButtons.YesNo)==DialogResult.Yes){Restore(dlg.SelectedPath);Prepare();reload=true;Close();}}});
- LabelAt(area,"The launcher backs up existing profiles before each game session. Restoring replaces the entire Save folder and keeps your installed mods.",24,268,526,85,10,muted);
+ LabelAt(area,"The launcher backs up existing profiles before each game session. Restoring replaces the entire Saves folder and keeps your installed mods.",24,268,526,85,10,muted);
  status=LabelAt(this,"v1.04    /    English",412,580,302,47,10,muted);
  Btn(this,"Reload",720,580,135,46,()=>{reload=true;Close();});
  Btn(this,"Save",868,580,149,46,Apply,true);
- SelectPage(0);DevicesTimer();FormClosing+=(o,e)=>{if(playing)e.Cancel=true;};
+ SelectPage(0);DevicesTimer();NativeStart();FormClosing+=(o,e)=>{if(playing)e.Cancel=true;};
  }
  static bool reload;
  [STAThread] static void Main(){
@@ -563,6 +563,7 @@ partial class Launcher: Form {
  }}catch(Exception e){MessageBox.Show(e.Message,"Driver • Launcher",MessageBoxButtons.OK,MessageBoxIcon.Error);}
  }
 }
+
 
 
 
