@@ -3,7 +3,7 @@ using System.IO;
 using System.Threading;
 using System.Diagnostics;
 using System.Windows.Forms;
-[assembly:System.Reflection.AssemblyVersion("1.0.0.0")]
+[assembly:System.Reflection.AssemblyVersion("1.1.0.0")]
 class Host{
  [STAThread] static int Main(){
  bool owner;

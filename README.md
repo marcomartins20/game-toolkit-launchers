@@ -1,8 +1,8 @@
 # Psi-Ops: The Mindgate Conspiracy Toolkit Launcher
 
-**SkyforgerPT / 1.0 / Windows 11 x64**
+**SkyforgerPT / 1.1 / Windows 11 x64**
 
-[Download the portable ZIP](https://github.com/marcomartins20/psi-ops-toolkit-launcher/releases/download/v1.0.0/PsiOps-Toolkit-Launcher-1.0.zip) · [Release notes](https://github.com/marcomartins20/psi-ops-toolkit-launcher/releases/tag/v1.0.0) · [Controller layout](#controller) · [All nine screens](#screenshots)
+[Download the portable ZIP](https://github.com/marcomartins20/psi-ops-toolkit-launcher/releases/download/v1.1.0/PsiOps-Toolkit-Launcher-1.1.zip) · [Release notes](https://github.com/marcomartins20/psi-ops-toolkit-launcher/releases/tag/v1.1.0) · [Controller layout](#controller) · [All ten screens](#screenshots)
 
 Set up widescreen play, tune the camera and keep campaign progress with your game. The launcher includes the widescreen patch, ASI loader and a Direct3D compatibility option. You need your own Windows copy of Psi-Ops.
 
@@ -17,6 +17,15 @@ Set up widescreen play, tune the camera and keep campaign progress with your gam
 The toolkit moves a single legacy `save` folder into `Saves` and uses a temporary directory junction while the game runs. If both folders contain progress, preserve both and resolve conflicts before playing. Always start through the toolkit. Reopen it after an interrupted session for recovery.
 
 Use **Saves** to create or restore snapshots. Keep `Saves`, `Backups` and `GameConfig.ini` when moving the game. Launcher preferences travel in `Saves/Toolkit.json`.
+
+## Graphics
+
+- **HUD width** moves health and ammunition towards the edges without stretching the reticle. The default uses 85% of the extra width. Keep **Display → HUD correction** on.
+- **Inventory edge fix** keeps inactive pickup icons off screen. This removes the white rectangle seen on the right at 3440 × 1440.
+- **Texture filtering**, **anti-aliasing** and **supersampling** require a recognized local dgVoodoo 2 installation. The tested profile uses 16× anisotropic filtering, 4× MSAA and experimental 2× scaling on each axis. Return to Native if performance drops or effects break.
+- **Mods → Skip intro** skips recognized startup videos by default. Story movies remain available.
+
+Play temporarily adjusts matching HUD data in up to 13 levels and sets aside recognized startup videos. Quit normally and let the toolkit restore the original files. After an interruption, reopen the launcher before moving or modifying the game. Keep any recovery files until that step completes. Unknown HUD layouts and movie hashes are skipped.
 
 ## Display
 
@@ -57,7 +66,7 @@ Toolkit and WinUI 3 interface by **SkyforgerPT**. The ZIP includes third-party n
 
 Run `Build-Toolkit.ps1` from the extracted package with the .NET 8.0.428 SDK, 8.0.34 reference pack and .NET Framework compiler available. The source checkout needs the release runtime folders.
 
-Isolated checks covered 3440 × 1440 configuration, repeated switches and selections, slider synchronization, window settings, reversible widescreen and audio changes, save migration and snapshot restore. Physical gamepad play, campaign completion, frame pacing, 5K2K output and a live upgrade remain unverified.
+Isolated checks covered 3440 × 1440 configuration, repeated switches and selections, slider synchronization, window settings, reversible widescreen and audio changes, save migration and snapshot restore. The 1.1 build was also tested in Solitary Confinement at 3440 × 1440 with borderless output. The inventory rectangle disappeared and the health and weapon groups moved outwards. The intro switch was tested on Windows. Physical gamepad play, campaign completion, frame pacing, 5K2K output and a live upgrade remain unverified.
 
 ## Screenshots
 
@@ -76,6 +85,10 @@ Isolated checks covered 3440 × 1440 configuration, repeated switches and select
 ### Audio
 
 ![Audio](docs/images/audio.png)
+
+### Graphics
+
+![Graphics](docs/images/graphics.png)
 
 ### Mods
 

@@ -17,10 +17,13 @@ public partial class Home{
  const string exe="PsiOps.exe",prefs=@"Saves\Toolkit.json",cfg="GameConfig.ini",dg="dgVoodoo.conf",stem="PsiOpsTheMindgateConspiracy.WidescreenFix",asi=@"scripts\"+stem+".asi",ini=@"scripts\"+stem+".ini",loader="dinput8.dll",dx=@"Components\dxwrapper.dll",ds="dsound.dll",ws="https://github.com/ThirteenAG/WidescreenFixesPack/releases/tag/psiops",soundSite="https://github.com/kcat/dsoal",dgSite="https://dege.freeweb.hu/dgVoodoo2/dgVoodoo2/";
  static string root=Environment.CurrentDirectory;
  bool demo=Environment.GetEnvironmentVariable("SKYFORGER_UI_TEST")=="1";
- string[] pages={"Display","Gameplay","Controller","Audio","Mods","Saves","Dependencies","History"};
+ string[] pages={"Display","Gameplay","Controller","Audio","Graphics","Mods","Saves","Dependencies","History"};
  int page;List<List<Field>> rows=new();Dictionary<int,Action<string>> actions=new();
  bool busy;string msg="Ready";
  class Options{
+ public bool SkipIntro{get;set;}=true;
+ public int Spread{get;set;}=85;public bool HideBox{get;set;}=true;
+ public string Sampling{get;set;}="unforced";public string Filter{get;set;}="appdriven";public string Msaa{get;set;}="appdriven";
  public string Resolution{get;set;}="Game default";public string Mode{get;set;}="Fullscreen";public string Frame{get;set;}="60 FPS";
  public bool Fallback{get;set;}=true;public int Speed{get;set;}=12;public int Dead{get;set;}=20;
  public bool Wide{get;set;}=true;public bool Sound{get;set;}=true;public int Fov{get;set;}=100;public bool Hud{get;set;}=true;
@@ -91,25 +94,28 @@ public partial class Home{
  Switch("DSOAL spatial audio","Reversible DirectSound replacement. Restart the game to apply changes.",opt.Sound,x=>opt.Sound=x,Known(ds,dh)&&File.Exists("dsoal-aldrv.dll"));
  Row("Playback","The optional DSOAL driver uses OpenAL Soft. Keep Windows audio output configured before launch.");
  ActionRow("DSOAL / kcat","Optional community component. Keep the 32-bit files beside PsiOps.exe.","Project",()=>Browse(soundSite));break;
- case 4:
+ case 4: Graphics();break;
+ case 5:
+ Switch("Skip intro","Skip startup logos on Play. Story cinematics stay available.",opt.SkipIntro,x=>opt.SkipIntro=x);
  Switch("Widescreen Fix","ThirteenAG / resolution, aspect ratio, HUD and FOV",opt.Wide,x=>opt.Wide=x,!Other()&&(!Has(asi)||Known(asi,ash)));
  Row("Graphics backend",Dg()?"dgVoodoo 2 / Existing game-local Direct3D wrapper. The toolkit manages window mode and frame limit.":"DxWrapper / Included for installations without a Direct3D 9 wrapper.");
  ActionRow("Ultimate ASI Loader","ThirteenAG / loads the widescreen patch on launch.","Source",()=>Browse(GH+"ThirteenAG/Ultimate-ASI-Loader"));
  ActionRow("Widescreen Fix / 21 May 2026","The bundled build is installed when needed. Existing files are preserved.","Source",()=>Browse(ws));
  ActionRow("Fusion Fix / preview","Separate development build. Do not combine with the bundled widescreen plugin or Xbox fallback.","Project",()=>Browse("https://fusionfix.io/games/psiops/"));
  Row("Compatibility","Disable Widescreen Fix to use the original resolution settings. Use Native only if another limiter keeps gameplay at 60 FPS or below.");break;
- case 5:
+ case 6:
  ActionRow("Local progress","Saves / Profiles and checkpoints","Open saves",()=>Folder("Saves"));
  ActionRow("Create snapshot","Progress is also backed up before launch.","Back up",()=>{Backup();msg="Snapshot created";});
  ActionRow("Saved snapshots","Each backup is stored separately from the active profile.","Open backups",()=>Folder("Backups"));
  ActionRow("Restore latest snapshot","A safety copy is made first. Additional files are kept.","Restore",()=>{},Latest()!=null);
  Row("Portable saves","The original save directory is migrated once. A temporary folder link serves the game during play. Reopen this toolkit after an interruption.");break;
- case 6:
+ case 7:
  foreach(var d in Inventory().Skip(1)){
  bool ok=d.state=="Installed",bundle=d.state=="Bundled";
  ActionRow(d.name,string.Join(" / ",new[]{d.state,d.version,d.source}.Where(x=>x!="")),ok?"Installed":bundle?"Apply on Save":d.url==""?"Check files":"Download",()=>Browse(d.url),!ok&&!bundle&&d.url!="");}
  Row("Installation","Save installs missing bundled files. For optional audio, follow the original project's x86 instructions and press Refresh.");break;
- case 7:
+ case 8:
+ Row("26 December 2026 / 1.1.0","Skip intro, adjustable HUD margins, inventory edge correction, anisotropic filtering, MSAA and supersampling.");
  Row("26 December 2026 / 1.0.0","Portable progress, widescreen correction, frame pacing, Xbox fallback, game settings and in-place update checks.");
  ActionRow("Toolkit Launcher / SkyforgerPT","Release notes and setup guide.","GitHub",()=>Browse(GH+repo));
  ActionRow("Widescreen Fix / ThirteenAG","Includes Ultimate ASI Loader.","Source",()=>Browse(ws));
@@ -137,7 +143,7 @@ public partial class Home{
  static readonly string[] wrap={"d3d9.dll","d3d9.ini"};
  static void Recover(){
  if(!File.Exists(marker))return;if(Running())throw new IOException("Close the game first.");
- if(Link(doc)){if(!string.Equals(new DirectoryInfo(doc).ResolveLinkTarget(false)?.FullName,local,StringComparison.OrdinalIgnoreCase))throw new IOException("Unrecognized save link preserved.");Directory.Delete(doc);}
+ try{StartupMovies(false);}catch(Exception e){throw new IOException("Intro recovery / "+e.Message,e);}try{UndoHud();}catch(Exception e){throw new IOException("HUD recovery / "+e.Message,e);}if(Link(doc)){if(!string.Equals(new DirectoryInfo(doc).ResolveLinkTarget(false)?.FullName,local,StringComparison.OrdinalIgnoreCase))throw new IOException("Unrecognized save link preserved.");Directory.Delete(doc);}
  var hashes=JsonSerializer.Deserialize<string[]>(File.ReadAllText(marker));for(int i=0;i<hashes.Length;i++)if(File.Exists(wrap[i])){
  if(Hash(wrap[i])!=hashes[i])throw new IOException("Modified wrapper preserved. Check the game folder.");File.Delete(wrap[i]);}
  File.Delete(marker);}
@@ -152,7 +158,7 @@ public partial class Home{
  foreach(string n in new[]{cfg,ini,dg})originals[n]=File.Exists(n)?Hash(n):"";
  foreach(var t in settings)opt.values[t.key]=Math.Clamp(Num(cfg,t.sec,t.key,t.def,t.scale),t.key=="MouseSensitivity"?1:0,t.scale);
  if(File.Exists(ini)){int w=Num(ini,"MAIN","ResX",0),h=Num(ini,"MAIN","ResY",0);opt.Resolution=w>0&&h>0?$"{w} × {h}":"Game default";opt.Hud=Num(ini,"MAIN","FixHUD",1)!=0;opt.Fov=Math.Clamp(Num(ini,"MAIN","FOVFactor",100,100),70,150);}
- if(Dg()){var lim=Num(dg,"GeneralExt","FPSLimit",60);opt.Frame=lim==0?"Native":lim+" FPS";opt.Mode=Read(dg,"GeneralExt","WindowedAttributes","").Contains("borderless")?"Borderless":Read(dg,"General","FullScreenMode","true")=="false"?"Windowed":"Fullscreen";}
+ if(Dg()){opt.Sampling=Read(dg,"DirectX","Resolution","unforced");opt.Filter=Read(dg,"DirectX","Filtering","appdriven");opt.Msaa=Read(dg,"DirectX","Antialiasing","appdriven");var lim=Num(dg,"GeneralExt","FPSLimit",60);opt.Frame=lim==0?"Native":lim+" FPS";opt.Mode=Read(dg,"GeneralExt","WindowedAttributes","").Contains("borderless")?"Borderless":Read(dg,"General","FullScreenMode","true")=="false"?"Windowed":"Fullscreen";}
  opt.Wide=!Other()&&!File.Exists(asi+".off");opt.Sound=File.Exists(ds);if(Other())opt.Fallback=false;
  if(demo)opt.Resolution="3440 × 1440";
  }
@@ -173,7 +179,11 @@ public partial class Home{
  if(opt.Wide){
  if(Has(asi)&&!Known(asi,ash)||Has(loader)&&(!Known(loader,lh)||!File.Exists(loader)))throw new IOException("Unknown widescreen plugin or loader preserved. Check Mods.");
  string patch=TextOf(ini);patch=Set(patch,"MAIN","ResX",(size?[0]??0).ToString());patch=Set(patch,"MAIN","ResY",(size?[1]??0).ToString());patch=Set(patch,"MAIN","FOVFactor",Decimal(opt.Fov));changes[ini]=Set(patch,"MAIN","FixHUD",opt.Hud?"1":"0");}
- if(Dg()){var d=TextOf(dg);d=Set(d,"General","FullScreenMode",opt.Mode=="Fullscreen"?"true":"false");d=Set(d,"DirectX","AppControlledScreenMode",opt.Mode=="Fullscreen"?"true":"false");d=Set(d,"GeneralExt","WindowedAttributes",opt.Mode=="Borderless"?"borderless, fullscreensize":"");changes[dg]=Set(d,"GeneralExt","FPSLimit",opt.Frame=="Native"?"0":opt.Frame.Split(' ')[0]);}
+ if(Dg()){var d=TextOf(dg);
+ if(af.Contains(opt.Filter))d=Set(d,"DirectX","Filtering",opt.Filter);
+ if(ss.Contains(opt.Sampling))d=Set(d,"DirectX","Resolution",opt.Sampling);
+ if(aa.Contains(opt.Msaa))d=Set(d,"DirectX","Antialiasing",opt.Msaa);
+ d=Set(d,"General","FullScreenMode",opt.Mode=="Fullscreen"?"true":"false");d=Set(d,"DirectX","AppControlledScreenMode",opt.Mode=="Fullscreen"?"true":"false");d=Set(d,"GeneralExt","WindowedAttributes",opt.Mode=="Borderless"?"borderless, fullscreensize":"");changes[dg]=Set(d,"GeneralExt","FPSLimit",opt.Frame=="Native"?"0":opt.Frame.Split(' ')[0]);}
  changes[prefs]=JsonSerializer.Serialize(opt);
  var undo=new Stack<Action>();Directory.CreateDirectory("scripts");string backup=@"Backups\Config-"+DateTime.Now.ToString("yyyyMMdd-HHmmss-fffffff");
  void Copy(string src,string dst,string hash){if(Hash(src)!=hash)throw new IOException("Re-extract the original toolkit package.");File.Copy(src,dst);undo.Push(()=>File.Delete(dst));}
@@ -202,7 +212,7 @@ public partial class Home{
  si.Environment["PSI_LINK"]=Path.GetFullPath(doc);si.Environment["PSI_SAVES"]=local;
  using(var j=Process.Start(si)){j.WaitForExit();if(j.ExitCode!=0||!Link(doc))throw new IOException("Cannot create the temporary save junction.");}
  if(use){File.Copy(dx,wrap[0]);using var w=new FileStream(wrap[1],FileMode.CreateNew);w.Write(Encoding.ASCII.GetBytes(iniText));}
- LoadKeys();using var proc=Process.Start(new ProcessStartInfo(Path.GetFullPath(exe)){UseShellExecute=false,WorkingDirectory=root});gameProc=proc;busy=true;main.IsHitTestVisible=false;info.Text="Game running / Waiting for exit";
+ StageHud();if(opt.SkipIntro)StartupMovies(true);LoadKeys();using var proc=Process.Start(new ProcessStartInfo(Path.GetFullPath(exe)){UseShellExecute=false,WorkingDirectory=root});gameProc=proc;busy=true;main.IsHitTestVisible=false;info.Text="Game running / Waiting for exit";
  await proc.WaitForExitAsync();msg="Game closed / Exit "+proc.ExitCode;}
  finally{ReleaseKeys();gameProc=null;busy=false;main.IsHitTestVisible=true;Recover();LoadOptions();}}
  [StructLayout(LayoutKind.Sequential)]struct Pad{public uint packet;public ushort buttons;public byte lt,rt;public short x,y,rx,ry;}
@@ -255,12 +265,115 @@ public partial class Home{
  if(cmd.StartsWith("page "))page=int.Parse(cmd.Substring(5));
  onUpdates=refreshUpdates;refreshUpdates=false;
  if(last!=null&&before==page&&oldUpdates==onUpdates&&cmd.StartsWith("page "))return;
- painting=true;Build();bool[] enabled={true,true,demo||ReadPad(out _)>=0,true,true,true,true,true};
+ painting=true;Build();bool[] enabled={true,true,demo||ReadPad(out _)>=0,true,true,true,true,true,true};
  var state=new State("Psi-Ops: The Mindgate Conspiracy",current,pages,page,enabled,msg,rows,false,null,null);
  Draw(state,before!=page||oldUpdates!=onUpdates);last=state;
  if(page==2&&!onUpdates)Live();
  }catch(Exception e){painting=false;await new ContentDialog{Title="Psi-Ops Toolkit Launcher",Content=e.Message,CloseButtonText="OK",XamlRoot=main.XamlRoot,RequestedTheme=ElementTheme.Dark}.ShowAsync();if(!ready){quit=true;Close();}return;}
  finally{painting=false;waiting=false;}
  if(demo)await Capture();}
+}
+public partial class Home {
+ const string hudDigest="C9078E9C4437AD78B5735B5FB7FFC473334425AA811D43D4B03FA0F293263058";
+ static readonly string[] levelIds={"00","01","02","03","04","05","06","25","50","60","61","97","99"};
+ static string LevelFile(string id)=>Path.Combine("Data","levels","level"+id,"LEVEL"+id+"U.w32");
+ static bool Supported(byte[] bytes)=>bytes.Length>=39996 && Convert.ToHexString(SHA256.HashData(bytes.AsSpan(108,39888)))==hudDigest;
+ static int SupportedCount()=>levelIds.Count(id=>File.Exists(LevelFile(id))&&Supported(File.ReadAllBytes(LevelFile(id))));
+ // Shift complete HUD groups in the game's 512-unit canvas. Leave the crosshair and subtitles alone.
+ static byte[] Place(byte[] b,int shift,int inventory){
+ if(!Supported(b)||shift<0||shift>426||inventory<0||inventory>426)throw new IOException("Unrecognized HUD layout.");
+ foreach(var (offset,side) in new[]{(6124,-1),(8628,1),(14884,1),(15212,1),(15540,-1),(19056,-1),(2628,1)}){
+ var value=BitConverter.ToSingle(b,offset);
+ BitConverter.GetBytes(value+(offset==14884||offset==15212?inventory:shift)*side).CopyTo(b,offset);}
+ return b;}
+ static string Sum(byte[] b)=>Convert.ToHexString(SHA256.HashData(b));
+ static void CheckLevel(string id){
+ string path="Data";foreach(var part in new[]{"","levels","level"+id,"LEVEL"+id+"U.w32"}){
+ if(part!="")path=Path.Combine(path,part);
+ if(new FileInfo(path).LinkTarget!=null)throw new IOException("Linked level preserved.");}}
+
+ static readonly (string name,string digest)[] logos={
+("GS_logo.sfd","62F01CF0BBF6A1E271DEBA2392B3C897994CBCBCB0212ACC14BDA7E46B0B384A"),
+("Havock.sfd","7D569974974E4FFDB0D3DC4B108C07C5646281992F4798DED6370AC9347FCA5F"),
+("Legal.sfd","B4698D2AC8777F2D2CF68B7D430C63BD0AD1B89A14D8A1F306B4FC08906DF19D"),
+("license.bik","BF6466A635B496760637FA0EB0FE270B64E3468954D7FA688E3C21481E46AA88"),
+("LOGO.sfd","6B4FBBFC744A6CC65A67D16611E6182A9C5E1BFF96B4D843232E143F52BEDEE1"),
+("nvidia.bik","10053456AC9AC282F80616A9BE4CDC8A659562867E030B4C63DD2E49DEB08259"),
+("Opening Video.bik","159938FD8A7441B34B987877753A18C97165D65A5AC1083EE71F08BEBB4EB70E"),
+("Psi_logo.sfd","9B976350E09391D9276524A37DB9FBEB5EE173D448A9AEE7946323A651073350"),
+ };
+ static void StartupMovies(bool skip){
+ const string movies=@"Data\movies";
+ if(!Directory.Exists(movies))return;
+ if(Link("Data")||Link(movies))throw new IOException("Linked movie folder preserved.");
+ foreach(var (name,digest) in logos){
+ string path=Path.Combine(movies,name),saved=path+".toolkit-intro";
+ if(new FileInfo(path).LinkTarget!=null||new FileInfo(saved).LinkTarget!=null)continue;
+ if(skip){
+ if(File.Exists(saved))throw new IOException("Intro file conflict: "+name);
+ if(File.Exists(path)&&Hash(path)==digest)File.Move(path,saved);
+ }else if(File.Exists(saved)&&Hash(saved)==digest){
+ if(File.Exists(path))throw new IOException("Both intro copies preserved: "+name);
+ File.Move(saved,path);
+ }
+ }}
+
+ static void UndoHud(){
+ foreach(var id in levelIds){
+ string file=LevelFile(id),bak=file+".toolkit-original",record=file+".toolkit-state";
+ if(!File.Exists(record))continue;
+ CheckLevel(id);
+ if(new FileInfo(record).LinkTarget!=null||new FileInfo(bak).LinkTarget!=null)throw new IOException("Linked HUD files preserved.");
+ var parts=File.ReadAllLines(record);if(parts.Length!=3||!int.TryParse(parts[2],out int inv)||!int.TryParse(parts[1],out var delta))throw new IOException("Invalid HUD recovery record.");
+ if(File.Exists(bak)){
+ var orig=File.ReadAllBytes(bak);
+ if(Sum(orig)!=parts[0]||Sum(Place(orig,delta,inv))!=Hash(file))throw new IOException("Level changed during play. Both copies preserved: "+file);
+ try{File.Move(bak,file,true);}
+ catch(IOException e){throw new IOException("Cannot restore "+file+" / "+e.Message,e);}
+ catch(UnauthorizedAccessException e){throw new IOException("Close any program using "+file+" and reopen the toolkit. "+e.Message,e);}
+ }
+ if(Hash(file)!=parts[0])throw new IOException("Check the original level: "+file);
+ string tmp=file+".toolkit-new";
+ if(File.Exists(tmp)&&new FileInfo(tmp).LinkTarget==null&&Hash(tmp)==Sum(Place(File.ReadAllBytes(file),delta,inv)))File.Delete(tmp);
+ File.Delete(record);
+ }}
+ [DllImport("user32.dll")]static extern int GetSystemMetrics(int index);
+ void StageHud(){
+ if(!opt.Wide||!opt.Hud||(!opt.HideBox&&opt.Spread==0))return;
+ var size=Size(opt.Resolution);
+ double aspect=(size?[0]??GetSystemMetrics(0))/(double)Math.Max(1,size?[1]??GetSystemMetrics(1));
+ int max=(int)Math.Clamp(Math.Floor(192*aspect-256),0,426);
+ if(max==0)return;
+ int shift=(int)Math.Round(max*Math.Clamp(opt.Spread,0,100)/100d);
+ int inventory=opt.HideBox?max:shift;
+ foreach(string id in levelIds){
+ string file=LevelFile(id);if(!File.Exists(file))continue;
+ CheckLevel(id);
+ var bytes=File.ReadAllBytes(file);if(!Supported(bytes))continue;
+ string bak=file+".toolkit-original",record=file+".toolkit-state",tmp=file+".toolkit-new";
+ if(new[]{bak,record,tmp}.Any(p=>File.Exists(p)||new FileInfo(p).LinkTarget!=null))throw new IOException("Check HUD recovery files: "+file);
+ string digest=Sum(bytes);
+ var edited=Place(bytes,shift,inventory);
+ using(var writer=new StreamWriter(new FileStream(record,FileMode.CreateNew))) {writer.WriteLine(digest);writer.WriteLine(shift);writer.WriteLine(inventory);}
+ using(var output=new FileStream(tmp,FileMode.CreateNew)){output.Write(edited);output.Flush(true);}
+ if(Hash(file)!=digest)throw new IOException("Level changed during setup.");
+ File.Replace(tmp,file,bak);
+ }}
+ static readonly string[] aa={"appdriven","off","2x","4x","8x"},af={"appdriven","trilinear","4","8","16"},ss={"unforced","2x"};
+ void Graphics(){
+ Range("HUD width","Move health and ammo towards the edges / percent of extra space",opt.Spread,0,100,x=>opt.Spread=x);
+ Switch("Inventory edge fix","Keep hidden inventory icons outside the visible area. Requires HUD correction.",opt.HideBox,x=>opt.HideBox=x);
+ var count=SupportedCount();
+ Row("HUD compatibility",count==0?"No matching level files. Original data will be preserved.":count+" compatible levels / Changes apply during Play and revert on exit.");
+ if(!Dg()){Row("Image quality","The optional filtering and sampling controls require a supported local dgVoodoo 2 installation.");return;}
+ void Quality(string title,string hint,string key,string[] config,string[] labels,Action<string> apply){
+ var n=Array.FindIndex(config,x=>string.Equals(x,key,StringComparison.OrdinalIgnoreCase));
+ if(n<0){Row(title,"External setting preserved / "+key);return;}
+ Choice(title,hint,labels[n],labels,x=>apply(config[Array.IndexOf(labels,x)]));}
+ Quality("Texture filtering","Sharpen floors and surfaces viewed at an angle.",opt.Filter,af,new[]{"Game default","Trilinear","4× anisotropic","8× anisotropic","16× anisotropic"},x=>opt.Filter=x);
+ Quality("Anti-aliasing","Smooth geometry edges. Higher levels use more GPU memory.",opt.Msaa,aa,new[]{"Game default","Off","2× MSAA","4× MSAA","8× MSAA"},x=>opt.Msaa=x);
+ Quality("Supersampling","Experimental / 2× per axis renders four times as many pixels.",opt.Sampling,ss,new[]{"Native","2× per axis"},x=>opt.Sampling=x);
+ Row("Performance","Keep the 60 FPS limit. Switch supersampling back to Native if shadows or effects break.");
+ }
 }
 
