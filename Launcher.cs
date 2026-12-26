@@ -16,15 +16,130 @@ partial class Launcher: Form {
  static string docs=Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), link=Path.Combine(docs,@"Ubisoft\Driver San Francisco");
  static string held=link+".DSF-Launcher.original";
  static string[] wheels=Directory.Exists(root+"Input")?Directory.GetFiles(root+"Input","ForceFeedback.ini",SearchOption.AllDirectories).OrderBy(f=>f).ToArray():new string[0];
- static string[] configs=new[]{ini,lang}.Concat(wheels).ToArray();
+ static string prefs=save+@"\Launcher.ini";
+ const string defaults="[Display]\r\nFPS=0\r\nCounter=0\r\n[Controller]\r\nLeftDeadzone=0\r\nRightDeadzone=0\r\nTriggerDeadzone=0\r\nVibration=100\r\nInvertRightY=0\r\nSwapTriggers=0\r\n";
+ static string d3d=root+"d3d9.dll", dxini=root+"d3d9.ini", shader=root+"DSFShader.dll", pad=root+"xinput1_3.dll", marker=save+@"\DSF.active";
+ static byte[] Resource(string name){
+ using(var s=typeof(Launcher).Assembly.GetManifestResourceStream(name))using(var m=new MemoryStream()){s.CopyTo(m);return m.ToArray();}}
+ static void InstallPart(string path,string name){
+ byte[] bytes=Resource(name);using(var stream=new FileStream(path,FileMode.CreateNew,FileAccess.Write))stream.Write(bytes,0,bytes.Length);}
+ static void RemovePart(string file,string id){
+ if(!File.Exists(file))return;
+ Check(Hash(file)==Digest(Resource(id)),"A runtime file changed. Check "+file);
+ File.Delete(file);}
+ static void Unload(){
+ if(!File.Exists(marker))return;
+ string[] record=File.ReadAllLines(marker);
+ Check(record.Length==4&&record[0]=="Driver SF Launcher 1.2","Check the launcher session file.");
+ if(record[1]=="1")RemovePart(pad,"pad");
+ if(record[2]!="off"){
+ if(File.Exists(d3d)&&Hash(d3d)!=assets[4][1])RemovePart(d3d,"dx");
+ if(File.Exists(dxini)){
+ Check(Hash(dxini)==record[2],"The Direct3D configuration changed during play.");
+ File.Delete(dxini);}
+ if(record[3]=="1"&&File.Exists(shader)){
+ Check(!File.Exists(d3d)&&Hash(shader)==assets[4][1],"Unable to restore the shader mod.");File.Move(shader,d3d);}
+ }
+ File.Delete(marker);}
+ static void LoadRuntime(){
+ string data=File.ReadAllText(prefs);
+ string fps=Read(data,"FPS","0"),counter=Read(data,"Counter","0");
+ Check(new[]{"0","30","60","75","90","100","120"}.Contains(fps)&&(counter=="0"||counter=="1"),"Invalid FPS settings.");
+ bool useDX=fps!="0"||counter=="1", usePad=new[]{"LeftDeadzone","RightDeadzone","TriggerDeadzone","Vibration","InvertRightY","SwapTriggers"}.Any(k=>Read(data,k,"")!=Read(defaults,k,""));
+ if(!useDX&&!usePad)return;
+ bool hasShader=File.Exists(d3d);
+ Check(!File.Exists(marker),"Another session is active.");
+ if(useDX)Check(!File.Exists(dxini)&&!File.Exists(shader)&&(!hasShader||Hash(d3d)==assets[4][1]),"Conflicting Direct3D files. Disable the FPS limit and counter or check d3d9.ini and DSFShader.dll.");
+ if(usePad)Check(!File.Exists(pad),"An XInput override is already installed. Reset controller settings to use it.");
+ string config="[General]\r\nDisableLogging = 1\r\n"+(hasShader?"RealDllPath = DSFShader.dll\r\n":"")+"[Compatibility]\r\nEnableD3d9Wrapper = 1\r\n[d3d9]\r\nLimitPerFrameFPS = "+fps+"\r\nShowFPSCounter = "+counter+"\r\n";
+ using(var w=new StreamWriter(new FileStream(marker,FileMode.CreateNew,FileAccess.Write))){
+ w.WriteLine("Driver SF Launcher 1.2");w.WriteLine(usePad?"1":"0");w.WriteLine(useDX?Digest(Encoding.ASCII.GetBytes(config)):"off");w.WriteLine(hasShader?"1":"0");}
+ try{
+ if(useDX){
+ if(hasShader)File.Move(d3d,shader);
+ using(var w=new StreamWriter(new FileStream(dxini,FileMode.CreateNew,FileAccess.Write),Encoding.ASCII))w.Write(config);
+ InstallPart(d3d,"dx");}
+ if(usePad)InstallPart(pad,"pad");
+ }catch{Unload();throw;}
+ }
+ [StructLayout(LayoutKind.Sequential)]struct RawDevice{public IntPtr handle;public uint type;}
+ [DllImport("user32.dll")]static extern uint GetRawInputDeviceList([Out] RawDevice[] devices,ref uint count,uint size);
+ [DllImport("user32.dll")]static extern uint GetRawInputDeviceInfoW(IntPtr device,uint cmd,[In,Out]uint[] info,ref uint size);
+ [DllImport("xinput1_4.dll")]static extern uint XInputGetCapabilities(uint slot,uint flags,[Out]byte[] caps);
+ [DllImport("xinput1_4.dll")]static extern uint XInputGetState(uint slot,[Out]byte[] state);
+ static HashSet<string> Devices(){
+ var ids=new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+ uint count=0,size=(uint)Marshal.SizeOf(typeof(RawDevice));
+ if(GetRawInputDeviceList(null,ref count,size)!=0||count>4096)return ids;
+ var entries=new RawDevice[count];
+ uint used=GetRawInputDeviceList(entries,ref count,size);
+ if(used>entries.Length)return ids;
+ foreach(var item in entries){
+ if(item.type!=2)continue;
+ uint bytes=32;var info=new uint[8];info[0]=bytes;
+ if(GetRawInputDeviceInfoW(item.handle,0x2000000b,info,ref bytes)==uint.MaxValue)continue;
+ ids.Add(String.Format(@"0x{0:x4}\0x{1:x4}",info[2],info[3]));}
+ return ids;}
+ static int Gamepad(){
+ try{for(uint slot=0;slot<4;slot++){
+ byte[] caps=new byte[20];if(XInputGetCapabilities(slot,0,caps)==0&&caps[1]!=2)return (int)slot;}}
+ catch(DllNotFoundException){}return -1;}
+ ComboBox wheelChoice;List<Panel> wheelPanels=new List<Panel>();
+ Label devicesLabel,padStatus,liveStatus;int activePage,padSlot=-1;Label[] modNames=new Label[5];
+ List<int> connected=new List<int>();string lastDevices="?";
+ void Detect(){
+ var ids=Devices();padSlot=Gamepad();
+ string signature=padSlot+"/"+String.Join(",",ids.OrderBy(x=>x));
+ if(signature==lastDevices)return;lastDevices=signature;
+ connected.Clear();
+ for(int i=0;i<wheels.Length;i++)if(ids.Contains(Path.GetDirectoryName(wheels[i].Substring((root+"Input\\").Length))))connected.Add(i);
+ nav[2].Enabled=padSlot>=0;nav[3].Enabled=connected.Count>0;
+ devicesLabel.Text=(padSlot>=0?"Controller "+(padSlot+1):"Keyboard")+(connected.Count>0?"   +   Wheel":"")+"    /    Local saves";
+ padStatus.Text=padSlot<0?"No XInput controller":"XInput controller "+(padSlot+1)+" connected";
+ if(wheelChoice!=null){
+ wheelChoice.Items.Clear();
+ foreach(int i in connected)wheelChoice.Items.Add(wheels[i].Substring((root+"Input\\").Length).Replace("\\ForceFeedback.ini","").Replace("\\","  /  "));
+ if(connected.Count>0)wheelChoice.SelectedIndex=0;}
+ if(!nav[activePage].Enabled)SelectPage(0);
+ }
+ void ControllerPage(){
+ Page("Controller","Controller","Adjust all XInput gamepads for this game. Dead zones are additional to the game's own settings.");
+ padStatus=LabelAt(area,"",24,83,540,32,10,gold,true);row=122;
+ Field(prefs,"Vibration","Vibration strength (%)","100",null,0,100);
+ Field(prefs,"LeftDeadzone","Left stick dead zone (%)","0",null,0,50);
+ Field(prefs,"RightDeadzone","Right stick dead zone (%)","0",null,0,50);
+ Field(prefs,"TriggerDeadzone","Trigger dead zone (%)","0",null,0,50);
+ Toggle(prefs,"InvertRightY","Invert right stick Y");Toggle(prefs,"SwapTriggers","Swap left and right triggers");
+ liveStatus=LabelAt(area,"",24,351,550,34,10,muted);
+ Btn(area,"Reset controller",24,396,230,38,()=>{
+ foreach(Control c in pages[2].Controls){
+ var num=c as NumericUpDown;if(num!=null)num.Value=num.Maximum==100?100:0;
+ var cb=c as CheckBox;if(cb!=null)cb.Checked=false;}});
+ }
+ void DevicesTimer(){
+ Detect();var poll=new System.Windows.Forms.Timer{Interval=150};int ticks=0;
+ poll.Tick+=(o,e)=>{
+ if(playing)return;
+ if(++ticks%8==0)Detect();
+ if(activePage==2&&padSlot>=0){
+ var state=new byte[16];
+ if(XInputGetState((uint)padSlot,state)==0)
+ liveStatus.Text=String.Format("Live input      LT  {0,3}%      RT  {1,3}%      Steering  {2,4}%      Camera  {3,4}%",state[6]*100/255,state[7]*100/255,BitConverter.ToInt16(state,8)*100/32768,BitConverter.ToInt16(state,12)*100/32768);
+ }};
+ FormClosed+=(o,e)=>poll.Dispose();poll.Start();
+ }
+ static string[] configs=new[]{ini,lang,prefs}.Concat(wheels).ToArray();
  static void Check(bool ok,string msg){if(!ok)throw new IOException(msg);}
  static bool Running(){return Process.GetProcessesByName("Driver").Length>0;}
  static void Idle(){Check(!Running(),"Close Driver: San Francisco first.");}
  static void Prepare(){
- Idle();Check(File.Exists(exe)&&File.Exists(lang),"Place Launcher.exe next to Driver.exe and gameconfig.txt.");
+ Idle();Check(File.Exists(exe)&&File.Exists(lang),"Place Driver SF Launcher.exe next to Driver.exe and gameconfig.txt.");
+ if(!File.Exists(root+"DxWrapper-LICENSE.txt"))InstallPart(root+"DxWrapper-LICENSE.txt","license");
  Check(docs.Length>0,"Documents is unavailable.");
  if(Directory.Exists(root+"! Portable Save")&&!Directory.Exists(save))Directory.Move(root+"! Portable Save",save);
  Directory.CreateDirectory(save);Check((File.GetAttributes(save)&FileAttributes.ReparsePoint)==0,"Save must be a local folder.");
+ if(!File.Exists(prefs))File.WriteAllText(prefs,defaults,Encoding.ASCII);
+ Unload();
  if(!File.Exists(ini))File.WriteAllText(ini,"Fullscreen = 1\r\nVSync = 0\r\nPreciseVSync = 0\r\nWidth = 3440\r\nHeight = 1440\r\nRenderQuality = 2\r\nAntiAliasing = 1\r\nRadialBlur = 0\r\n");
  }
  static string Hash(string path){using(var s=File.OpenRead(path))using(var h=System.Security.Cryptography.SHA256.Create())return BitConverter.ToString(h.ComputeHash(s)).Replace("-","");}
@@ -82,10 +197,10 @@ partial class Launcher: Form {
  mods[0].Enabled=r>1.8f;
  string tag=Math.Abs(r-16f/9)<0.01?"16:9":Math.Abs(r-32f/9)<0.01?"32:9":r>2.3&&r<2.5?"21:9":r.ToString("0.00",CultureInfo.InvariantCulture)+":1";
  summary.Text=size.Width+" × "+size.Height+"    /    "+tag;
- mods[0].Text=mods[0].Enabled?"Ultrawide fix   /   "+summary.Text:"Ultrawide fix   /   Native aspect selected";
+ modNames[0].Text=mods[0].Enabled?"Ultrawide fix   /   "+summary.Text:"Ultrawide fix   /   Native aspect selected";
  }
  void Display(){
- Page("Display","Graphics","Select a preset or type a resolution supported by your display. The ultrawide fix follows your selection. Other aspect ratios use the original game settings.");
+ Page("Display","Graphics","VSync can lower the FPS limit. Select a resolution or type your own. The ultrawide fix follows the selected mode. 5K2K and 32:9 are experimental.");
  LabelAt(area,"Resolution",24,row,255,31,10,Color.White);
  resolution=Add(area,new ComboBox{DropDownStyle=ComboBoxStyle.DropDown,MaxDropDownItems=16,IntegralHeight=false,DropDownHeight=330,FlatStyle=FlatStyle.Flat,BackColor=ink,ForeColor=gold,Font=Face(11,true)},310,row+2,259,30,"");
  resolution.Items.AddRange(modes);
@@ -96,32 +211,56 @@ partial class Launcher: Form {
  var size=ParseMode(resolution.Text);Check(!size.IsEmpty,"Enter a resolution such as 5120 x 2160.");
  data[ini]=Edit(Edit(data[ini],"Width",size.Width.ToString()),"Height",size.Height.ToString());});
  }
+ class Switch:CheckBox{
+ public Switch(){SetStyle(ControlStyles.UserPaint|ControlStyles.DoubleBuffer|ControlStyles.AllPaintingInWmPaint,true);Cursor=Cursors.Hand;AutoSize=false;}
+ protected override void OnPaint(PaintEventArgs e){
+ var g=e.Graphics;g.SmoothingMode=System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+ using(var track=new SolidBrush(Checked?gold:Color.FromArgb(65,79,93))){
+ g.FillEllipse(track,1,4,22,22);g.FillRectangle(track,12,4,21,22);g.FillEllipse(track,22,4,22,22);}
+ g.FillEllipse(Checked?Brushes.Black:Brushes.White,Checked?25:4,7,16,16);
+ if(Focused&&ShowFocusCues)ControlPaint.DrawFocusRectangle(g,ClientRectangle);}
+ }
+ class TabButton:Button{
+ public TabButton(){FlatStyle=FlatStyle.Flat;FlatAppearance.BorderSize=0;Font=Face(10,true);Cursor=Cursors.Hand;UseVisualStyleBackColor=false;}
+ protected override void OnPaint(PaintEventArgs e){
+ var g=e.Graphics;g.Clear(ink);
+ Color c=Enabled?ForeColor:Color.FromArgb(87,99,111);
+ TextRenderer.DrawText(g,Text,Font,ClientRectangle,c,TextFormatFlags.VerticalCenter|TextFormatFlags.HorizontalCenter);
+ using(var b=new SolidBrush(c==gold?gold:card))g.FillRectangle(b,0,Height-3,Width,3);}
+ }
  void Sidebar(){
  DoubleBuffered=true;
- var art=Add(this,new Panel{BackColor=ink},0,0,390,386,"");
+ var art=Add(this,new Panel{BackColor=ink},0,0,390,407,"");
  string bg=root+@"media\background.jpg",logo=root+@"media\logo.png";
  art.Paint+=(sender,e)=>{
  var g=e.Graphics;g.InterpolationMode=System.Drawing.Drawing2D.InterpolationMode.HighQualityBicubic;
- if(File.Exists(bg))using(var img=Image.FromFile(bg))g.DrawImage(img,-92,0,572,386);
- using(var fade=new System.Drawing.Drawing2D.LinearGradientBrush(new Rectangle(0,272,390,115),Color.Transparent,ink,90f))g.FillRectangle(fade,0,273,390,113);
- if(File.Exists(logo))using(var img=Image.FromFile(logo))g.DrawImage(img,-31,22,208,74);
+ if(File.Exists(bg))using(var img=Image.FromFile(bg))g.DrawImage(img,-100,0,604,408);
+ using(var fade=new System.Drawing.Drawing2D.LinearGradientBrush(new Rectangle(0,272,390,136),Color.Transparent,ink,90f))g.FillRectangle(fade,0,273,390,134);
+ if(File.Exists(logo))using(var img=Image.FromFile(logo))g.DrawImage(img,-36,23,218,78);
  else g.DrawString("DRIVER",Font,Brushes.Goldenrod,20,24);
  };
- LabelAt(this,"DRIVER    /    SAN FRANCISCO",29,388,343,32,14,Color.White,true);
- summary=LabelAt(this,"",30,423,332,30,12,gold,true);
- LabelAt(this,"V1.04     •     ENGLISH     •     LOCAL SAVES",31,458,334,28,9,muted,true);
- var play=Btn(this,"▶     PLAY",30,507,330,62,Play,true);play.Font=Face(15,true);
- LabelAt(this,"Launcher 1.1    /    SkyforgerPT",31,587,338,32,10,muted,true);
+ LabelAt(this,"DRIVER    /    SAN FRANCISCO",27,401,355,32,14,Color.White,true);
+ summary=LabelAt(this,"",29,437,342,32,12,gold,true);
+ devicesLabel=LabelAt(this,"",30,473,332,30,10,muted);
+ var play=Btn(this,"▶     PLAY",28,527,334,62,Play,true);play.Font=Face(15,true);
+ LabelAt(this,"Launcher 1.2    /    SkyforgerPT",29,603,340,32,10,muted,true);
+ }
+ void FrameRate(){
+ LabelAt(area,"Frame rate limit",24,row,267,32,10,Color.White);
+ var fps=Add(area,new ComboBox{DropDownStyle=ComboBoxStyle.DropDownList,FlatStyle=FlatStyle.Flat,BackColor=ink,ForeColor=Color.White},310,row+2,259,30,"");
+ int[] caps={0,30,60,75,90,100,120};
+ foreach(int cap in caps)fps.Items.Add(cap==0?"Native   /   up to 120 FPS":cap+" FPS");
+ fps.SelectedIndex=Math.Max(0,Array.IndexOf(caps,int.Parse(Read(originals[prefs],"FPS","0"))));
+ changes.Add(data=>data[prefs]=Edit(data[prefs],"FPS",caps[fps.SelectedIndex].ToString()));
+ row+=38;Toggle(prefs,"Counter","Show FPS counter");
  }
  void Wheels(){
  Page("Wheel","Steering wheels","Select the hardware ID matching your wheel. Scroll for advanced effects. Save applies edits to each profile you changed.");
  if(wheels.Length==0){LabelAt(area,"No wheel profiles found in Input.",24,100,540,36,11,gold);return;}
- var pick=Add(area,new ComboBox{DropDownStyle=ComboBoxStyle.DropDownList,FlatStyle=FlatStyle.Flat,BackColor=ink,ForeColor=gold},24,94,550,30,"");
+ var pick=wheelChoice=Add(area,new ComboBox{DropDownStyle=ComboBoxStyle.DropDownList,FlatStyle=FlatStyle.Flat,BackColor=ink,ForeColor=gold},24,94,550,30,"");
  var host=Add(area,new Panel(),0,136,600,302,"");
- var sections=new List<Panel>();var outer=area;
+ var sections=wheelPanels;var outer=area;
  foreach(string file in wheels){
- string id=file.Substring((root+"Input\\").Length).Replace("\\ForceFeedback.ini","").Replace("\\","  /  ");
- pick.Items.Add((id.StartsWith("0x046d")?"Logitech":"Thrustmaster")+"     "+id);
  area=Add(host,new Panel{AutoScroll=true,Visible=false},0,0,600,302,"");sections.Add(area);row=0;
  var keys=Regex.Matches(originals[file],@"(?m)^(\w+)\s*=\s*\d+").Cast<Match>().Select(m=>m.Groups[1].Value).ToList();
  foreach(string k in new[]{"GlobalEnable","SteeringSensitivity","SteeringDeadzone","PedalsSensitivity","PedalsDeadzone","SelfCentering_Strength","Effect_Strength"}.Where(keys.Contains).Concat(keys).Distinct()){
@@ -130,7 +269,7 @@ partial class Launcher: Form {
  else Field(file,k,label,"0",null,0,k.EndsWith("Strength")||k.EndsWith("Deadzone")||k.EndsWith("Sensitivity")?100:10000);
  }}
  area=outer;
- pick.SelectedIndexChanged+=(sender,e)=>{for(int j=0;j<sections.Count;j++)sections[j].Visible=j==pick.SelectedIndex;};pick.SelectedIndex=0;
+ pick.SelectedIndexChanged+=(sender,e)=>{for(int j=0;j<sections.Count;j++)sections[j].Visible=pick.SelectedIndex>=0&&connected[pick.SelectedIndex]==j;};
  }
  static int State(int i){
  if(i==0)return File.Exists(exe)?DisplayState(File.ReadAllBytes(exe)):-1;
@@ -231,42 +370,53 @@ partial class Launcher: Form {
  }
  Dictionary<string,string> originals=configs.ToDictionary(f=>f,f=>File.ReadAllText(f,enc));
  List<Action> commits=new List<Action>(); List<Action<Dictionary<string,string>>> changes=new List<Action<Dictionary<string,string>>>();
- static Color ink=Color.FromArgb(13,20,28),card=Color.FromArgb(26,36,47),gold=Color.FromArgb(255,192,42),muted=Color.FromArgb(177,190,204);
+ static Color ink=Color.FromArgb(13,20,28),card=Color.FromArgb(25,34,44),gold=Color.FromArgb(255,192,42),muted=Color.FromArgb(177,190,204);
  Panel area; List<Panel> pages=new List<Panel>();List<Button> nav=new List<Button>();int row;
  Label status,profiles;bool playing;
+ static readonly Font FaceCached=new Font("Segoe UI",10);
  static Font Face(float size,bool bold=false){return new Font("Segoe UI",size,bold?FontStyle.Bold:FontStyle.Regular);}
  static T Add<T>(Control parent,T c,int x,int y,int w,int h,string t) where T:Control{
- c.SetBounds(x,y,w,h);c.Text=t;parent.Controls.Add(c);return c;}
+ c.SetBounds(x,y,w,h);c.Text=t;parent.Controls.Add(c);
+ var box=c as ComboBox;
+ if(box!=null&&box.DropDownStyle==ComboBoxStyle.DropDownList){
+ box.DrawMode=DrawMode.OwnerDrawFixed;box.ItemHeight=23;
+ box.DrawItem+=(o,e)=>{
+ if(e.Index<0)return;
+ bool hi=(e.State&DrawItemState.Selected)!=0&&(e.State&DrawItemState.ComboBoxEdit)==0;
+ using(var b=new SolidBrush(hi?gold:ink))e.Graphics.FillRectangle(b,e.Bounds);
+ var rect=e.Bounds;rect.X+=8;rect.Width-=8;
+ TextRenderer.DrawText(e.Graphics,box.Items[e.Index].ToString(),FaceCached,rect,hi?ink:Color.White,TextFormatFlags.Left|TextFormatFlags.VerticalCenter|TextFormatFlags.NoPrefix);};}
+ return c;}
  Label LabelAt(Control p,string t,int x,int y,int w,int h,float size,Color color,bool bold=false){
  return Add(p,new Label{Font=Face(size,bold),ForeColor=color,TextAlign=ContentAlignment.MiddleLeft,AutoEllipsis=true},x,y,w,h,t);}
  Button Btn(Control p,string text,int x,int y,int w,int h,Action action,bool hot=false){
  var b=Add(p,new Button{BackColor=hot?gold:(p==this?card:Color.FromArgb(56,65,77)),ForeColor=hot?ink:Color.White,Font=Face(10,true),FlatStyle=FlatStyle.Flat,Cursor=Cursors.Hand},x,y,w,h,text);
  b.FlatAppearance.BorderSize=0;b.Click+=(o,e)=>{try{action();}catch(Exception err){MessageBox.Show(this,err.Message,"Driver • Launcher",MessageBoxButtons.OK,MessageBoxIcon.Warning);}};return b;}
- void SelectPage(int n){for(int i=0;i<pages.Count;i++){pages[i].Visible=i==n;nav[i].ForeColor=i==n?gold:muted;nav[i].BackColor=i==n?card:ink;}}
+ void SelectPage(int n){activePage=n;for(int i=0;i<pages.Count;i++){pages[i].Visible=i==n;nav[i].ForeColor=i==n?gold:muted;nav[i].BackColor=i==n?card:ink;}}
  void Page(string name,string title,string hint){
- int i=pages.Count;nav.Add(Btn(this,name,410+i*153,24,148,44,()=>SelectPage(i)));
- area=Add(this,new Panel{BackColor=card,AutoScroll=true},410,80,607,448,"");pages.Add(area);
+ int i=pages.Count;var tab=Add(this,new TabButton(),410+i*121,16,121,49,name);nav.Add(tab);tab.Click+=(o,e)=>SelectPage(i);
+ area=Add(this,new Panel{BackColor=card,AutoScroll=true},410,82,607,474,"");pages.Add(area);
  LabelAt(area,title,22,10,558,36,15,Color.White,true);LabelAt(area,hint,23,47,554,41,9,muted);
- row=94;}
+ row=88;}
  void Field(string file,string k,string name,string def="0",string items=null,decimal min=0,decimal max=1000,int digits=0){
  string old=Read(originals[file],k,def); Func<string> val;
  int y=row;row+=38;
- LabelAt(area,name,24,y,310,31,10,Color.White);
+ LabelAt(area,name,24,y,285,31,10,Color.White);
  if(items=="bool"){
- var cb=Add(area,new CheckBox{Appearance=Appearance.Button,TextAlign=ContentAlignment.MiddleCenter,FlatStyle=FlatStyle.Flat,Checked=old=="1",ForeColor=gold,BackColor=ink},339,y,100,29,"");cb.FlatAppearance.BorderSize=0;cb.FlatAppearance.CheckedBackColor=gold;Action sync=()=>{cb.Text=cb.Checked?"ON":"OFF";cb.ForeColor=cb.Checked?ink:muted;};cb.CheckedChanged+=(s,e)=>sync();sync();val=()=>cb.Checked?"1":"0";}
+ var cb=Add(area,new Switch{Checked=old=="1"},524,y,46,30,"");val=()=>cb.Checked?"1":"0";}
  else if(items=="key"){
  var t=Add(area,new TextBox{ReadOnly=true,BackColor=ink,ForeColor=gold},339,y+3,221,28,"");
  int code=Convert.ToInt32(old,16);Action show=()=>t.Text=((Keys)code).ToString()+"    •    0x"+code.ToString("X2");show();
  t.KeyDown+=(o,e)=>{if(e.KeyCode==Keys.Tab)return;code=e.KeyValue;show();e.SuppressKeyPress=true;};val=()=>"0x"+code.ToString("X2");}
  else if(items!=null){
- var c=Add(area,new ComboBox{DropDownStyle=ComboBoxStyle.DropDownList,FlatStyle=FlatStyle.Flat,BackColor=ink,ForeColor=Color.White},339,y+2,222,28,"");
+ var c=Add(area,new ComboBox{DropDownStyle=ComboBoxStyle.DropDownList,FlatStyle=FlatStyle.Flat,BackColor=ink,ForeColor=Color.White},310,y+2,259,28,"");
  string[] list=items.Split('|');bool indexed=items.StartsWith("@");
  if(indexed)list[0]=list[0].Substring(1);
  c.Items.AddRange(list);if(indexed)c.SelectedIndex=int.Parse(old);else {if(!c.Items.Contains(old))c.Items.Add(old);c.SelectedItem=old;}
  val=()=>indexed?c.SelectedIndex.ToString():c.Text;}
  else{
  decimal a=decimal.Parse(old,CultureInfo.InvariantCulture);
- var num=Add(area,new NumericUpDown{BackColor=ink,ForeColor=Color.White,BorderStyle=BorderStyle.FixedSingle,Minimum=Math.Min(min,a),Maximum=Math.Max(max,a),DecimalPlaces=digits,Increment=digits==0?1m:0.05m,Value=a},339,y+2,222,28,old);
+ var num=Add(area,new NumericUpDown{BackColor=ink,ForeColor=Color.White,BorderStyle=BorderStyle.FixedSingle,Minimum=Math.Min(min,a),Maximum=Math.Max(max,a),DecimalPlaces=digits,Increment=digits==0?1m:0.05m,Value=a},310,y+2,259,28,old);
  num.Text=a.ToString(CultureInfo.CurrentCulture);num.Value=a;val=()=>num.Value.ToString(CultureInfo.InvariantCulture);}
  string initial=val();commits.Add(()=>initial=val());changes.Add(data=>{if(val()!=initial)data[file]=Edit(data[file],k,val());});}
  void Toggle(string file,string k,string name){Field(file,k,name,"0","bool");}
@@ -302,42 +452,46 @@ partial class Launcher: Form {
  Backup("auto");
  }
  try{
- Mount();var p=Process.Start(new ProcessStartInfo(exe){WorkingDirectory=root,UseShellExecute=false});
+ Mount();LoadRuntime();var p=Process.Start(new ProcessStartInfo(exe){WorkingDirectory=root,UseShellExecute=false});
  playing=true;Hide();
  var timer=new System.Windows.Forms.Timer{Interval=800};
  timer.Tick+=(o,e)=>{if(!p.HasExited||Running())return;timer.Stop();timer.Dispose();p.Dispose();playing=false;Show();Activate();
- try{Recover();reload=true;Close();status.Text="Game closed";}catch(Exception err){MessageBox.Show(err.Message);}};
+ try{try{Recover();}finally{Unload();}reload=true;Close();status.Text="Game closed";}catch(Exception err){MessageBox.Show(err.Message);}};
  timer.Start();
- }catch{if(!Running())Recover();throw;}
+ }catch{if(!Running()){try{Recover();}finally{Unload();}}throw;}
  }
  Launcher(){
- Text="Driver: San Francisco   /   Launcher 1.1   by SkyforgerPT";BackColor=ink;ForeColor=Color.White;Font=Face(10);ClientSize=new Size(1038,640);StartPosition=FormStartPosition.CenterScreen;
+ Text="Driver: San Francisco   /   Launcher 1.2   by SkyforgerPT";BackColor=ink;ForeColor=Color.White;Font=Face(10);ClientSize=new Size(1038,658);StartPosition=FormStartPosition.CenterScreen;
  FormBorderStyle=FormBorderStyle.FixedSingle;MaximizeBox=false;AutoScaleMode=AutoScaleMode.None;
  Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath);
  Sidebar();Display();
- Toggle(ini,"Fullscreen","Fullscreen");Toggle(ini,"VSync","Vertical sync");Toggle(ini,"PreciseVSync","Precise vertical sync");
+ FrameRate();Toggle(ini,"Fullscreen","Fullscreen");Toggle(ini,"VSync","Vertical sync");Toggle(ini,"PreciseVSync","Precise vertical sync");
  Field(ini,"RenderQuality","Render quality","2","0|1|2");Field(ini,"AntiAliasing","Anti-aliasing","1","0|1|2|3");
  Toggle(ini,"RadialBlur","Radial blur");
- LabelAt(area,"5K2K and 32:9 are experimental. Use a mode supported by your monitor.",24,392,552,39,9,muted);
+
  Page("Mods","Embedded mods","Save applies the selected patches. Clear a checkbox and save to restore the original version. Unknown files are protected.");
  for(int i=0;i<5;i++){
  int st=State(i);
- mods[i]=Add(area,new CheckBox{UseMnemonic=false,Checked=st==1||(i==4&&st==0&&!File.Exists(root+"DX9Settings.ini")),ForeColor=Color.White},26,97+i*47,545,40,names[i]);
- if(st<0)mods[i].Text+="    /    Check files";}
- Btn(area,"Enable compatible mods",24,355,257,43,()=>{foreach(var box in mods)box.Checked=box.Enabled;});
+ int y=93+i*57;
+ modNames[i]=LabelAt(area,names[i].Replace("&","&&"),24,y,485,26,10,Color.White,true);
+ string[] notes={"Matches the selected aspect ratio.","Adds reflective road surfaces.","Restores additional single-player events.","Restores post-processing effects.","Corrects character skin and clothing shaders."};
+ LabelAt(area,st<0?"Check installed files":notes[i],24,y+24,480,22,9,muted);
+ mods[i]=Add(area,new Switch{Checked=st==1||(i==4&&st==0&&!File.Exists(root+"DX9Settings.ini"))},524,y+9,46,30,"");}
+ Btn(area,"Enable compatible mods",24,398,257,43,()=>{foreach(var box in mods)box.Checked=box.Enabled;});
+ Btn(area,"Credits",302,398,267,43,()=>MessageBox.Show(this,"Driver SF Launcher   /   SkyforgerPT\n\nUltrawide Fix   /   alrayes_brn\nShiny Roads and Character Fix   /   mlleemiles\nUplay and Deluxe Events   /   Patrxgt\nPost Process   /   mlleemiles and Soapy\nFPS control   /   DxWrapper by elishacloud\n\nDxWrapper license details are available in the game folder.","Credits"));
  ShowMode(false);if(!mods[0].Enabled)mods[0].Checked=false;resolution.TextChanged+=(sender,e)=>ShowMode(true);
- Wheels();
+ ControllerPage();Wheels();
  Page("Saves","Local portable saves","Save holds your profiles and game settings. Backups contains private copies. Keep both folders out of shared packages.");
  profiles=LabelAt(area,"",24,97,550,42,12,gold,true);UpdateProfiles();
  Btn(area,"Open Save folder",24,153,257,42,()=>Process.Start(save));Btn(area,"Open Backups folder",298,153,257,42,()=>{Directory.CreateDirectory(backups);Process.Start(backups);});
  Btn(area,"Create backup",24,207,257,42,()=>{Backup("manual");status.Text="Backup saved in Backups";});
  Btn(area,"Restore backup",298,207,257,42,()=>{using(var dlg=new FolderBrowserDialog{Description="Select the Save folder to restore",SelectedPath=backups,ShowNewFolderButton=false}){
- if(dlg.ShowDialog()==DialogResult.OK&&MessageBox.Show("Replace all profiles and game settings? The launcher will back up your current files first.","Restore saved games",MessageBoxButtons.YesNo)==DialogResult.Yes){Restore(dlg.SelectedPath);reload=true;Close();}}});
+ if(dlg.ShowDialog()==DialogResult.OK&&MessageBox.Show("Replace all profiles and game settings? The launcher will back up your current files first.","Restore saved games",MessageBoxButtons.YesNo)==DialogResult.Yes){Restore(dlg.SelectedPath);Prepare();reload=true;Close();}}});
  LabelAt(area,"The launcher backs up existing profiles before each game session. Restoring replaces the entire Save folder and keeps your installed mods.",24,268,526,85,10,muted);
- status=LabelAt(this,"Ready to play",412,553,302,47,10,muted);
- Btn(this,"Reload",720,553,135,46,()=>{reload=true;Close();});
- Btn(this,"Save",868,553,149,46,Apply,true);
- SelectPage(0);FormClosing+=(o,e)=>{if(playing)e.Cancel=true;};
+ status=LabelAt(this,"v1.04    /    English",412,580,302,47,10,muted);
+ Btn(this,"Reload",720,580,135,46,()=>{reload=true;Close();});
+ Btn(this,"Save",868,580,149,46,Apply,true);
+ SelectPage(0);DevicesTimer();FormClosing+=(o,e)=>{if(playing)e.Cancel=true;};
  }
  static bool reload;
  [STAThread] static void Main(){
