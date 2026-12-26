@@ -1,63 +1,72 @@
-﻿﻿# Pariah Launcher
+# Pariah Toolkit Launcher 1.3
 
-**SkyforgerPT** · Windows PC · Pariah 1.03 · **1.2**
+**by SkyforgerPT** · Windows x64 · [Download Pariah-Toolkit-Launcher-1.3.zip](https://github.com/marcomartins20/pariah-toolkit-launcher/releases/download/v1.3.0/Pariah-Toolkit-Launcher-1.3.zip) · [Release notes](https://github.com/marcomartins20/pariah-toolkit-launcher/releases/tag/v1.3.0) · [Screenshots](#screenshots)
 
-[Download the Windows ZIP](https://github.com/marcomartins20/pariah-launcher/releases/download/v1.2.0/Pariah-Launcher-1.2-EN.zip) · [Release notes](https://github.com/marcomartins20/pariah-launcher/releases/tag/v1.2.0) · [Installation](#installation) · [Settings](#all-settings) · [Controller layout](#controller-layout)
-
-Play the campaign with **portable local saves**, the built-in ultrawide fix, per-weapon adjustments and controller support. The launcher includes SDL and an optional dgVoodoo wrapper with a frame limiter.
-
-> **Test coverage** — 3440 × 1440 is the only ultrawide resolution tested in gameplay. All other ultrawide modes, including 5120 × 2160 (5K2K), remain untested in game. Some fonts may still appear too large or too small. The earlier campaign test used an Xbox Elite Series 2.
-
-[![Pariah campaign at 3440 × 1440](media/v6-defence.jpg)](media/v6-defence.jpg)
-
-[View all 10 launcher tabs](#screenshots)
+Tune ultrawide camera and weapon FOV, HUD scaling, dgVoodoo and controller settings. Keep local profiles and progress under `Saves`.
 
 ## Windows 11 interface
 
-**WinUI 3 · 1.2 · SkyforgerPT**  
-[Download Pariah-Launcher-1.2-EN.zip](https://github.com/marcomartins20/pariah-launcher/releases/download/v1.2.0/Pariah-Launcher-1.2-EN.zip) · [Release notes](https://github.com/marcomartins20/pariah-launcher/releases/tag/v1.2.0)
+Extract the complete ZIP into the game folder. Keep **Pariah Toolkit Launcher.exe** beside **LauncherUI**. When upgrading, close the previous version and move its old launcher executable out of the game folder. Preserve Saves, profiles, mod originals and game files. The WinUI 3 interface includes synchronized sliders, numeric fields, explicit On and Off labels, game artwork and controller instructions.
 
-Extract the **entire ZIP** into the game directory. Keep **Pariah Launcher.exe** and **LauncherUI** together. The x64 UI includes its .NET and Windows App SDK runtimes. The game settings engine uses .NET Framework 4.8. If the UI folder is missing, the previous settings window opens for recovery.
+## Updates
 
-Open **Dependencies** before the first launch. **Refresh** checks again. For a missing Microsoft runtime, use **Download**, then **Install…** and select the signed setup file. Complete the publisher's prompts. File detection checks presence and does not guarantee a working driver.
+Open **Dependencies** to check local components and **Updates → Check for updates** to contact publishers. Installed buttons are disabled when no installation is needed. A local file without readable version metadata shows **Version unknown**. Online checks can be unavailable while local play remains accessible. Newer upstream mods may require compatibility testing. Grouped libraries show the lowest detected version.
 
-Use **Dependencies** to check SDL, dgVoodoo 2 and Creative ALchemy. Open **dgVoodoo 2** to install the included wrapper for borderless mode. **Audio** provides the official Creative download and installer check. Campaign progress stays in `Saves/SavedGame`.
-
-The resolution menu includes modes reported by the primary display alongside common ultrawide and 5K2K presets. Use the SDL fallback only when native controls need it. The interface follows the Windows animation setting. Mica depends on Windows transparency settings.
-
-**Local saves** live under `Saves` beside the launcher. Keep engine-created temporary folders with the game. Finish any interrupted game session with your previous launcher before upgrading.
+The toolkit checks stable GitHub releases and verifies the ZIP digest before updating the interface and updater. A recovery copy stays in LauncherUpdates. A new game-specific executable or a runtime change requires a complete ZIP upgrade. For controller setup, connect the device and open Controller before starting the game.
 
 ## Installation
 
 1. Use a writable **Pariah 1.03** folder on 64-bit Windows with .NET Framework 4.8. The [game update](https://community.pcgamingwiki.com/files/file/551-pariah-v103-patch/) is separate. The Russian 1.078 edition is incompatible. Start the game once, create a profile and exit.
-2. Place the unsigned **Pariah Launcher.exe** beside the **System** folder. It detects the game there. 
+2. Place the unsigned **Pariah Toolkit Launcher.exe** beside the **System** folder. It detects the game there. 
 3. For a fresh installation, select **dgVoodoo 2 → Install dgVoodoo 2.87.8** if you want scaling, borderless mode or an FPS limit. The launcher protects existing wrappers.
 4. To apply the full fix, choose **Profiles & backups → Apply ultrawide preset**, then confirm the resolution under **Display & camera**. Skip the preset to keep your current tuning. The preset targets 3440 × 1440. Other aspects may need manual FOV and HUD adjustments.
 5. Connect a gamepad to unlock **Controller**, select its slot and enable **Controller fix**. Click **Play**, review the changes and keep the launcher open for gamepad input. Reload after playing.
 
 ## Screenshots
 
-Select a screenshot to open it at full size. Controller availability depends on the connected device.
+### Display & camera
 
-| Display & camera | Graphics |
-| --- | --- |
-| [![Pariah Launcher — Display & camera](media/Display.png)](media/Display.png) | [![Pariah Launcher — Graphics](media/Graphics.png)](media/Graphics.png) |
+![Display & camera](media/Display.png)
 
-| Weapons | HUD & text |
-| --- | --- |
-| [![Pariah Launcher — Weapons](media/Weapons.png)](media/Weapons.png) | [![Pariah Launcher — HUD & text](media/HUD.png)](media/HUD.png) |
+### Graphics
 
-| Audio | Mouse & input |
-| --- | --- |
-| [![Pariah Launcher — Audio](media/Audio.png)](media/Audio.png) | [![Pariah Launcher — Mouse & input](media/Mouse.png)](media/Mouse.png) |
+![Graphics](media/Graphics.png)
 
-| dgVoodoo 2 | Profiles & backups |
-| --- | --- |
-| [![Pariah Launcher — dgVoodoo 2](media/Wrapper.png)](media/Wrapper.png) | [![Pariah Launcher — Profiles & backups](media/Profiles.png)](media/Profiles.png) |
+### Weapons
 
-| Controller | Dependencies |
-| --- | --- |
-| [![Pariah Launcher — Controller](media/Controller.png)](media/Controller.png) | [![Pariah Launcher — Dependencies](media/Dependencies.png)](media/Dependencies.png) |
+![Weapons](media/Weapons.png)
+
+### HUD & text
+
+![HUD & text](media/HUD.png)
+
+### Audio
+
+![Audio](media/Audio.png)
+
+### Mouse & input
+
+![Mouse & input](media/Mouse.png)
+
+### dgVoodoo 2
+
+![dgVoodoo 2](media/Wrapper.png)
+
+### Profiles & backups
+
+![Profiles & backups](media/Profiles.png)
+
+### Controller
+
+![Controller](media/Controller.png)
+
+### Dependencies
+
+![Dependencies](media/Dependencies.png)
+
+### Updates
+
+![Updates](media/Updates.png)
 
 ## Creative ALchemy in Pariah
 
@@ -146,4 +155,4 @@ Created by [SkyforgerPT](https://github.com/marcomartins20) for Digital Extremes
 
 ## Build the WinUI 3 interface
 
-Install the .NET 8 SDK and a Windows SDK. Run `dotnet publish UI/Hub.csproj -c Release -o LauncherUI` on Windows x64. Keep the published folder beside the launcher executable. Source builds use the game-specific build steps above.
+Publish UI/Hub.csproj with .NET 8 and Windows App SDK, or run `Build-Toolkit.ps1` against the extracted release runtime. Keep ToolkitUpdate.exe under LauncherUI. The game adapter retains its original internal build identifier. The visible toolkit version is 1.3.

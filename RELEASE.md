@@ -1,41 +1,66 @@
-﻿﻿# Pariah Launcher 1.2 · SkyforgerPT
+# Pariah Toolkit Launcher 1.3 by SkyforgerPT
 
-Ultrawide HUD and FOV controls, local campaign backups, SDL and Creative ALchemy setup. This release brings a Windows 11 interface built with WinUI 3, game-specific colors, Mica and animated navigation.
+[Download the Windows ZIP](https://github.com/marcomartins20/pariah-toolkit-launcher/releases/download/v1.3.0/Pariah-Toolkit-Launcher-1.3.zip) · [Setup and controls](https://github.com/marcomartins20/pariah-toolkit-launcher#windows-11-interface) · [Screenshots](https://github.com/marcomartins20/pariah-toolkit-launcher#screenshots)
 
-[Download the Windows x64 ZIP](https://github.com/marcomartins20/pariah-launcher/releases/download/v1.2.0/Pariah-Launcher-1.2-EN.zip) · [Setup and controls](https://github.com/marcomartins20/pariah-launcher#readme)
+Tune ultrawide camera and weapon FOV, HUD scaling, dgVoodoo and controller settings. Keep local profiles and progress under `Saves`.
 
-## Install and upgrade
+## Changes
 
-1. Close the game and complete any interrupted session in the old launcher. Back up your game and profiles.
-2. Extract the whole ZIP beside the game. Keep `LauncherUI` next to **Pariah Launcher.exe**.
-3. Open **Dependencies** and review detected components. Use the launcher every time to keep progress local in `Saves`.
+- Updates shows the current toolkit, mods and dependencies. Select Check for updates for publisher versions. Installed files remain visible when a remote check is unavailable.
+- The interface displays local versions and installation sources. Installed buttons are disabled until an update is available.
+- Synchronized sliders and numeric fields, explicit On and Off labels, aligned buttons and compact credits.
+- Controller setup is available on the Controller page when a compatible device is connected.
 
-Use **Dependencies** to check SDL, dgVoodoo 2 and Creative ALchemy. Open **dgVoodoo 2** to install the included wrapper for borderless mode. **Audio** provides the official Creative download and installer check. Campaign progress stays in `Saves/SavedGame`.
+## Installation
+
+Extract the complete ZIP into the game directory. Start **Pariah Toolkit Launcher.exe** and keep LauncherUI beside it. Preserve Saves and all game settings. 
+
+Interface and startup checks used a separate local test installation. Full gameplay, wheel input and live update installation remain unverified.
+
+SHA-256 `5bb7d3d465c60d1c88c6c459ecaf8300111046ba6f7d4e3f1af163e15d525be8`
 
 ## Screenshots
 
-Select a screenshot to open it at full size. Controller availability depends on the connected device.
+### Display & camera
 
-| Display & camera | Graphics |
-| --- | --- |
-| [![Pariah Launcher — Display & camera](media/Display.png)](media/Display.png) | [![Pariah Launcher — Graphics](media/Graphics.png)](media/Graphics.png) |
+![Display & camera](https://raw.githubusercontent.com/marcomartins20/pariah-toolkit-launcher/v1.3.0/media/Display.png)
 
-| Weapons | HUD & text |
-| --- | --- |
-| [![Pariah Launcher — Weapons](media/Weapons.png)](media/Weapons.png) | [![Pariah Launcher — HUD & text](media/HUD.png)](media/HUD.png) |
+### Graphics
 
-| Audio | Mouse & input |
-| --- | --- |
-| [![Pariah Launcher — Audio](media/Audio.png)](media/Audio.png) | [![Pariah Launcher — Mouse & input](media/Mouse.png)](media/Mouse.png) |
+![Graphics](https://raw.githubusercontent.com/marcomartins20/pariah-toolkit-launcher/v1.3.0/media/Graphics.png)
 
-| dgVoodoo 2 | Profiles & backups |
-| --- | --- |
-| [![Pariah Launcher — dgVoodoo 2](media/Wrapper.png)](media/Wrapper.png) | [![Pariah Launcher — Profiles & backups](media/Profiles.png)](media/Profiles.png) |
+### Weapons
 
-| Controller | Dependencies |
-| --- | --- |
-| [![Pariah Launcher — Controller](media/Controller.png)](media/Controller.png) | [![Pariah Launcher — Dependencies](media/Dependencies.png)](media/Dependencies.png) |
+![Weapons](https://raw.githubusercontent.com/marcomartins20/pariah-toolkit-launcher/v1.3.0/media/Weapons.png)
 
-## Verification
+### HUD & text
 
-WinUI navigation and page rendering were checked in an isolated installation. Ultrawide gameplay has been checked at 3440 × 1440. Other ultrawide modes and some in-game font sizes still need verification. Physical controller testing remains open. The ZIP contains no game installation or player saves.
+![HUD & text](https://raw.githubusercontent.com/marcomartins20/pariah-toolkit-launcher/v1.3.0/media/HUD.png)
+
+### Audio
+
+![Audio](https://raw.githubusercontent.com/marcomartins20/pariah-toolkit-launcher/v1.3.0/media/Audio.png)
+
+### Mouse & input
+
+![Mouse & input](https://raw.githubusercontent.com/marcomartins20/pariah-toolkit-launcher/v1.3.0/media/Mouse.png)
+
+### dgVoodoo 2
+
+![dgVoodoo 2](https://raw.githubusercontent.com/marcomartins20/pariah-toolkit-launcher/v1.3.0/media/Wrapper.png)
+
+### Profiles & backups
+
+![Profiles & backups](https://raw.githubusercontent.com/marcomartins20/pariah-toolkit-launcher/v1.3.0/media/Profiles.png)
+
+### Controller
+
+![Controller](https://raw.githubusercontent.com/marcomartins20/pariah-toolkit-launcher/v1.3.0/media/Controller.png)
+
+### Dependencies
+
+![Dependencies](https://raw.githubusercontent.com/marcomartins20/pariah-toolkit-launcher/v1.3.0/media/Dependencies.png)
+
+### Updates
+
+![Updates](https://raw.githubusercontent.com/marcomartins20/pariah-toolkit-launcher/v1.3.0/media/Updates.png)
