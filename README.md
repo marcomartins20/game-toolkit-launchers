@@ -4,6 +4,10 @@
 
 Manage Escape from Butcher Bay and Assault on Dark Athena, ultrawide support, compatibility fixes and controller fallback. Keep local profiles and progress under `Saves`.
 
+## Graphics and startup
+
+**Skip studio logos** shortens startup. Adjust anisotropic filtering to sharpen distant surfaces. Choose anti-aliasing or ambient occlusion, as the game does not support both at once.
+
 ## Windows 11 interface
 
 Extract the complete ZIP into the game folder. Keep **Riddick Toolkit Launcher.exe** beside **LauncherUI**. When upgrading, close the previous version and move its old launcher executable out of the game folder. Preserve Saves, profiles, mod originals and game files. The WinUI 3 interface includes synchronized sliders, numeric fields, explicit On and Off labels, game artwork and controller instructions.
