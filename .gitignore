@@ -1,0 +1,6 @@
+*
+!/.gitignore
+!/README.md
+!/Launcher.cs
+!/Pack.cs
+!/build.ps1
