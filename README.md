@@ -6,6 +6,12 @@
 
 Set up widescreen play, tune the camera and keep campaign progress with your game. The launcher includes the widescreen patch, ASI loader and a Direct3D compatibility option. You need your own Windows copy of Psi-Ops.
 
+## Graphics and startup
+
+**Graphics** combines ultrawide HUD width and inventory edge correction with up to 16× anisotropic filtering, 2× to 8× MSAA and optional 2× supersampling per axis through dgVoodoo. Supersampling draws four times as many pixels. Start with native resolution if performance drops.
+
+**Mods → Skip intro** temporarily skips verified startup logos and restores them on exit or recovery. Story cinematics stay available.
+
 ## Installation
 
 1. Close the game. Extract the complete release ZIP beside `PsiOps.exe` in a writable folder on an NTFS drive. Keep the **LauncherUI** and **Components** folders intact.
