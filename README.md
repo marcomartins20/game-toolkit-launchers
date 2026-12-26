@@ -1,8 +1,16 @@
-# Pariah Toolkit Launcher 1.3
+# Pariah Toolkit Launcher 1.4
 
-**by SkyforgerPT** · Windows x64 · [Download Pariah-Toolkit-Launcher-1.3.zip](https://github.com/marcomartins20/pariah-toolkit-launcher/releases/download/v1.3.0/Pariah-Toolkit-Launcher-1.3.zip) · [Release notes](https://github.com/marcomartins20/pariah-toolkit-launcher/releases/tag/v1.3.0) · [Screenshots](#screenshots)
+**by SkyforgerPT** · Windows x64 · [Download Pariah-Toolkit-Launcher-1.4.zip](https://github.com/marcomartins20/pariah-toolkit-launcher/releases/download/v1.4.0/Pariah-Toolkit-Launcher-1.4.zip) · [Release notes](https://github.com/marcomartins20/pariah-toolkit-launcher/releases/tag/v1.4.0) · [Screenshots](#screenshots)
 
 Tune ultrawide camera and weapon FOV, HUD scaling, dgVoodoo and controller settings. Keep local profiles and progress under `Saves`.
+
+## Graphics and startup
+
+**Display & camera → Skip intro** temporarily hides the recognized Unreal logo and restores it on exit or when reopening the toolkit after an interruption. Chapter movies remain untouched.
+
+**dgVoodoo 2** controls output resolution, filtering and anti-aliasing. Tune field of view in **Display & camera** and adjust interface placement separately in **HUD & text**.
+
+The launcher was checked with a demo profile. In-game image quality, performance and startup timing still need confirmation.
 
 ## Windows 11 interface
 

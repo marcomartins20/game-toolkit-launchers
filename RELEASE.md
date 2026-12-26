@@ -1,68 +1,61 @@
-# Pariah Toolkit Launcher 1.3 by SkyforgerPT
+**Pariah / Ultrawide FOV and HUD adjustments, dgVoodoo 2 filtering and anti-aliasing, reversible Unreal logo skip, controller support and portable saves.**
 
-[Download the Windows ZIP](https://github.com/marcomartins20/pariah-toolkit-launcher/releases/download/v1.3.0/Pariah-Toolkit-Launcher-1.3.zip) · [Setup and controls](https://github.com/marcomartins20/pariah-toolkit-launcher#windows-11-interface) · [Screenshots](https://github.com/marcomartins20/pariah-toolkit-launcher#screenshots)
+**Display & camera → Skip intro** temporarily hides the recognized Unreal logo and restores it on exit or when reopening the toolkit after an interruption. Chapter movies remain untouched.
 
-Tune ultrawide camera and weapon FOV, HUD scaling, dgVoodoo and controller settings. Keep local profiles and progress under `Saves`.
+**dgVoodoo 2** controls output resolution, filtering and anti-aliasing. Tune field of view in **Display & camera** and adjust interface placement separately in **HUD & text**.
 
-## Changes
+### Installation
 
-- Updates shows the current toolkit, mods and dependencies. Select Check for updates for publisher versions. Installed files remain visible when a remote check is unavailable.
-- The interface displays local versions and installation sources. Installed buttons are disabled until an update is available.
-- Synchronized sliders and numeric fields, explicit On and Off labels, aligned buttons and compact credits.
-- Controller setup is available on the Controller page when a compatible device is connected.
+Close the game and launcher. Extract the complete ZIP into your game folder. Keep your Saves folder and existing settings. Game files are not included.
 
-## Installation
+**Checks** / Captured every launcher tab with a demo profile. Gameplay, startup timing and performance still need confirmation.
 
-Extract the complete ZIP into the game directory. Start **Pariah Toolkit Launcher.exe** and keep LauncherUI beside it. Preserve Saves and all game settings. 
+[Setup and component credits](https://github.com/marcomartins20/pariah-toolkit-launcher#readme) · Toolkit Launcher by **SkyforgerPT**
 
-Interface and startup checks used a separate local test installation. Full gameplay, wheel input and live update installation remain unverified.
+SHA-256 · `0e07265beef6c243bac244a2643dfad0b6171925f3df33bd01b2e99e63bdac42`
 
-The ZIP was repacked to correct screenshot links in the included README. Launcher files are unchanged.
+### Screenshots
 
-SHA-256 `25e08590576560b7e04fa5d4ee0abc87c3a91c444b1991ad9d38792550250c0c`
+**Display & camera**
 
-## Screenshots
+![Display & camera](https://raw.githubusercontent.com/marcomartins20/pariah-toolkit-launcher/main/media/Display.png)
 
-### Display & camera
+**Graphics**
 
-![Display & camera](https://raw.githubusercontent.com/marcomartins20/pariah-toolkit-launcher/v1.3.0/media/Display.png)
+![Graphics](https://raw.githubusercontent.com/marcomartins20/pariah-toolkit-launcher/main/media/Graphics.png)
 
-### Graphics
+**Weapons**
 
-![Graphics](https://raw.githubusercontent.com/marcomartins20/pariah-toolkit-launcher/v1.3.0/media/Graphics.png)
+![Weapons](https://raw.githubusercontent.com/marcomartins20/pariah-toolkit-launcher/main/media/Weapons.png)
 
-### Weapons
+**HUD & text**
 
-![Weapons](https://raw.githubusercontent.com/marcomartins20/pariah-toolkit-launcher/v1.3.0/media/Weapons.png)
+![HUD & text](https://raw.githubusercontent.com/marcomartins20/pariah-toolkit-launcher/main/media/HUD.png)
 
-### HUD & text
+**Audio**
 
-![HUD & text](https://raw.githubusercontent.com/marcomartins20/pariah-toolkit-launcher/v1.3.0/media/HUD.png)
+![Audio](https://raw.githubusercontent.com/marcomartins20/pariah-toolkit-launcher/main/media/Audio.png)
 
-### Audio
+**Mouse & input**
 
-![Audio](https://raw.githubusercontent.com/marcomartins20/pariah-toolkit-launcher/v1.3.0/media/Audio.png)
+![Mouse & input](https://raw.githubusercontent.com/marcomartins20/pariah-toolkit-launcher/main/media/Mouse.png)
 
-### Mouse & input
+**dgVoodoo 2**
 
-![Mouse & input](https://raw.githubusercontent.com/marcomartins20/pariah-toolkit-launcher/v1.3.0/media/Mouse.png)
+![dgVoodoo 2](https://raw.githubusercontent.com/marcomartins20/pariah-toolkit-launcher/main/media/Wrapper.png)
 
-### dgVoodoo 2
+**Profiles & backups**
 
-![dgVoodoo 2](https://raw.githubusercontent.com/marcomartins20/pariah-toolkit-launcher/v1.3.0/media/Wrapper.png)
+![Profiles & backups](https://raw.githubusercontent.com/marcomartins20/pariah-toolkit-launcher/main/media/Profiles.png)
 
-### Profiles & backups
+**Controller**
 
-![Profiles & backups](https://raw.githubusercontent.com/marcomartins20/pariah-toolkit-launcher/v1.3.0/media/Profiles.png)
+![Controller](https://raw.githubusercontent.com/marcomartins20/pariah-toolkit-launcher/main/media/Controller.png)
 
-### Controller
+**Dependencies**
 
-![Controller](https://raw.githubusercontent.com/marcomartins20/pariah-toolkit-launcher/v1.3.0/media/Controller.png)
+![Dependencies](https://raw.githubusercontent.com/marcomartins20/pariah-toolkit-launcher/main/media/Dependencies.png)
 
-### Dependencies
+**Updates**
 
-![Dependencies](https://raw.githubusercontent.com/marcomartins20/pariah-toolkit-launcher/v1.3.0/media/Dependencies.png)
-
-### Updates
-
-![Updates](https://raw.githubusercontent.com/marcomartins20/pariah-toolkit-launcher/v1.3.0/media/Updates.png)
+![Updates](https://raw.githubusercontent.com/marcomartins20/pariah-toolkit-launcher/main/media/Updates.png)

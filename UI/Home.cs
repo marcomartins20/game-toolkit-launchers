@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.IO;
 using System.Linq;
 using System.Text;
@@ -59,9 +59,57 @@ public partial class Home:Window {
  main.Loaded+=async(_,_)=>{await Listen();};
  }
  [System.Runtime.InteropServices.DllImport("user32.dll")]static extern uint GetDpiForWindow(IntPtr hwnd);
+
+ sealed class StartupLogo(string file,string sha){
+   string Held=>file+".toolkit-intro";
+   const string setting=@"LauncherUI\ShowStartupLogo.txt";
+   static bool Plain(string p){
+     for(string s=p;!string.IsNullOrEmpty(s);s=Path.GetDirectoryName(s))
+       if((File.GetAttributes(s)&FileAttributes.ReparsePoint)!=0)return false;
+     return true;
+   }
+   bool Match(string f){
+     try{if(!File.Exists(f)||!Plain(f))return false;
+       using var stream=File.OpenRead(f);
+       return Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(stream))==sha;
+     }catch(IOException){return false;}catch(UnauthorizedAccessException){return false;}
+   }
+   public bool Available=>!File.Exists(Held)&&Match(file);
+   public static bool Skip=>!File.Exists(setting);
+   public static void Choose(bool skip){
+     if(skip==Skip)return;
+     if(!Plain("LauncherUI"))throw new IOException("Check LauncherUI folder.");
+     if(skip){
+       if(!Plain(setting)||File.ReadAllText(setting)!="Show startup logo")throw new IOException("Custom intro settings preserved.");
+       File.Delete(setting);
+     }else{
+       using var writer=new StreamWriter(new FileStream(setting,FileMode.CreateNew,FileAccess.Write));
+       writer.Write("Show startup logo");
+     }
+   }
+   public void Hide(){if(Skip&&Available)File.Move(file,Held);}
+   public void Restore(){
+     if(!File.Exists(Held))return;
+     if(File.Exists(file)||!Match(Held))throw new IOException("Check startup logo files. No files replaced.");
+     File.Move(Held,file);
+   }
+ }
+
+ readonly StartupLogo logo=new(@"Cinematics\NTSC\UnrealLogo.bik","48ED89575B55F827B23C6874E29B4F50A59557E5D74241A80FC790653069E036");
+ void RestoreLogo(){
+   if(!System.Diagnostics.Process.GetProcessesByName("Pariah").Any())logo.Restore();
+ }
+ void IntroControl(){
+   bool ok=logo.Available;
+   var sw=new ToggleSwitch{OnContent="",OffContent="",MinWidth=0,Width=48,IsEnabled=ok,IsOn=ok&&StartupLogo.Skip};
+   var row=GridOf(0,40,52);var state=T(sw.IsOn?"On":"Off",13,muted,true);
+   Put(row,T(ok?"Skip intro / Unreal logo only":"Skip intro / original Unreal logo unavailable",14,null,true));Put(row,state,1);Put(row,sw,2);
+   sw.Toggled+=(_,_)=>{try{StartupLogo.Choose(sw.IsOn);}catch(Exception e){info.Text=e.Message;sw.IsOn=StartupLogo.Skip;}state.Text=sw.IsOn?"On":"Off";};
+   content.Children.Add(new Border{Child=row,CornerRadius=new CornerRadius(8),Padding=new Thickness(14,8,14,8),Background=Brush(19,250,250,255)});
+ }
  void Send(string cmd){
  if(waiting||painting||quit)return;
- waiting=true;output.WriteLine(cmd);bar.IsHitTestVisible=left.IsHitTestVisible=view.IsHitTestVisible=false;
+ if(game==2&&cmd=="play"){try{RestoreLogo();if(!System.Diagnostics.Process.GetProcessesByName("Pariah").Any())logo.Hide();}catch(Exception e){info.Text=e.Message;return;}}waiting=true;output.WriteLine(cmd);bar.IsHitTestVisible=left.IsHitTestVisible=view.IsHitTestVisible=false;
  }
  async Task Listen(){
  try{
@@ -122,13 +170,13 @@ public partial class Home:Window {
  var update=Btn("",OpenUpdates);update.HorizontalAlignment=HorizontalAlignment.Stretch;update.HorizontalContentAlignment=HorizontalAlignment.Stretch;update.Padding=new Thickness(0);update.Height=s.pages.Length>9?35:39;update.Background=onUpdates?Brush(27,255,255,255):Brush(0,0,0,0);update.BorderThickness=new Thickness(0);
  var nav=GridOf(4,44,0);if(onUpdates)Put(nav,new Border{Background=accent,Height=19,CornerRadius=new CornerRadius(2)});Put(nav,new FontIcon{Glyph="\uE895",FontSize=16,Foreground=onUpdates?accent:muted},1);Put(nav,T("Updates",14,onUpdates?accent:null,onUpdates),2);update.Content=nav;left.Children.Add(update);
  title.Text=onUpdates?"Updates":s.pages[s.page];info.Text=s.busy?"Game running / Waiting for exit":Clean(s.status);
- left.IsHitTestVisible=view.IsHitTestVisible=bar.IsHitTestVisible=!s.busy;
+ if(game==2&&!s.busy)try{RestoreLogo();}catch(Exception e){info.Text=e.Message;}left.IsHitTestVisible=view.IsHitTestVisible=bar.IsHitTestVisible=!s.busy;
  play.IsEnabled=save.IsEnabled=view.IsEnabled=!s.busy;
  content.Children.Clear();if(onUpdates)Updates();else {
  if(title.Text=="Controller"){
  var tip=game<2?"Connect your controller before Play. Use the live input readings to check steering and triggers. Disable duplicate mappings in Steam Input.":game==2?"Select a controller slot, enable Controller fix and press Save. Keep the launcher open during play.":"Select the device, enable Controller fallback and save. Use one remapping tool at a time.";
  content.Children.Add(T(tip,13,muted));}
- foreach(var row in s.rows)AddRow(row);}
+ if(game==2&&s.page==0)IntroControl();foreach(var row in s.rows)AddRow(row);}
  main.UpdateLayout();view.ChangeView(null,top?0:y,null,true);
  if(top&&new Windows.UI.ViewManagement.UISettings().AnimationsEnabled){
    Move(content,0,10,190);Move(title,0,5,160);
