@@ -58,11 +58,24 @@ partial class Program:Application,IXamlMetadataProvider{
  void LoadDisplay(){loading=true;try{
  string dims=Read(ini,"ScreenW")+" × "+Read(ini,"ScreenH");res.SelectedIndex=res.Items.IndexOf(dims);res.Text=dims;win.SelectedIndex=Read(dx,"EnableWindowMode")=="1"?1:0;
  string cap=Read(dx,"LimitPerFrameFPS");string opt=cap=="0"?"Native":cap+" FPS";if(!fps.Items.Contains(opt))fps.Items.Add(opt);fps.SelectedItem=opt;
- vsync.IsOn=Read(dx,"EnableVSync")=="1";scale.Value=double.Parse(!HasScaling?"1":Read(fix,"UIScale"),System.Globalization.CultureInfo.InvariantCulture)*100;font.Value=double.Parse(!HasScaling?"1":Read(fix,"FontScale"),System.Globalization.CultureInfo.InvariantCulture)*100;dirty=false;
+ LoadQuality(af,"AnisotropicFiltering");LoadQuality(ms,"AntiAliasing");vsync.IsOn=Read(dx,"EnableVSync")=="1";scale.Value=double.Parse(!HasScaling?"1":Read(fix,"UIScale"),System.Globalization.CultureInfo.InvariantCulture)*100;font.Value=double.Parse(!HasScaling?"1":Read(fix,"FontScale"),System.Globalization.CultureInfo.InvariantCulture)*100;dirty=false;
  }finally{loading=false;}}
  bool ResolutionChanged()=>res!=null&&!String.Equals(res.Text.TrimEnd(' ','*').Replace(" ","").Replace("×","x"),Read(ini,"ScreenW")+"x"+Read(ini,"ScreenH"),StringComparison.OrdinalIgnoreCase); void StoreDisplay(){if(res==null)return;var m=System.Text.RegularExpressions.Regex.Match(res.Text,@"^\s*(\d{3,5})\s*[xX×]\s*(\d{3,5})\s*\*?\s*$");Check(m.Success,"Use width × height.");int x=int.Parse(m.Groups[1].Value),y=int.Parse(m.Groups[2].Value);
  Check(Modes().Contains(x*100000L+y)||(x>=640&&y>=480&&x<=16384&&y<=8640),"Invalid dimensions.");
- Config(x,y,((string)fps.SelectedItem).Replace(" FPS",""),win.SelectedIndex==1,Percent(scale),Percent(font));foreach(var p in new[]{"",B})Set(p+dx,"EnableVSync",vsync.IsOn?"1":"0");dirty=false;status.Text="Settings saved for both campaigns";}
+ Config(x,y,((string)fps.SelectedItem).Replace(" FPS",""),win.SelectedIndex==1,Percent(scale),Percent(font));foreach(var p in new[]{"",B})Set(p+dx,"EnableVSync",vsync.IsOn?"1":"0");StoreQuality(af,"AnisotropicFiltering");StoreQuality(ms,"AntiAliasing");dirty=false;status.Text="Settings saved for both campaigns";}
+ ComboBox af,ms;
+ static string[] samples={"Native","2×","4×","8×","16×"};
+ static void LoadQuality(ComboBox c,string key){
+   string a=Read(dx,key),b=Read(B+dx,key);
+   var val=a==b?(a=="0"?"Native":a+"×"):"";
+   if(c.Items.Contains(val))c.SelectedItem=val;
+   else{if(!c.Items.Contains("Keep custom"))c.Items.Add("Keep custom");c.SelectedItem="Keep custom";}
+ }
+ static void StoreQuality(ComboBox c,string key){
+   string s=c.SelectedItem as string;
+   if(!samples.Contains(s))return;
+   foreach(string p in new[]{"",B})Set(p+dx,key,s=="Native"?"0":s.TrimEnd('×'));
+ }
  void Display(){
  Section("Display");var modes=Modes();var all=new SortedSet<long>(modes);foreach(var x in new long[]{128000720,192001080,256001080,256001440,344001440,384001600,384002160,512001440,512002160})all.Add(x);
  res=Box(all.Reverse().Select(x=>SizeText(x).Replace(" x "," × ")+(modes.Contains(x)?"":" *")),"",true);
@@ -72,8 +85,12 @@ partial class Program:Application,IXamlMetadataProvider{
  Card("Display mode","",Line(Reset("display mode",()=>win.SelectedIndex=0),win));
  Card("Vertical sync","",Line(Reset("vertical sync",()=>vsync.IsOn=false),SwitchLabel(vsync)));
  Card("Frame rate limit","",Line(Reset("frame limit",()=>fps.SelectedItem="60 FPS"),fps));
+  af=Box(samples,"Native");ms=Box(samples.Take(4),"Native");
+ Section("Image quality / DxWrapper");
+ Card("Anisotropic filtering","Sharper textures at an angle",Line(Reset("filtering",()=>af.SelectedIndex=0),af));
+ Card("MSAA","Experimental / select Native if artifacts appear",Line(Reset("MSAA",()=>ms.SelectedIndex=0),ms));
  Section("Interface scaling");scale=Range("Menu & HUD","Scale in percent",150);font=Range("Text size","Scale in percent",200);
- LoadDisplay();foreach(var c in new[]{res,win,fps})c.SelectionChanged+=(o,e)=>Dirty();vsync.Toggled+=(o,e)=>Dirty();res.TextSubmitted+=(o,e)=>Dirty();
+ LoadDisplay();foreach(var c in new[]{res,win,fps,af,ms})c.SelectionChanged+=(o,e)=>Dirty();vsync.Toggled+=(o,e)=>Dirty();res.TextSubmitted+=(o,e)=>Dirty();
  }
  [DllImport("user32.dll")]static extern int GetSystemMetrics(int i);
  static string NativeSize()=>GetSystemMetrics(0)+" × "+GetSystemMetrics(1);
@@ -84,7 +101,51 @@ partial class Program:Application,IXamlMetadataProvider{
  var msg=slot<0?(padOn?"On / Waiting for a controller. Reconnect or pair it in Windows.":"No controller detected. You can enable this before connecting."):(slot<4?"XInput "+(slot+1):"Windows Gamepad")+" / "+(padOn?"Ready":"Connected / Turn on to use")+" / "+((state.buttons&4096)!=0?"A":(state.buttons&8192)!=0?"B":(state.buttons&256)!=0?"LB":(state.buttons&512)!=0?"RB":Math.Abs((int)state.x)>7600||Math.Abs((int)state.y)>7600?"Stick moving":"Press A to test");
  if(padInfo.Text!=msg)padInfo.Text=msg;
  }
- void Components(){sync.Clear();switches.Clear();
+
+ sealed class StartupLogo(string file,string sha){
+   string Held=>file+".toolkit-intro";
+   const string setting=@"LauncherUI\ShowStartupLogo.txt";
+   static bool Plain(string p){
+     for(string s=p;!string.IsNullOrEmpty(s);s=Path.GetDirectoryName(s))
+       if((File.GetAttributes(s)&FileAttributes.ReparsePoint)!=0)return false;
+     return true;
+   }
+   bool Match(string f){
+     try{if(!File.Exists(f)||!Plain(f))return false;
+       using var stream=File.OpenRead(f);
+       return Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(stream))==sha;
+     }catch(IOException){return false;}catch(UnauthorizedAccessException){return false;}
+   }
+   public bool Available=>!File.Exists(Held)&&Match(file);
+   public static bool Skip=>!File.Exists(setting);
+   public static void Choose(bool skip){
+     if(skip==Skip)return;
+     if(!Plain("LauncherUI"))throw new IOException("Check LauncherUI folder.");
+     if(skip){
+       if(!Plain(setting)||File.ReadAllText(setting)!="Show startup logo")throw new IOException("Custom intro settings preserved.");
+       File.Delete(setting);
+     }else{
+       using var writer=new StreamWriter(new FileStream(setting,FileMode.CreateNew,FileAccess.Write));
+       writer.Write("Show startup logo");
+     }
+   }
+   public void Hide(){if(Skip&&Available)File.Move(file,Held);}
+   public void Restore(){
+     if(!File.Exists(Held))return;
+     if(File.Exists(file)||!Match(Held))throw new IOException("Check startup logo files. No files replaced.");
+     File.Move(Held,file);
+   }
+ }
+
+ static readonly StartupLogo[] intros=new[]{"",B}.Select(p=>new StartupLogo(p+@"Data\Splash\EAlogocompressed.bik","70D18A28E051E1C6D786C4A9ACF6BF9E57E30BDE96C95C3200EB9E501668B2F4")).ToArray();
+ void IntroControl(){
+   bool available=intros.Any(l=>l.Available);
+   var sw=Switch(available&&StartupLogo.Skip,"Skip intro");
+   sw.IsEnabled=available;
+   sw.Toggled+=(_,_)=>{try{StartupLogo.Choose(sw.IsOn);}catch(Exception e){status.Text=e.Message;sw.IsOn=StartupLogo.Skip;}};
+   Card("Skip intro",available?"Skip the verified EA logo during play. Story scenes stay enabled.":"Original EA logo not found.",SwitchLabel(sw));
+ }
+ void Components(){Section("Startup");IntroControl();sync.Clear();switches.Clear();
  foreach(var path in new[]{"",B}){string title=path==""?"Original campaign":"Battle of the Gods";Section(title);
  var a=Switch(false,title+" DxWrapper");var b=Switch(false,title+" BlackFixer");switches.AddRange(new[]{a,b});
  var file=path+"version.dll";var mod=path+@"Scripts\BlackFixer.asi";bool updating=false;
@@ -117,7 +178,7 @@ bar.ButtonPressedBackgroundColor=Ink(43,60,61).Color;bar.ButtonPressedForeground
 root.Width=1094;root.Height=766;surface.SizeChanged+=(o,e)=>{double ratio=Math.Max(1,Math.Max(1000/Math.Max(1,e.NewSize.Width),710/Math.Max(1,(e.NewSize.Height-40))));root.Width=Math.Max(1000,e.NewSize.Width*ratio);root.Height=Math.Max(710,(e.NewSize.Height-40)*ratio);};
  root.Resources.MergedDictionaries.Add(new XamlControlsResources());
  root.Children.Add(Txt("   Checking game files and local saves…",20,true));w.Activate();
- w.DispatcherQueue.TryEnqueue(async ()=>{try{await System.Threading.Tasks.Task.Run(()=>{Idle();Safe(L);Safe(S);Finish();Prepare();});Build();if(qa)await Capture();}catch(Exception err){Log(err.ToString());root.Children.Clear();root.Children.Add(new TextBlock{Text=err.Message,Margin=new Thickness(40),TextWrapping=TextWrapping.Wrap,Foreground=gold});if(qa)w.Close();}});
+ w.DispatcherQueue.TryEnqueue(async ()=>{try{await System.Threading.Tasks.Task.Run(()=>{Idle();Safe(L);Safe(S);Finish();Prepare();foreach(var logo in intros)logo.Restore();});Build();if(qa)await Capture();}catch(Exception err){Log(err.ToString());root.Children.Clear();root.Children.Add(new TextBlock{Text=err.Message,Margin=new Thickness(40),TextWrapping=TextWrapping.Wrap,Foreground=gold});if(qa)w.Close();}});
  }catch(Exception err){Log(err.ToString());Exit();}}
  void Build(){
  root.Children.Clear();if(File.Exists("BW2 Toolkit Launcher.exe"))w.AppWindow.SetIcon(Path.GetFullPath("BW2 Toolkit Launcher.exe"));
@@ -135,7 +196,7 @@ root.Width=1094;root.Height=766;surface.SizeChanged+=(o,e)=>{double ratio=Math.M
  status=Txt("Settings loaded",13);status.MaxLines=2;status.TextTrimming=TextTrimming.CharacterEllipsis;
  scroll=new ScrollViewer{Content=pages,HorizontalContentAlignment=HorizontalAlignment.Stretch,HorizontalScrollMode=ScrollMode.Disabled};
  var content=new Border{BorderBrush=Ink(34,44,45),Background=Ink(7,13,14),BorderThickness=new Thickness(1),CornerRadius=new CornerRadius(12),Padding=new Thickness(22,18,22,12),Child=scroll};Grid.SetColumn(content,1);root.Children.Add(content);
- var foot=Txt("TOOLKIT LAUNCHER 1.0",12,true,Ink(180,195,195));foot.Margin=new Thickness(23,0,0,0);Grid.SetRow(foot,1);root.Children.Add(foot);
+ var foot=Txt("TOOLKIT LAUNCHER 1.1",12,true,Ink(180,195,195));foot.Margin=new Thickness(23,0,0,0);Grid.SetRow(foot,1);root.Children.Add(foot);
  var refresh=Btn("Refresh",()=>{LoadDisplay();foreach(var a in sync)a();if(active==7)_=RunCheck();else Show(active,true);status.Text="Settings refreshed";});refresh.Width=90;
  save=Btn("Save",StoreDisplay);save.Width=72;
  var launch=Btn("▶    Play",()=>{if(dirty||ResolutionChanged())StoreDisplay();Play(campaign.SelectedIndex);},true);launch.Width=142;
@@ -176,15 +237,15 @@ root.Width=1094;root.Height=766;surface.SizeChanged+=(o,e)=>{double ratio=Math.M
  Card("Restore point","A safety copy is created first.",picker);
  Add(Row(Btn("Open backups",()=>Open(Path.GetFullPath(Back))),Btn("Restore selected",()=>RestoreSelected(files[picker.SelectedIndex]),false,files.Length>0)));break;
  case 5:Dependencies();break;
- case 7:UpdateView();break;case 6:Card("26 December 2026 / 1.0","Installed versions, missing components and update checks.");Card("BlackFixer / zoli456",FixScan().Summary,Btn("Source",()=>Open("https://community.pcgamingwiki.com/files/file/3983-black-white-2-fixer/")));Card("DxWrapper / Elisha Riedlinger",Scan(false,"dxwrapper.dll").Summary,Btn("Source",()=>Open("https://github.com/elishacloud/dxwrapper")));Card("Supported game builds","Black & White 2 v1.42 and Battle of the Gods v1.1. See Updates for patch links.");break;}
+ case 7:UpdateView();break;case 6:Card("26 December 2026 / 1.1","Anisotropic filtering, experimental MSAA and EA logo skip for both campaigns.");Card("26 December 2026 / 1.0","Installed versions, missing components and update checks.");Card("BlackFixer / zoli456",FixScan().Summary,Btn("Source",()=>Open("https://community.pcgamingwiki.com/files/file/3983-black-white-2-fixer/")));Card("DxWrapper / Elisha Riedlinger",Scan(false,"dxwrapper.dll").Summary,Btn("Source",()=>Open("https://github.com/elishacloud/dxwrapper")));Card("Supported game builds","Black & White 2 v1.42 and Battle of the Gods v1.1. See Updates for patch links.");break;}
  }
  void Block(bool on){rail.IsEnabled=!on;scroll.IsTabStop=!on;foreach(FrameworkElement c in root.Children)if(c is Control ctrl)ctrl.IsEnabled=!on;foreach(var b in actions)b.IsEnabled=!on;}List<Button> actions=new();bool busy;
  async void RestoreSelected(string f){try{var dlg=new ContentDialog{Title="Restore local saves?",Content=Path.GetFileName(f),PrimaryButtonText="Restore",CloseButtonText="Cancel",XamlRoot=root.XamlRoot,RequestedTheme=ElementTheme.Dark};if(await dlg.ShowAsync()==ContentDialogResult.Primary){Restore(f);LoadDisplay();Show(4);status.Text="Restored.";}}catch(Exception e){status.Text=e.Message;}}
  async void Play(int n){if(busy)return;busy=true;root.IsHitTestVisible=false;Block(true);status.Text="Checking local saves…";
- try{await System.Threading.Tasks.Task.Run(()=>{Idle();Check(H(ex[n])==hashes[n],"Game files changed.");Begin(n);});
+ try{await System.Threading.Tasks.Task.Run(()=>{Idle();Check(H(ex[n])==hashes[n],"Game files changed.");Begin(n);intros[n].Hide();});
  var f=Path.GetFullPath(ex[n]);game=Process.Start(new ProcessStartInfo(f){UseShellExecute=false,WorkingDirectory=Path.GetDirectoryName(f)});status.Text="Game running. Keep this window open.";var timer=new DispatcherTimer{Interval=TimeSpan.FromMilliseconds(16)};timer.Tick+=(o,e)=>Try(Poll);timer.Start();await game.WaitForExitAsync();timer.Stop();Poll();status.Text=game.ExitCode==0?"Session complete.":"Game exited with code 0x"+game.ExitCode.ToString("X8");Log(status.Text);}
  catch(Exception err){Log(err.ToString());status.Text=err.Message;}
- finally{if(game==null||game.HasExited){game?.Dispose();game=null;Try(Finish);}root.IsHitTestVisible=true;Block(false);busy=false;}}
+ finally{if(game==null||game.HasExited){game?.Dispose();game=null;Try(intros[n].Restore);Try(Finish);}root.IsHitTestVisible=true;Block(false);busy=false;}}
  async System.Threading.Tasks.Task Capture(){try{
  await Exercise();for(int i=0;i<tabs.Length;i++){rail.SelectedIndex=i;int logical=(int)((ListViewItem)rail.Items[i]).Tag;if(logical==3)Show(3);if(logical==7&&Environment.GetCommandLineArgs().Contains("--online"))await RunCheck();await System.Threading.Tasks.Task.Delay(380);var rt=new Microsoft.UI.Xaml.Media.Imaging.RenderTargetBitmap();await rt.RenderAsync(surface);var p=await rt.GetPixelsAsync();var b=new byte[p.Length];Windows.Storage.Streams.DataReader.FromBuffer(p).ReadBytes(b);
  using var ms=new Windows.Storage.Streams.InMemoryRandomAccessStream();var enc=await Windows.Graphics.Imaging.BitmapEncoder.CreateAsync(Windows.Graphics.Imaging.BitmapEncoder.PngEncoderId,ms);enc.SetPixelData(Windows.Graphics.Imaging.BitmapPixelFormat.Bgra8,Windows.Graphics.Imaging.BitmapAlphaMode.Premultiplied,(uint)rt.PixelWidth,(uint)rt.PixelHeight,96,96,b);await enc.FlushAsync();ms.Seek(0);using var stream=ms.AsStreamForRead();using var output=File.Create("../screen"+i+".png");stream.CopyTo(output);Log("Tab "+i);}

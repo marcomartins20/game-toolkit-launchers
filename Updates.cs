@@ -15,7 +15,7 @@ partial class Program{
  const string Project="https://github.com/marcomartins20/black-white-2-toolkit-launcher/releases",FixUrl="https://community.pcgamingwiki.com/files/file/3983-black-white-2-fixer/",DxUrl="https://github.com/elishacloud/dxwrapper/releases/latest",BW="https://www.bwgame.net/downloads/",VC="https://aka.ms/vs/17/release/vc_redist.x86.exe",AL="https://www.openal.org/downloads/",DX="https://www.microsoft.com/en-us/download/details.aspx?id=35";
  const string toolkit="BW2 Toolkit Launcher.exe";
  static readonly HttpClient net=new(){Timeout=TimeSpan.FromSeconds(15),MaxResponseContentBufferSize=32*1024*1024};
- static Program(){net.DefaultRequestHeaders.UserAgent.ParseAdd("BW2-Toolkit-Launcher/1.0");}
+ static Program(){net.DefaultRequestHeaders.UserAgent.ParseAdd("BW2-Toolkit-Launcher/1.1");}
  static string CleanWeb(string s)=>Regex.Replace(WebUtility.HtmlDecode(Regex.Replace(s,"<[^>]*>"," ")),@"\s+"," ");
  static string Extract(string s,string pattern){var m=Regex.Match(s,pattern,RegexOptions.IgnoreCase,TimeSpan.FromMilliseconds(500));if(!m.Success)throw new FormatException("No version from publisher.");return m.Groups[1].Value;}
  static Version V(string s){var v=Version.Parse(Extract(s,@"(\d+(?:\.\d+){1,3})"));return new Version(v.Major,v.Minor,Math.Max(0,v.Build),Math.Max(0,v.Revision));}
@@ -60,7 +60,7 @@ partial class Program{
  string[] links={Project,FixUrl,DxUrl,BW+"black-white-2-unofficial-patch-v1-42.1421/",BW+"bw2-botg-v1-1-fan-patch.1422/",VC,DX,AL};
  string[] installed;bool checking;string checkedAt="Select Check for updates to compare installed versions with publisher releases.";string asset,digest,tag;
  void Inspect(){
- found=new Detection[]{new("Installed","1.0","Portable"),FixScan(),Scan(false,"dxwrapper.dll"),
+ found=new Detection[]{new("Installed","1.1","Portable"),FixScan(),Scan(false,"dxwrapper.dll"),
  new("Installed",H(A)==hashes[0]?"1.42":"Version unknown","Game"),new("Installed",H(G)==hashes[1]?"1.1":"Version unknown","Game"),
  Scan(true,"msvcp140.dll","vcruntime140.dll"),Scan(true,"d3dx9_25.dll"),Scan(true,"OpenAL32.dll")};
  installed=found.Select(x=>x.Version).ToArray();
@@ -107,7 +107,7 @@ partial class Program{
  try{var dlg=new ContentDialog{Title="Install "+tag+"?",Content="Download the GitHub release, verify SHA-256, back up the current toolkit and restart. Game files and saves stay in place.",PrimaryButtonText="Install",CloseButtonText="Cancel",XamlRoot=root.XamlRoot,RequestedTheme=ElementTheme.Dark};
  if(await dlg.ShowAsync()!=ContentDialogResult.Primary)return;Idle();root.IsHitTestVisible=false;status.Text="Downloading and verifying…";
  string stage=Path.GetFullPath(L+"Update-"+Guid.NewGuid().ToString("N"));Directory.CreateDirectory(stage);string zip=Path.Combine(stage,"package.zip");
- using var client=new HttpClient{Timeout=TimeSpan.FromMinutes(8),MaxResponseContentBufferSize=500000000};client.DefaultRequestHeaders.UserAgent.ParseAdd("BW2-Toolkit-Launcher/1.0");var bytes=await client.GetByteArrayAsync(url);Check(Hash(bytes)==sha,"Release verification failed.");File.WriteAllBytes(zip,bytes);
+ using var client=new HttpClient{Timeout=TimeSpan.FromMinutes(8),MaxResponseContentBufferSize=500000000};client.DefaultRequestHeaders.UserAgent.ParseAdd("BW2-Toolkit-Launcher/1.1");var bytes=await client.GetByteArrayAsync(url);Check(Hash(bytes)==sha,"Release verification failed.");File.WriteAllBytes(zip,bytes);
  using(var z=ZipFile.OpenRead(zip)){Check(z.Entries.Count<3000&&z.Entries.Sum(e=>e.Length)<1200000000&&z.Entries.All(e=>e.FullName==toolkit||e.FullName.StartsWith("LauncherUI/")),"This release requires manual installation.");z.ExtractToDirectory(Path.Combine(stage,"new"));}
  foreach(var f in new[]{toolkit,@"LauncherUI\Hub.exe",@"LauncherUI\Hub.dll"})Check(File.Exists(Path.Combine(stage,"new",f)),"Incomplete update");
  File.Copy(toolkit,Path.Combine(stage,"Apply.exe"));Process.Start(new ProcessStartInfo(Path.Combine(stage,"Apply.exe"),"--apply "+Environment.ProcessId){WorkingDirectory=stage,UseShellExecute=false});busy=false;w.Close();}

@@ -13,7 +13,7 @@ using System.Runtime.InteropServices;
 using System.Collections.Generic;
 using System.Threading;
 [assembly:System.Reflection.AssemblyCompany("SkyforgerPT")]
-[assembly:System.Reflection.AssemblyVersion("1.0.0.0")]
+[assembly:System.Reflection.AssemblyVersion("1.1.0.0")]
 partial class Program {
  const string B=@"Black & White 2 Battle of the Gods\", L=@"LauncherData\", S="Saves", Old="! Portable Save", A="white.exe", G=B+"BattleOfTheGods.exe";
  static string[] ex={A,G}, hashes={"CA745211AC9C63C439493FF14FA27507C4B99D199AF4FD2B48577BCCFD851DB2","0B6C9509A68A515BD7891D56304EEDD8283B1C8B7FF706A9393B3CADC76567A5"};

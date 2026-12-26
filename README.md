@@ -1,7 +1,15 @@
 # Black & White 2 Toolkit Launcher by SkyforgerPT
 
-**[Download 1.0](https://github.com/marcomartins20/black-white-2-toolkit-launcher/releases/download/v1.0.0/BW2-Toolkit-Launcher-1.0.zip)** · Windows 11 x64 · [Release notes](https://github.com/marcomartins20/black-white-2-toolkit-launcher/releases/tag/v1.0.0) · [Controller layout](#controller-layout) · [Screenshots](#screenshots)  
+**[Download 1.1](https://github.com/marcomartins20/black-white-2-toolkit-launcher/releases/download/v1.1.0/BW2-Toolkit-Launcher-1.1.zip)** · Windows 11 x64 · [Release notes](https://github.com/marcomartins20/black-white-2-toolkit-launcher/releases/tag/v1.1.0) · [Controller layout](#controller-layout) · [Screenshots](#screenshots)  
 Launch Black & White 2 and Battle of the Gods from one window. Both campaigns use local saves, a shared display configuration and separate compatibility switches.
+
+## Graphics and startup
+
+**Display & interface** adds 2× to 16× anisotropic filtering and experimental 2×, 4× or 8× MSAA through DxWrapper. Select Native to remove an override. BlackFixer handles HUD and text scaling separately.
+
+**Components → Skip intro** temporarily hides the recognized EA logo for the selected campaign. The toolkit restores it on exit or at the next start after an interruption. This covers both Black & White 2 and Battle of the Gods.
+
+The launcher was checked with a demo profile. In-game image quality, performance and startup timing still need confirmation.
 
 ## Installation
 
