@@ -4,6 +4,10 @@
 
 Adjust ultrawide resolution filtering, camera, wheel input, audio and bundled widescreen fixes. Keep local profiles and progress under `Saves`.
 
+## Graphics and startup
+
+**Skip intro** uses the widescreen fix. For sharper roads, adjust anisotropic filtering in the graphics settings. Choose either SMAA or MSAA. Turn off MSAA in the game and launcher before enabling SMAA.
+
 ## Windows 11 interface
 
 Extract the complete ZIP into the game folder. Keep **Driver PL Toolkit Launcher.exe** beside **LauncherUI**. When upgrading, close the previous version and move its old launcher executable out of the game folder. Preserve Saves, profiles, mod originals and game files. The WinUI 3 interface includes synchronized sliders, numeric fields, explicit On and Off labels, game artwork and controller instructions.
