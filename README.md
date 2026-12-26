@@ -1,4 +1,4 @@
-﻿# Driver Parallel Lines Launcher 1.2
+﻿﻿# Driver Parallel Lines Launcher 1.2
 
 **By SkyforgerPT** · Windows · English
 
@@ -6,7 +6,7 @@ Play Driver: Parallel Lines with **local portable saves**, ultrawide support, a 
 
 [Download the latest release](https://github.com/marcomartins20/driver-parallel-lines-launcher/releases/latest) · [All releases](https://github.com/marcomartins20/driver-parallel-lines-launcher/releases)
 
-![Driver PL Launcher showing resolution, window mode and FPS controls](docs/images/display.png)
+[View all 11 launcher tabs](#screenshots)
 
 ## Windows 11 interface
 
@@ -23,8 +23,6 @@ The resolution menu includes modes reported by the primary display alongside com
 
 **Local saves** live under `Saves` beside the launcher. With the game closed, a legacy save directory is renamed on first start. If both directories contain data, back them up and reconcile them before launching. Finish any interrupted game session with your previous launcher before upgrading.
 
-[![Dependencies and optional components](docs/images/dependencies.png)](docs/images/dependencies.png)
-
 ## Quick start
 
 1. Download **DPL-Launcher-1.2-EN.zip** from Releases. Back up your game and existing mods before upgrading.
@@ -32,13 +30,35 @@ The resolution menu includes modes reported by the primary display alongside com
 3. Open **Driver PL Launcher.exe**. It extracts missing components and keeps existing settings. It reads the artwork from supported copies of the game's own opening videos. Other builds use a text or icon fallback.
 4. Choose **Save** to apply changes or **Play** to save and launch. Reopen the launcher to discard pending edits. Always start through the launcher to use portable saves.
 
-## Settings
+## Screenshots
 
-| Display and graphics | Mod controls |
+Select a screenshot to open it at full size. Controller and wheel tabs are shown without connected hardware.
+
+| Display | Graphics |
 | --- | --- |
-| [![Graphics panel](docs/images/graphics.png)](docs/images/graphics.png) | [![Mod switches](docs/images/mods.png)](docs/images/mods.png) |
-| **Controller tuning** | **Driving and camera** |
-| [![Dependency checks](docs/images/dependencies.png)](docs/images/dependencies.png) | [![Driving settings](docs/images/driving.png)](docs/images/driving.png) |
+| [![Driver PL Launcher — Display](docs/images/display.png)](docs/images/display.png) | [![Driver PL Launcher — Graphics](docs/images/graphics.png)](docs/images/graphics.png) |
+
+| Resolutions | Driving |
+| --- | --- |
+| [![Driver PL Launcher — Resolutions](docs/images/resolutions.png)](docs/images/resolutions.png) | [![Driver PL Launcher — Driving](docs/images/driving.png)](docs/images/driving.png) |
+
+| Controller | Wheel |
+| --- | --- |
+| [![Driver PL Launcher — Controller](docs/images/controller.png)](docs/images/controller.png) | [![Driver PL Launcher — Wheel](docs/images/wheel.png)](docs/images/wheel.png) |
+
+| Audio | Advanced |
+| --- | --- |
+| [![Driver PL Launcher — Audio](docs/images/audio.png)](docs/images/audio.png) | [![Driver PL Launcher — Advanced](docs/images/advanced.png)](docs/images/advanced.png) |
+
+| Components | Saves |
+| --- | --- |
+| [![Driver PL Launcher — Components](docs/images/mods.png)](docs/images/mods.png) | [![Driver PL Launcher — Saves](docs/images/saves.png)](docs/images/saves.png) |
+
+**Dependencies**
+
+[![Driver PL Launcher — Dependencies](docs/images/dependencies.png)](docs/images/dependencies.png)
+
+## Settings
 
 - **Display** offers a resolution filter, window modes, refresh rate, VSync and an FPS counter. Choose Native for no wrapper limit, select a preset or type a custom FPS value. Existing configuration takes priority over the bundled 60 FPS windowed defaults.
 - **[Resolutions](docs/images/resolutions.png)** filters the game's list of up to 100 display modes through Widescreen Fix. Choose a supported mode such as 3440×1440 or 5120×2160 (5K2K), then confirm it in the game's video menu. Select All supported modes to clear the filter. The launcher leaves the binary game profile intact.
@@ -77,7 +97,6 @@ The launcher does not install system runtimes or download files at startup.
 
 The [official Widescreen Fix archive](https://github.com/ThirteenAG/WidescreenFixesPack/releases/tag/driverpl) supplies the first three components. Its SHA-256 is `9d3fd135d9de6a3538de0a43f24f6bb505722bb75a9191c6bfed0a4cbab176be`. Third-party notices are in the licenses folder.
 
-
 ## Building and verification
 
 Use Windows PowerShell 5.1 and the .NET Framework C# compiler. Run `Source\build.ps1` from the extracted release. It reads resources from the adjacent **Driver PL Launcher.exe** and builds **Source/public/Driver PL Launcher.exe**. For a source checkout, put the release executable in the repository root first. To rebuild the controller adapter from source, compile Source/Controller.cpp with `cl /O2 /MT /EHsc /LD Controller.cpp` in an x86 Visual Studio developer shell inside Source before running the build script.
@@ -85,7 +104,6 @@ Use Windows PowerShell 5.1 and the .NET Framework C# compiler. Run `Source\build
 The previous launcher was tested with isolated profiles and a simulated game process. Checks covered device detection, the 5K2K filter, custom FPS settings, audio, component switches, local save redirection, recovery and restore. Version 1.0 was tested in gameplay. Full gameplay and physical wheel testing for 1.2 remain unverified.
 
 Independent community project by **SkyforgerPT**. Driver: Parallel Lines and the original game artwork belong to their respective owners.
-
 
 ## Build the WinUI 3 interface
 
