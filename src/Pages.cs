@@ -71,7 +71,7 @@ partial class R {
    Pick(options,"Window","Display mode",new[]{"Fullscreen","Windowed desktop","Borderless desktop"},"Desktop modes use the current display. Try borderless for Alt+Tab crashes.",i=>{if(i!=0&&video.Get("VID_MODE")!="desktop")options.Put("Exclusive",String.Join(" ",Mode()));});
    if(!Desktop){
    string[] modes={"1280 × 720","1280 × 800","1280 × 1024","1366 × 768","1600 × 900","1680 × 1050","1920 × 1080","1920 × 1200","2560 × 1080","2560 × 1440","2560 × 1600","3440 × 1440","3840 × 1080","3840 × 1600","3840 × 2160","5120 × 1440","5120 × 2160","5120 × 2880"};
-   string[] names=modes.Select(x=>x=="5120 × 2160"?x+"   ·   5K2K":x).ToArray();
+   modes=AllModes(modes);string[] names=modes.Select(x=>x=="5120 × 2160"?x+"   ·   5K2K":x).ToArray();
    Row("Desktop",m==null?"Primary display":m[0]+" × "+m[1]+"  •  "+m[2]+" Hz",Btn("Use desktop",()=>{Native();Render(false);}),"\uE7F4");
    Row("Resolution","5K2K and 32:9 are experimental.",Drop(a[0]+" × "+a[1],names,i=>{var xy=modes[i].Split('×');ModeSet(int.Parse(xy[0]),int.Parse(xy[1]),m!=null&&int.Parse(xy[0])==m[0]&&int.Parse(xy[1])==m[1]?m[2]:60);}));
    var rates=new SortedSet<int>();
@@ -154,7 +154,7 @@ partial class R {
    Note("Snapshots cover both campaigns, the game configuration and launcher settings. Mods have separate switches.");
    var list=Profiles();
    if(list.Length>0)Row("Active profile","Save to use this profile on the next launch.",Drop(profileName,list,i=>{if(!Dirty||Ask("Discard unsaved settings and switch profiles?")){profileName=list[i];Load();video.Put("GAME_LASTVALIDPROFILE",profileName);}}));
-   Row("Portable saves","! Portable Save  /  SaveGames",Btn("Open folder",()=>{Folder(saves);Visit(saves);}),"\uE8B7");
+   Row("Portable saves","Saves  /  SaveGames",Btn("Open folder",()=>{Folder(saves);Visit(saves);}),"\uE8B7");
    if(Directory.Exists(roam.link)||Directory.Exists(local.link))Row("Import Windows profile","Copy missing files only. Existing portable saves take priority.",Btn("Import",()=>{if(Ask("Copy missing files from the Windows profile? Pending settings will be discarded.")){ImportHost();Render();}}));
    Row("Campaign backup","A snapshot is also created before each launch.",Btn("Back up now",()=>{Snapshot();Render();}),"\uE74E");
    var sets=Sets();Section("RESTORE   /   "+sets.Length+" SNAPSHOTS");
@@ -162,3 +162,4 @@ partial class R {
    foreach(var p in sets){string dir=p;Row(Path.GetFileName(dir),"",Btn("Restore",()=>{if(Ask("Restore matching files and discard pending edits? Current data will be backed up. Newer extra files will be kept.")){Restore(dir);Render();}}));}
  }
 }
+

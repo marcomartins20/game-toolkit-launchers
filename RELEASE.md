@@ -1,21 +1,21 @@
-﻿**Riddick Launcher 1.0 Beta 1 by SkyforgerPT** for the 2009 PC collection of Escape from Butcher Bay and Assault on Dark Athena.
+﻿# The Chronicles of Riddick Launcher 1.0 · SkyforgerPT
 
-[Download the English ZIP](https://github.com/marcomartins20/riddick-launcher/releases/download/v1.0.0-beta.1/Riddick-Launcher-1.0-beta.1-EN.zip) · [Setup and troubleshooting](https://github.com/marcomartins20/riddick-launcher#setup)
+Both campaigns, ultrawide, borderless mode, SDL controller fallback and startup checks. This release brings a Windows 11 interface built with WinUI 3, game-specific colors, Mica and animated navigation.
 
-![Overview](media/Overview.png)
+[Download the Windows x64 ZIP](https://github.com/marcomartins20/riddick-launcher/releases/download/v1.0.0/Riddick-Launcher-1.0-EN.zip) · [Setup and controls](https://github.com/marcomartins20/riddick-launcher/tree/v1.0.0#readme)
 
-Place **Riddick Launcher.exe** next to the game's **System** folder. Requires 64-bit Windows, .NET Framework 4.8, a writable local NTFS installation and the original game. Select the campaign inside the game.
+![Riddick launcher](https://raw.githubusercontent.com/marcomartins20/riddick-launcher/v1.0.0/media/Overview.png)
 
-- Short launch path for Solidshield startup errors, plus OpenGL shader repair and reversible visual changes.
-- Local portable saves for both campaigns, verified backups and recovery.
-- Fullscreen, desktop and borderless options, ultrawide and 5K2K presets, plus FPS limits on supported NVIDIA profiles.
-- Engine and dependency checks, optional Microsoft DirectX setup, SDL controller fallback, key bindings, sound and subtitles.
-- Optional CUbe UW installation from mvico's separate download. No game binaries, saves or third-party mod archives in the ZIP.
+## Install and upgrade
 
-![Display](media/Display.png)
-![Mods and fixes](media/Mods.png)
-![System check](media/System.png)
+1. Close the game and complete any interrupted session in the old launcher. Back up your game and profiles.
+2. Extract the whole ZIP beside the game. Keep `LauncherUI` next to **Riddick Launcher.exe**.
+3. Open **Dependencies** and review detected components. Use the launcher every time to keep progress local in `Saves`.
 
-**Beta limits** · Short-path launch reached gameplay. A fullscreen desktop switch was reported to crash. Try Borderless desktop, which completed a 100-second 3440 × 1440 test with focus changes. Other ultrawide modes, long sessions, physical controllers, NVIDIA writes and external installers still need testing.
+Check **Dependencies** for SDL, OpenGL, legacy DirectX and CUbe UW. Open **System check** for game files and portable storage. **Mods & fixes** links to the author and can install the optional CUbe UW archive. Both campaigns use `Saves/SaveGames`. Keep the short launch path enabled if Solidshield reports an initialization error.
 
-Thanks to the SDL contributors and the Riddick modding community.
+![Dependency checks](https://raw.githubusercontent.com/marcomartins20/riddick-launcher/v1.0.0/media/Dependencies.png)
+
+## Verification
+
+WinUI navigation and page rendering were checked in an isolated installation. This build retains short-path startup and borderless desktop mode. Desktop switching during extended gameplay still needs verification. Physical controller testing remains open. The ZIP contains no game installation or player saves.

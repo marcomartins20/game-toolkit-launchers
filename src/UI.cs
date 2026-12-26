@@ -16,8 +16,8 @@ using System.Diagnostics;
 using System.Reflection;
 [assembly:AssemblyTitle("Riddick Launcher")]
 [assembly:AssemblyCompany("SkyforgerPT")]
-[assembly:AssemblyVersion("1.0.0.1")]
-[assembly:AssemblyInformationalVersion("1.0 Beta 1")]
+[assembly:AssemblyVersion("1.0.0.0")]
+[assembly:AssemblyInformationalVersion("1.0")]
 partial class R{
  static Window win;static Grid shell;static StackPanel rows,nav;static ScrollViewer scroll;
  static TextBlock status,foot;static Button play,apply;static int page;static Process running;
@@ -75,7 +75,7 @@ partial class R{
      }m.IsOpen=true;
    });
    b.Width=width;b.Padding=new Thickness(13,0,13,0);var content=GridOf(0,16);Put(content,T(value,13,text,true),0);Put(content,Icon("\uE70D",11),1);
-   b.HorizontalContentAlignment=HorizontalAlignment.Stretch;b.Content=content;return b;
+   b.Tag=new Choice{list=list,index=Array.IndexOf(list,value),set=j=>{change(j);Render(false);}};b.HorizontalContentAlignment=HorizontalAlignment.Stretch;b.Content=content;return b;
  }
  static void Pick(Settings s,string key,string title,string[] choices,string hint="",Action<int> related=null){
    int v=Int(s.Get(key),0);
@@ -132,3 +132,4 @@ partial class R{
    Update();
  }
 }
+

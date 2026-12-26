@@ -14,7 +14,7 @@ partial class R {
  static string At(string p){return Path.Combine(root,p);}
  static string bin{get{return At(@"System\Win32_x86");}}
  static string exe{get{return Path.Combine(bin,"DarkAthena.exe");}}
- static string saves{get{return At("! Portable Save");}}
+ static string saves{get{return At("Saves");}}
  static string cfg{get{return At(@"! Portable Config\"+Title);}}
  static string data{get{return At("RiddickData");}}
  static string backups{get{return Path.Combine(data,"Backups");}}
@@ -84,7 +84,7 @@ partial class R {
        return String.Equals(Encoding.Unicode.GetString(b,16+BitConverter.ToUInt16(b,8),BitConverter.ToUInt16(b,10)),@"\??\"+target,StringComparison.OrdinalIgnoreCase);
      }
    }
-   string Marker{get{return Path.Combine(data,alias?"path.session":Path.GetFileName(target)=="! Portable Save"?"roaming.session":"local.session");}}
+   string Marker{get{return Path.Combine(data,alias?"path.session":Path.GetFileName(target)=="Saves"?"roaming.session":"local.session");}}
    public void Recover(){
      if(!File.Exists(Marker))return;
      Check(File.ReadAllText(Marker)==link+"\n"+target,"A session needs recovery at its original path.");
@@ -109,7 +109,7 @@ partial class R {
  }
  static Mount roam,local,shortPath;
  static void InitPaths(){
-   Plain(root);foreach(string n in new[]{"! Portable Save","! Portable Config","RiddickData"})if(Directory.Exists(At(n)))Plain(At(n));
+   Plain(root);Closed();if(File.Exists(Path.Combine(data,"roaming.session"))&&Directory.Exists(At("! Portable Save")))throw new IOException("Finish recovery with the previous launcher before migrating saves.");MigrateSaves();foreach(string n in new[]{"Saves","! Portable Config","RiddickData"})if(Directory.Exists(At(n)))Plain(At(n));
    roam=new Mount(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),saves);
    local=new Mount(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),cfg);
    string parent=Directory.GetParent(root.TrimEnd('\\')).FullName;
@@ -177,3 +177,4 @@ partial class R {
    video.Commit();user.Commit();options.Commit();Load();
  }
 }
+

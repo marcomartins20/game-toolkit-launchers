@@ -47,7 +47,7 @@ partial class R {
    var brandRow=GridOf(38,0);
    var shape=new System.Windows.Shapes.Path{Data=Geometry.Parse("M1,29 L12,3 18,3 7,29 Z M11,29 L22,3 28,3 17,29 Z M21,29 L28,13 31,20 27,29 Z"),Fill=B(amber)};
    Put(brandRow,shape,0);Put(brandRow,T("R I D D I C K",20,text,true),1);brand.Children.Add(brandRow);
-   var version=T("LAUNCHER     /     1.0  BETA 1",10.5,dim,true);version.Margin=new Thickness(1,8,0,0);brand.Children.Add(version);
+   var version=T("LAUNCHER     /     1.0",10.5,dim,true);version.Margin=new Thickness(1,8,0,0);brand.Children.Add(version);
    DockPanel.SetDock(brand,Dock.Top);rail.Children.Add(brand);
    var bottom=new StackPanel{Margin=new Thickness(12,10,5,0)};
    foot=T("",12,dim);bottom.Children.Add(foot);var author=T("By SkyforgerPT",13,amber,true);author.Margin=new Thickness(0,7,0,0);bottom.Children.Add(author);
@@ -89,8 +89,9 @@ partial class R {
        root=root.TrimEnd('\\');Check(File.Exists(exe),"Place Riddick Launcher.exe next to the System and Content folders of the 2009 game.");
        InitPaths();Load();Build();
        if(!File.Exists(env)&&(Directory.Exists(roam.link)||Directory.Exists(local.link))&&Ask("Import missing Windows saves and settings into this portable copy? Existing portable files take priority.")){ImportHost();Render();}
-       timer=new DispatcherTimer{Interval=TimeSpan.FromMilliseconds(400)};timer.Tick+=(s,e)=>Tick();timer.Start();app.Run(win);
-     }catch(Exception e){MessageBox.Show(e.Message,"Riddick Launcher");}
+       timer=new DispatcherTimer{Interval=TimeSpan.FromMilliseconds(400)};timer.Tick+=(s,e)=>Tick();timer.Start();NativeStart();win.Closed+=(sender,args2)=>ExitUI();app.Run(win);
+     }catch(Exception e){if(Environment.GetEnvironmentVariable("SKYFORGER_UI_TEST")=="1")File.WriteAllText("lab.log",e.ToString());else MessageBox.Show(e.Message,"Riddick Launcher");}
    }
  }
 }
+

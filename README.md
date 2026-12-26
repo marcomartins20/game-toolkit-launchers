@@ -1,12 +1,29 @@
 ﻿# Riddick Launcher
 
-**SkyforgerPT** · Windows 10 / 11 x64 · **1.0 Beta 1** · English
+**SkyforgerPT** · Windows 10 / 11 x64 · **1.0** · English
 
-[Download the Windows ZIP](https://github.com/marcomartins20/riddick-launcher/releases/download/v1.0.0-beta.1/Riddick-Launcher-1.0-beta.1-EN.zip) · [Release notes](https://github.com/marcomartins20/riddick-launcher/releases/tag/v1.0.0-beta.1) · [Setup](#setup) · [Troubleshooting](#troubleshooting) · [Checksums](SHA256SUMS.txt)
+[Download the Windows ZIP](https://github.com/marcomartins20/riddick-launcher/releases/download/v1.0.0/Riddick-Launcher-1.0-EN.zip) · [Release notes](https://github.com/marcomartins20/riddick-launcher/releases/tag/v1.0.0) · [Setup](#setup) · [Troubleshooting](#troubleshooting) · [Checksums](SHA256SUMS.txt)
 
 Launch **Escape from Butcher Bay** and **Assault on Dark Athena** from the 2009 PC collection. Choose a campaign in the game's own menu. The launcher keeps saves beside the game, checks the engine and includes a short-path workaround for a Solidshield startup failure.
 
 [![Riddick Launcher overview](media/Overview.png)](media/Overview.png)
+
+## Windows 11 interface
+
+**WinUI 3 · 1.0 · SkyforgerPT**  
+[Download Riddick-Launcher-1.0-EN.zip](https://github.com/marcomartins20/riddick-launcher/releases/download/v1.0.0/Riddick-Launcher-1.0-EN.zip) · [Release notes](https://github.com/marcomartins20/riddick-launcher/releases/tag/v1.0.0)
+
+Extract the **entire ZIP** into the game directory. Keep **Riddick Launcher.exe** and **LauncherUI** together. The x64 UI includes its .NET and Windows App SDK runtimes. The game settings engine uses .NET Framework 4.8. If the UI folder is missing, the previous settings window opens for recovery.
+
+Open **Dependencies** before the first launch. **Refresh** checks again. For a missing Microsoft runtime, use **Download**, then **Install…** and select the signed setup file. Complete the publisher's prompts. File detection checks presence and does not guarantee a working driver.
+
+Check **Dependencies** for SDL, OpenGL, legacy DirectX and CUbe UW. Open **System check** for game files and portable storage. **Mods & fixes** links to the author and can install the optional CUbe UW archive. Both campaigns use `Saves/SaveGames`. Keep the short launch path enabled if Solidshield reports an initialization error.
+
+The resolution menu includes modes reported by the primary display alongside common ultrawide and 5K2K presets. Use the SDL fallback only when native controls need it. The interface follows the Windows animation setting. Mica depends on Windows transparency settings.
+
+**Local saves** live under `Saves` beside the launcher. With the game closed, a legacy save directory is renamed on first start. If both directories contain data, back them up and reconcile them before launching. Finish any interrupted game session with your previous launcher before upgrading.
+
+[![Dependencies and optional components](media/Dependencies.png)](media/Dependencies.png)
 
 ## Setup
 
@@ -61,14 +78,14 @@ Connect a mapped controller before launch to unlock **Controller**. Start with n
 
 | Folder | Contents |
 | --- | --- |
-| `! Portable Save/SaveGames` | Local profiles, chapters and checkpoints for both campaigns |
+| `Saves/SaveGames` | Local profiles, chapters and checkpoints for both campaigns |
 | `! Portable Config` | English Environment.cfg and graphics settings |
 | `RiddickData` | Local launcher preferences, SDL runtime, original mod files and session markers |
 | `RiddickData/Backups` | Verified snapshots before launch, settings changes, import and restore |
 
 During play, the two dedicated Atari game folders in Local and Roaming AppData point to the portable data. Other games keep their own folders. **Import** copies missing files only. **Restore** overwrites matching files while keeping extra files and creates a snapshot first. Backups accumulate until you archive them. Game binaries and NVIDIA driver settings are outside these snapshots.
 
-## Beta coverage
+## Test coverage
 
 On the reference Windows PC, the original long path produced a Solidshield module error even with elevation. Using the short alias reached gameplay without elevation. A fullscreen desktop switch was reported to crash. A 100-second borderless test at 3440 × 1440 registered background and foreground states and exited with code 0. This does not establish long-session stability.
 
@@ -79,3 +96,8 @@ Local tests covered config and profile restoration, junction cleanup, shader and
 Run **build.cmd** on Windows with the .NET Framework 4.8 compiler and WPF. The unsigned executable embeds [SDL 3.4.22](https://github.com/libsdl-org/SDL/releases/tag/release-3.4.22) and its [license](SDL-LICENSE.txt). Game artwork loads from the user's own LauncherContent folder. No game files or player profiles are distributed.
 
 Launcher by **SkyforgerPT**. Original game by Starbreeze Studios. Game images and trademarks belong to their respective owners. Independent community project. Technical references include [PCGamingWiki](https://www.pcgamingwiki.com/wiki/The_Chronicles_of_Riddick%3A_Assault_on_Dark_Athena), [Modern Drivers Fix](https://www.nexusmods.com/chroniclesofriddickassaultondarkathena/mods/6), [CUbe UW by mvico](https://www.nexusmods.com/chroniclesofriddickassaultondarkathena/mods/7) and the [NVIDIA settings API](https://github.com/NVIDIA/nvapi).
+
+
+## Build the WinUI 3 interface
+
+Install the .NET 8 SDK and a Windows SDK. Run `dotnet publish UI/Hub.csproj -c Release -o LauncherUI` on Windows x64. Keep the published folder beside the launcher executable. Source builds use the game-specific build steps above.
