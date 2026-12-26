@@ -1,4 +1,4 @@
-# Driver San Francisco Launcher 1.2
+# Driver San Francisco Launcher 1.2.1
 
 **Launcher by SkyforgerPT**
 
@@ -7,6 +7,8 @@
 Windows launcher for Driver: San Francisco v1.04. Your progress, replays, controls and graphics settings travel with the game in the **Save** folder next to **Driver.exe**.
 
 This repository contains the launcher source and build instructions. Supply your own game files and mods to build a personal copy.
+
+Version 1.2.1 fixes switch backgrounds and keyboard focus outlines on the Display, Mods, Controller and Wheel tabs.
 
 ## Play
 

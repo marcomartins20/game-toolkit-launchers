@@ -212,13 +212,30 @@ partial class Launcher: Form {
  data[ini]=Edit(Edit(data[ini],"Width",size.Width.ToString()),"Height",size.Height.ToString());});
  }
  class Switch:CheckBox{
- public Switch(){SetStyle(ControlStyles.UserPaint|ControlStyles.DoubleBuffer|ControlStyles.AllPaintingInWmPaint,true);Cursor=Cursors.Hand;AutoSize=false;}
+ bool hover;
+ public Switch(){
+ SetStyle(ControlStyles.UserPaint|ControlStyles.OptimizedDoubleBuffer|ControlStyles.AllPaintingInWmPaint|ControlStyles.Opaque|ControlStyles.ResizeRedraw,true);
+ Cursor=Cursors.Hand;AutoSize=false;UseVisualStyleBackColor=false;BackColor=card;}
+ protected override void OnMouseEnter(EventArgs e){base.OnMouseEnter(e);hover=true;Invalidate();}
+ protected override void OnMouseLeave(EventArgs e){base.OnMouseLeave(e);hover=false;Invalidate();}
+ protected override void OnCheckedChanged(EventArgs e){base.OnCheckedChanged(e);Invalidate();}
+ protected override void OnGotFocus(EventArgs e){base.OnGotFocus(e);Invalidate();}
+ protected override void OnLostFocus(EventArgs e){base.OnLostFocus(e);Invalidate();}
+ protected override void OnPaintBackground(PaintEventArgs e){}
  protected override void OnPaint(PaintEventArgs e){
- var g=e.Graphics;g.SmoothingMode=System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
- using(var track=new SolidBrush(Checked?gold:Color.FromArgb(65,79,93))){
- g.FillEllipse(track,1,4,22,22);g.FillRectangle(track,12,4,21,22);g.FillEllipse(track,22,4,22,22);}
- g.FillEllipse(Checked?Brushes.Black:Brushes.White,Checked?25:4,7,16,16);
- if(Focused&&ShowFocusCues)ControlPaint.DrawFocusRectangle(g,ClientRectangle);}
+ var g=e.Graphics;
+ g.Clear(Parent==null?card:Parent.BackColor);
+ g.SmoothingMode=System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+ bool hot=Enabled&&hover;
+ Color fill=!Enabled?Color.FromArgb(48,58,68):Checked?(hot?Color.FromArgb(255,209,87):gold):(hot?Color.FromArgb(87,105,123):Color.FromArgb(65,79,93));
+ using(var shape=new System.Drawing.Drawing2D.GraphicsPath()){
+ shape.AddArc(2,4,22,22,90,180);shape.AddArc(22,4,22,22,270,180);shape.CloseFigure();
+ using(var b=new SolidBrush(fill))g.FillPath(b,shape);
+ if(Enabled&&Focused&&ShowFocusCues)using(var pen=new Pen(Color.White,1.5f))g.DrawPath(pen,shape);
+ }
+ using(var b=new SolidBrush(!Enabled?Color.FromArgb(111,123,136):Checked?ink:Color.White))
+ g.FillEllipse(b,Checked?25:5,7,16,16);
+ }
  }
  class TabButton:Button{
  public TabButton(){FlatStyle=FlatStyle.Flat;FlatAppearance.BorderSize=0;Font=Face(10,true);Cursor=Cursors.Hand;UseVisualStyleBackColor=false;}
@@ -243,7 +260,7 @@ partial class Launcher: Form {
  summary=LabelAt(this,"",29,437,342,32,12,gold,true);
  devicesLabel=LabelAt(this,"",30,473,332,30,10,muted);
  var play=Btn(this,"▶     PLAY",28,527,334,62,Play,true);play.Font=Face(15,true);
- LabelAt(this,"Launcher 1.2    /    SkyforgerPT",29,603,340,32,10,muted,true);
+ LabelAt(this,"Launcher 1.2.1    /    SkyforgerPT",29,603,340,32,10,muted,true);
  }
  void FrameRate(){
  LabelAt(area,"Frame rate limit",24,row,267,32,10,Color.White);
@@ -461,7 +478,7 @@ partial class Launcher: Form {
  }catch{if(!Running()){try{Recover();}finally{Unload();}}throw;}
  }
  Launcher(){
- Text="Driver: San Francisco   /   Launcher 1.2   by SkyforgerPT";BackColor=ink;ForeColor=Color.White;Font=Face(10);ClientSize=new Size(1038,658);StartPosition=FormStartPosition.CenterScreen;
+ Text="Driver: San Francisco   /   Launcher 1.2.1   by SkyforgerPT";BackColor=ink;ForeColor=Color.White;Font=Face(10);ClientSize=new Size(1038,658);StartPosition=FormStartPosition.CenterScreen;
  FormBorderStyle=FormBorderStyle.FixedSingle;MaximizeBox=false;AutoScaleMode=AutoScaleMode.None;
  Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath);
  Sidebar();Display();
