@@ -1,4 +1,4 @@
-# Pariah Launcher 1.2 Beta 1 by SkyforgerPT · Technical notes
+# Pariah Launcher 1.2 Beta 2 by SkyforgerPT · Technical notes
 
 [Installation and feature list](README.md) · [Release notes](RELEASE.md)
 
@@ -24,6 +24,8 @@ Only launcher backups with a manifest appear under Profiles & backups. Restore t
 
 ## Troubleshooting
 
+- **Creative ALchemy.** Download detection runs while Audio is active. If the file was saved elsewhere, select it manually. Setup requires a valid Creative signature and confirmation. A local dsound.dll can exist without the Windows application.
+
 - **Incompatible package.** Restore the matching Windows 1.03 files. Report the edition, filename and SHA-256 without uploading game files.
 - **Unexpected resolution.** The game video menu can override viewport keys. Close the game, reload the installation and reapply the preset before choosing your resolution. The launcher updates windowed, fullscreen and menu viewports.
 - **A weapon feels too close.** Increase its FOV in small steps and check zoom in gameplay. Adjust height and depth independently.
@@ -34,3 +36,4 @@ Only launcher backups with a manifest appear under Profiles & backups. Restore t
 ## Build
 
 Prepare the wrapper with dependencies.ps1. Alternatively, download [the official archive](https://github.com/dege-diosg/dgVoodoo2/releases/download/v2.87.8/dgVoodoo2_87_8.zip), verify SHA-256 `8f711a0cadd8d9b74a5092c2cc2805a07c5ace9940d5acd5e2eaf8007c979b9f`, and copy MS/x86/D3D8.dll and dgVoodoo.conf to deps/ without changing their contents. Run build.cmd with the 64-bit Windows .NET Framework 4.8 compiler and WPF. The build embeds the campaign image, the unmodified [SDL 3.4.22 x64 runtime](https://github.com/libsdl-org/SDL/releases/tag/release-3.4.22) and its [license](SDL-LICENSE.txt). When needed the launcher extracts SDL and its license to PariahData\SDL-3.4.22 and checks them against the embedded copies. The compiler may produce different hashes on rebuild. SHA256SUMS.txt identifies the distributed binaries.
+

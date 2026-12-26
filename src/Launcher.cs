@@ -190,7 +190,7 @@ partial class Ultrawide {
                 string selected=path;
                 rows.Children.Add(Btn("Restore    "+Path.GetFileName(path).Substring(14),()=>Restore(selected)));
             }
-        }else {Section(page==1?"IMAGE & RENDERING":page==4?"MIX & DEVICE":"DIRECTX OUTPUT");Controls(page);if(page==6)WrapperControls();}
+        }else {if(page==4)AudioControls();Section(page==1?"IMAGE & RENDERING":page==4?"MIX & DEVICE":"DIRECTX OUTPUT");Controls(page);if(page==6)WrapperControls();}
         Update();
     }
 }

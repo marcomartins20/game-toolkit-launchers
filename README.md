@@ -1,8 +1,8 @@
 # Pariah Launcher
 
-**SkyforgerPT** · Windows PC · Pariah 1.03 · **1.2 Beta 1**
+**SkyforgerPT** · Windows PC · Pariah 1.03 · **1.2 Beta 2**
 
-[Download the beta ZIP](https://github.com/marcomartins20/pariah-launcher/releases/download/v1.2.0-beta.1/Pariah-Launcher-1.2-beta.1-EN.zip) · [Release notes](https://github.com/marcomartins20/pariah-launcher/releases/tag/v1.2.0-beta.1) · [Installation](#installation) · [Settings](#all-settings) · [Controller layout](#controller-layout)
+[Download the beta ZIP](https://github.com/marcomartins20/pariah-launcher/releases/download/v1.2.0-beta.2/Pariah-Launcher-1.2-beta.2-EN.zip) · [Release notes](https://github.com/marcomartins20/pariah-launcher/releases/tag/v1.2.0-beta.2) · [Installation](#installation) · [Settings](#all-settings) · [Controller layout](#controller-layout)
 
 Play the campaign with **portable local saves**, the built-in ultrawide fix, per-weapon adjustments and controller support. The launcher includes SDL and an optional dgVoodoo wrapper with a frame limiter.
 
@@ -19,6 +19,16 @@ Play the campaign with **portable local saves**, the built-in ultrawide fix, per
 3. For a fresh installation, select **dgVoodoo 2 → Install dgVoodoo 2.87.8** if you want scaling, borderless mode or an FPS limit. The launcher protects existing wrappers.
 4. To apply the full fix, choose **Profiles & backups → Apply ultrawide preset**, then confirm the resolution under **Display & camera**. Skip the preset to keep your current tuning. The preset targets 3440 × 1440. Other aspects may need manual FOV and HUD adjustments.
 5. Connect a gamepad to unlock **Controller**, select its slot and enable **Controller fix**. Click **Save & play**, review the changes and keep the launcher open for gamepad input. Reload after playing.
+
+## Creative ALchemy in Beta 2
+
+**Audio** checks for the Windows application and the Pariah audio DLL separately. A detected DLL means the file is present. It does not confirm that EAX is active.
+
+[![Audio with separate Windows and Pariah detection](media/Audio.png)](media/Audio.png)
+
+For compatible Creative devices, choose **Download & install** and review the [official Creative license](https://support.creative.com/downloads/download.aspx?nDownloadId=13175) in your browser. After downloading, return to **Audio** within 15 minutes or use **Choose installer** to select `ALMY_PCW8APP_LB_1_45_01.exe`. The launcher verifies the signature and publisher before asking you to start Windows setup. Use **Refresh** to check the result.
+
+ALchemy is optional and installed system-wide. Its installer is separate from the ZIP. Detection and rejection of an unsigned test file were verified. A full installation has not been tested.
 
 ## Local saves and recovery
 
@@ -54,7 +64,7 @@ Make pickup messages bigger while keeping menu rows compact. **HUD & text** has 
 | **Graphics** | Brightness, contrast, gamma, anisotropic and trilinear filtering, flash fix, detail textures, high-detail models, detailed shadows, triple buffering, reduced input lag, bump mapping, reflections, preloading, post-processing, screen flashes, impact decals, light halos, projectors and vegetation. |
 | **Controller** | Eight selectable device slots, live button, stick and trigger readings, move and aim dead zones, aim speed, trigger threshold, vertical inversion, stick swap, button remapping, layout reset, independent paddles where available, raw buttons, axes, reversed axes and hat directions. |
 | **Mouse & input** | Local player profile, mouse capture, overall and per-axis sensitivity, inverted Y, smoothing mode and strength, native joystick toggle. |
-| **Audio** | Effects, music and voice levels, EAX, 3D audio, reverse stereo and channel count. |
+| **Audio** | Creative ALchemy detection and guided setup, effects, music and voice levels, EAX, 3D audio, reverse stereo and channel count. |
 | **dgVoodoo 2** | Output resolution, aspect ratio or stretch, centering, antialiasing, filtering, forced VSync, watermark, output API and wrapper installation. |
 | **Profiles & backups** | Apply the ultrawide preset, import or export a .pariah profile, restore a dated backup and review affected files. Reset individual settings, reload from disk, save or save and launch. |
 
@@ -106,3 +116,4 @@ These full-resolution captures show the ultrawide preset used as the starting po
 Created by [SkyforgerPT](https://github.com/marcomartins20) for Digital Extremes’ Pariah. This independent community project includes no game packages or saves. Game imagery belongs to its respective rights holders. See the [SDL license](SDL-LICENSE.txt), [PCGamingWiki](https://www.pcgamingwiki.com/wiki/Pariah) and [WSGF](https://www.wsgf.org/dr/pariah).
 
 **Version history** · 1.0 was the standalone ultrawide fix, originally published under the preset revision tag [v6.0](https://github.com/marcomartins20/pariah-ultrawide-fix/releases/tag/v6.0). 1.1 is the first full launcher release. [Release notes](RELEASE.md) · [Checksums](SHA256SUMS.txt)
+
