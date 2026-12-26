@@ -17,7 +17,7 @@ public partial class Home{
  
  static string Clean(string s)=>Regex.Replace(Regex.Replace(s??"","[ ]+/[ ]+"," / "),"[ ]{2,}"," ").Trim();
  void Configure(string name){
- current="1.0.0";repo="marcomartins20/deadpool-toolkit-launcher";prefix="Deadpool-Toolkit-Launcher-";host="Deadpool Toolkit Launcher.exe";
+ current="1.1.0";repo="marcomartins20/deadpool-toolkit-launcher";prefix="Deadpool-Toolkit-Launcher-";host="Deadpool Toolkit Launcher.exe";
  }
  void OpenUpdates(){if(waiting||installing)return;refreshUpdates=true;Send("page "+Array.IndexOf(last.pages,"Dependencies"));}
  const string GH="https://github.com/",DX="https://www.microsoft.com/en-us/download/details.aspx?id=35",VC="https://www.microsoft.com/en-us/download/details.aspx?id=26999";
@@ -48,7 +48,7 @@ public partial class Home{
  l.Add(Files("PhysX / local","PhysXCore.dll PhysXLoader.dll PhysXExtensions.dll"));
  return l;}
  static readonly HttpClient net=new(){Timeout=TimeSpan.FromSeconds(15),MaxResponseContentBufferSize=350000000};
- static Home(){net.DefaultRequestHeaders.UserAgent.ParseAdd("SkyforgerPT-Toolkit/1.0");}
+ static Home(){net.DefaultRequestHeaders.UserAgent.ParseAdd("SkyforgerPT-Toolkit/1.1");}
  string asset,digest,checkedAt="Check publisher versions online. Local detection works offline.";
  readonly Dictionary<string,string> results=new();
  static void Browse(string url){if(url.StartsWith("https://"))Process.Start(new ProcessStartInfo(url){UseShellExecute=true});}

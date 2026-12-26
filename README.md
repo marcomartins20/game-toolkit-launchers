@@ -1,12 +1,20 @@
-# Deadpool Toolkit Launcher 1.0
+# Deadpool Toolkit Launcher 1.1
 
-**by SkyforgerPT** · Windows 11 x64 · [Download the Windows ZIP](https://github.com/marcomartins20/deadpool-toolkit-launcher/releases/download/v1.0.0/Deadpool-Toolkit-Launcher-1.0.zip) · [Release notes](https://github.com/marcomartins20/deadpool-toolkit-launcher/releases/tag/v1.0.0) · [Screenshots](#screenshots)
+**by SkyforgerPT** · Windows 11 x64 · [Download the Windows ZIP](https://github.com/marcomartins20/deadpool-toolkit-launcher/releases/download/v1.1.0/Deadpool-Toolkit-Launcher-1.1.zip) · [Release notes](https://github.com/marcomartins20/deadpool-toolkit-launcher/releases/tag/v1.1.0) · [Screenshots](#screenshots)
 
 Keep your campaign beside the game, choose a frame limit, set up ultrawide correction and launch Deadpool from a single window.
 
 | Display | Compatibility | Progress |
 | --- | --- | --- |
 | Display modes, custom resolution and borderless play | DxWrapper, optional HUD and FOV correction, Xbox detection | Local Saves, automatic snapshots and recovery |
+
+## Graphics and startup
+
+**Display** adds 2× to 16× anisotropic filtering and experimental 2×, 4× or 8× MSAA. The included DxWrapper applies these choices during play. Choose Native to remove either override. Flawless Widescreen handles ultrawide HUD and field of view separately.
+
+**Mods → Skip startup logos** checks the Activision, High Moon, Marvel and Mercenary videos before changing them. Switch it off and save to restore the original names. Custom or incomplete sets stay untouched.
+
+The launcher was checked with a demo profile. In-game image quality, performance and startup timing still need confirmation.
 
 ## Installation
 

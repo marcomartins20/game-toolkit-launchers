@@ -19,7 +19,7 @@ public partial class Home{
  string[] pages={"Display","Mods","Controller","Saves","Dependencies","History"};
  int page;List<List<Field>> rows=new();Dictionary<int,Action<string>> actions=new();
  bool busy;string msg="Ready";
- class Options{public string Resolution{get;set;}="Game default";public string Mode{get;set;}="Game default";public string Frame{get;set;}="60 FPS";public bool Counter{get;set;} public bool Wide{get;set;}=true;public bool Quiet{get;set;}=true;public bool Skip{get;set;}public bool Fallback{get;set;}public int Speed{get;set;}=12;public int Dead{get;set;}=20;}
+ static readonly string[] samples={"Native","2×","4×","8×","16×"}; static int Quality(string v,int max){int i=Array.IndexOf(samples,v);return i>0&&i<=max?1<<i:0;} class Options{public string Filtering{get;set;}="Native"; public string Msaa{get;set;}="Native";public string Resolution{get;set;}="Game default";public string Mode{get;set;}="Game default";public string Frame{get;set;}="60 FPS";public bool Counter{get;set;} public bool Wide{get;set;}=true;public bool Quiet{get;set;}=true;public bool Skip{get;set;}public bool Fallback{get;set;}public int Speed{get;set;}=12;public int Dead{get;set;}=20;}
  Options opt=new();
  static bool ValidDx()=>File.Exists(dx)&&Hash(dx)=="EC42E51CBB4408518D6348706557B18EF50A87485C8BFA1839C895123FA3295F";
  static string Hash(string p){using var s=File.OpenRead(p);return Convert.ToHexString(SHA256.HashData(s));}
@@ -53,13 +53,15 @@ public partial class Home{
  Choice("Resolution","Choose a preset or type dimensions and press Enter.",opt.Resolution,modes,s=>{Size(s);opt.Resolution=s;},true);
  Choice("Window mode","Borderless uses the bundled Direct3D wrapper.",opt.Mode,new[]{"Game default","Fullscreen","Windowed","Borderless"},s=>opt.Mode=s);
  Choice("Frame rate limit","60 FPS is recommended. Native restores game timing.",opt.Frame,new[]{"Native","30 FPS","57 FPS","60 FPS"},s=>opt.Frame=s);
+ Choice("Anisotropic filtering","DxWrapper / sharper textures at an angle.",opt.Filtering,samples,s=>opt.Filtering=s);
+ Choice("MSAA","Experimental / select Native if artifacts appear.",opt.Msaa,samples.Take(4).ToArray(),s=>opt.Msaa=s);
  Switch("Show FPS counter","Use the DxWrapper overlay during play.",opt.Counter,x=>opt.Counter=x);
  Switch("Silent launch","Use the game's -silent option for smoother frame pacing.",opt.Quiet,x=>opt.Quiet=x);
  Switch("Automatic ultrawide fix","Open Flawless Widescreen for wide presets if configured.",opt.Wide,x=>opt.Wide=x);
  Row("Ultrawide and 5K2K","Set up the Deadpool module in Mods for HUD and FOV correction. Custom modes and 5120 × 2160 are experimental. High resolutions can affect textures and subtitles.");
  Row("In-game settings","Use Options for VSync, graphics quality, subtitles and audio. If the game overrides your resolution, select it there as well.");break;
  case 1:
- Switch("Skip startup logos","Reversibly hide the four studio logos. Story videos are untouched.",opt.Skip,x=>opt.Skip=x,Logos().All(x=>File.Exists(x)^File.Exists(x+".bak")));
+ Switch("Skip startup logos","Reversibly hide the four studio logos. Story videos are untouched.",opt.Skip,x=>opt.Skip=x,KnownLogos());
  Row("Frame pacing / DxWrapper",Ver(dx)+" / elishacloud and contributors. Select the limiter, counter or borderless mode in Display.");
  ActionRow("Flawless Widescreen",Wide()==null?"Optional / Download the x64 ZIP and extract it to Flawless Widescreen beside the launcher.":"Portable / "+WideVersion()+" / Hayden",Wide()==null?"Download":"Open",()=>{if(Wide()==null)DownloadWide();else OpenWide();});
  ActionRow("Deadpool / HUD and FOV",Plugin()?"Module detected. Enable Fix, HUD Fix and FOV Fix in the app.":"In Available Plugins, install Deadpool and enable the HUD and FOV fixes. Then press Refresh.",Plugin()?"Installed":"Set up",OpenWide,!Plugin());
@@ -81,13 +83,20 @@ public partial class Home{
  foreach(var d in Inventory().Skip(1)){bool ok=d.state=="Installed";ActionRow(d.name,string.Join(" / ",new[]{d.state,d.version,d.source}.Where(x=>x!="")),ok?"Installed":d.url==""?"Check files":d.name=="Deadpool plugin"?"Set up":"Download",()=>{if(d.name=="Deadpool plugin")OpenWide();else if(d.name=="Flawless Widescreen")DownloadWide();else Browse(d.url);},!ok&&d.url!=""&&d.state!="Unverified");}
  Row("Installation","Use Microsoft’s x86 packages for this 32-bit game. Finish setup and press Refresh. Restore missing game libraries from your own installation.");break;
  case 5:
- Row("26 December 2026 / 1.0.0","Portable profiles, frame pacing, reversible startup logos, borderless mode, controller detection and update checks.");
+ Row("26 December 2026 / 1.1.0","Anisotropic filtering, experimental MSAA and verified startup logos.");Row("26 December 2026 / 1.0.0","Portable profiles, frame pacing, reversible startup logos, borderless mode, controller detection and update checks.");
  Row("Play and recovery","Launch through the toolkit. Reopen it after an interrupted session before moving your game folder.");
  ActionRow("Toolkit Launcher / SkyforgerPT","Public releases, setup and troubleshooting.","GitHub",()=>Browse(GH+repo));
  ActionRow("DxWrapper / elishacloud","Direct3D 9 wrapper and frame limiter. See DxWrapper-LICENSE.txt.","Source",()=>Browse(GH+"elishacloud/dxwrapper"));
  ActionRow("Flawless Widescreen / Hayden","Optional Deadpool plugin, installed separately.","Website",()=>Browse(fw));break;}
  }
 
+ static bool KnownLogos(){
+   string[] ids={"2D6ED92A6CF6958F84B50334CB79D27A17D921CE33A08E91BCD00BDB1F7AB70A","AFE8A078CE925F489EE6CA5F131852F1CDCFF25945DF73160651640729F9D6FE","DADDA9F98E7079317683160A59409D14EFE2D31B9ACCE3F2C83570E3C3A92585","0178A670C1C035C0F7B4DE94F53E0835E29294316A35DE662F600819F71910DD"};
+   try{return !Link("TransGame")&&!Link(@"TransGame\Movies")&&Logos().Select((p,i)=>{
+     string b=p+".bak";if(File.Exists(p)==File.Exists(b))return false;
+     string f=File.Exists(p)?p:b;return !Link(f)&&Hash(f)==ids[i];}).All(v=>v);}
+   catch(IOException){return false;}catch(UnauthorizedAccessException){return false;}
+ }
  static string[] Logos()=>new[]{"Activision","HighMoon","Marvel","Mercenary"}.Select(x=>@"TransGame\Movies\Logo_"+x+".bik").ToArray();
  static bool Link(string p)=>new DirectoryInfo(p).LinkTarget!=null;
  static void CopyTree(string from,string to,bool overwrite=false){
@@ -126,7 +135,7 @@ public partial class Home{
  if(Environment.GetEnvironmentVariable("SKYFORGER_UI_TEST")!="1"&&!Directory.Exists(@"Saves\SaveData")&&Directory.Exists(doc)&&!Link(doc)&&Directory.Exists(Path.Combine(doc,"SaveData")))CopyTree(Path.Combine(doc,"SaveData"),@"Saves\SaveData");}
  void LoadOptions(){
  opt=File.Exists(prefs)?JsonSerializer.Deserialize<Options>(File.ReadAllText(prefs))??new():new(){Wide=Wide()!=null};
- opt.Skip=Logos().All(x=>File.Exists(x+".bak")&&!File.Exists(x));
+ opt.Skip=KnownLogos()&&(!File.Exists(prefs)||Logos().All(x=>File.Exists(x+".bak")&&!File.Exists(x)));
  if(demo){opt.Wide=true;opt.Resolution="3440 × 1440";opt.Mode="Borderless";}
  }
  void SaveOptions(){
@@ -135,7 +144,7 @@ public partial class Home{
  var changes=new List<(string from,string to)>();string tmp=prefs+Guid.NewGuid().ToString("N");
  File.WriteAllText(tmp,JsonSerializer.Serialize(opt));
  try{
- if(Logos().All(x=>File.Exists(x)^File.Exists(x+".bak")))foreach(string n in Logos()){
+ if(KnownLogos())foreach(string n in Logos()){
  string src=opt.Skip?n:n+".bak",dst=opt.Skip?n+".bak":n;
  if(File.Exists(src)){File.Move(src,dst);changes.Add((src,dst));}}
  File.Move(tmp,prefs,true);msg="Settings saved";}
@@ -145,14 +154,14 @@ public partial class Home{
  if(Running()||Directory.Exists(held)||Link(held)||Link(doc))throw new IOException("Close the game and check the existing Documents save path.");
  var size=Size(opt.Resolution);
  int fps=opt.Frame switch{"30 FPS"=>30,"57 FPS"=>57,"60 FPS"=>60,_=>0};
- bool border=opt.Mode=="Borderless",use=border||fps>0||opt.Counter;
- if(use&&(!ValidDx()||wrap.Any(x=>File.Exists(x)||new FileInfo(x).LinkTarget!=null)))throw new IOException("DxWrapper is missing, modified or conflicts with an existing wrapper. Use Native, disable the counter and leave borderless off.");
+ int af=Quality(opt.Filtering,4),aa=Quality(opt.Msaa,3);bool border=opt.Mode=="Borderless",use=border||fps>0||opt.Counter||af>0||aa>0;
+ if(use&&(!ValidDx()||wrap.Any(x=>File.Exists(x)||new FileInfo(x).LinkTarget!=null)))throw new IOException("DxWrapper is missing, modified or conflicts with an existing wrapper. Use Native for timing and quality, disable the counter and leave borderless off.");
  if(opt.Wide&&Ultra(opt.Resolution)){
  if(!Plugin()){var setup=await new ContentDialog{Title="Ultrawide setup",Content="Open Flawless Widescreen, choose Available Plugins → FWS Plugins → Deadpool and enable Fix, HUD Fix and FOV Fix. Return here and press Play again.",PrimaryButtonText="Set up",SecondaryButtonText="Play without fix",CloseButtonText="Cancel",XamlRoot=main.XamlRoot,RequestedTheme=ElementTheme.Dark}.ShowAsync();if(setup==ContentDialogResult.Primary){OpenWide();return;}if(setup!=ContentDialogResult.Secondary)return;}
  else OpenWide();}
  SaveOptions();Backup();
  string args=(opt.Quiet?"-silent ":"")+(fps==60?"FPS=60 ":"")+(size==null?"":$"-ResX={size[0]} -ResY={size[1]} ")+(opt.Mode switch{"Windowed"=>"-windowed","Fullscreen"=>"-fullscreen",_=>""});
- string ini="[General]\r\nDisableLogging = 1\r\n[Compatibility]\r\nEnableD3d9Wrapper = 1\r\n[d3d9]\r\nEnableWindowMode = "+(border?1:0)+"\r\nFullscreenWindowMode = "+(border?1:0)+"\r\nWindowModeBorder = 0\r\nLimitPerFrameFPS = "+fps+"\r\nShowFPSCounter = "+(opt.Counter?1:0)+"\r\n";
+ string ini="[General]\r\nDisableLogging = 1\r\n[Compatibility]\r\nEnableD3d9Wrapper = 1\r\n[d3d9]\r\nAnisotropicFiltering = "+af+"\r\nAntiAliasing = "+aa+"\r\nEnableWindowMode = "+(border?1:0)+"\r\nFullscreenWindowMode = "+(border?1:0)+"\r\nWindowModeBorder = 0\r\nLimitPerFrameFPS = "+fps+"\r\nShowFPSCounter = "+(opt.Counter?1:0)+"\r\n";
  Directory.CreateDirectory(Path.GetDirectoryName(doc));
  var expected=use?new[]{Hash(dx),Convert.ToHexString(SHA256.HashData(Encoding.ASCII.GetBytes(ini)))}:Array.Empty<string>();
  File.WriteAllText(marker,JsonSerializer.Serialize(expected));
