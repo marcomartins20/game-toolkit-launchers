@@ -1,8 +1,8 @@
 # Need for Speed Most Wanted (2005) • Black Edition Toolkit Launcher
 
-**SkyforgerPT / 1.0.2 / Windows 11 x64**
+**SkyforgerPT / 1.0.3 / Windows 11 x64**
 
-[Download the portable ZIP](https://github.com/marcomartins20/nfsmw-toolkit-launcher/releases/download/v1.0.2/NFSMW-Toolkit-Launcher-1.0.2.zip) · [Release notes](https://github.com/marcomartins20/nfsmw-toolkit-launcher/releases/tag/v1.0.2) · [Screenshots](#screenshots)
+[Download the portable ZIP](https://github.com/marcomartins20/nfsmw-toolkit-launcher/releases/download/v1.0.3/NFSMW-Toolkit-Launcher-1.0.3.zip) · [Release notes](https://github.com/marcomartins20/nfsmw-toolkit-launcher/releases/tag/v1.0.3) · [Screenshots](#screenshots)
 
 Tune widescreen gameplay, skip the intro, adjust HD reflections and back up your progress in one portable launcher. Mod Finder checks selected authors' release feeds and lets you compare packages before installing them.
 
@@ -27,7 +27,7 @@ Designed for an **existing portable installation** with Ultimate ASI Loader x86 
 
 ![Mod Finder](docs/page8.png)
 
-Search by name, author or feature. **Search online** queries GitHub and includes matching release notes. The catalog is curated. There are no car packs. **Compare** downloads a candidate and checks the files against your installation. **Install** and **Replace** require confirmation. Packages with published SHA-256 digests are checked. Verify the source yourself when an older release has no digest. Existing INIs are preserved, so review any new options after upgrading.
+Search by name, author or feature. **Search online** queries GitHub and includes matching release notes. The catalog is curated. There are no car packs. Select **Install** or **Update** directly in Mod Finder or Updates. Verified packages download and install in one click with a rollback snapshot. The launcher checks GitHub's SHA-256 digest or a catalog hash for known packages. Local archives, builds without a verified digest and certain compatibility-sensitive fixes still require review. Existing INIs are preserved except for migration of legacy Xtended Input bindings and settings. The 12 September 2026 Widescreen Fix is on hold after a startup crash. Keep a working build such as 23 April 2026. A short in-memory cache and public release fallback reduce API traffic.
 
 | Component | Support |
 | --- | --- |
@@ -53,4 +53,4 @@ Profiles and backups remain local. The launcher creates snapshots before Play an
 
 Use the LauncherUI runtime folder from the release alongside this source tree. Run Build-Toolkit.ps1 with PowerShell 7, .NET SDK 8.0.428, the 8.0.34 reference pack and the Windows .NET Framework compiler. Adjust the SDK paths if needed. The build reuses the WinUI runtime in the ZIP.
 
-ZIP SHA-256 `0F74B80CF0B07D927B85F48426BC27CDBBF1551AC7D4ED82DB451988CC16ACBB`
+ZIP SHA-256 `711DDE9D03AB0E6485C90385E33FB4882571DA883BA7A5EC8A479183E6F3F21E`

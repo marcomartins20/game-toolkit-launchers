@@ -13,7 +13,7 @@ using Microsoft.UI.Xaml.Controls;
 namespace Hub;
 public partial class Home{
  const string W="scripts/NFSMostWanted.WidescreenFix.ini",X="scripts/NFS_XtendedInput.ini",E="scripts/NFSMWExtraOptionsSettings.ini",R="scripts/NFSMWHDReflections.ini",M="scripts/MWFixes.ini",S="! Portable Save/NFS Most Wanted/",G=S+"Settings.ini",B="LauncherData/Backups";
- const string current="1.0.2";
+ const string current="1.0.3";
  static readonly string[] pages={"Overview","Display","Graphics","Reflections","Camera & HUD","Controller","Gameplay","Mods","Mod Finder","Saves","Dependencies"};
  static readonly string[] configs={W,G,R,E,M,X};
  static readonly Encoding enc=Encoding.Latin1;
@@ -156,10 +156,10 @@ public partial class Home{
  Option(W,"ImproveGamepadSupport","Widescreen Fix input","0=Off|1=Xbox|2=PlayStation|3=No icons","Set to Off while Xtended Input is active.");
  Option(X,"ControllerIconMode","Button icons","0=Xbox One|1=PlayStation 4|2=Xbox 360|3=PlayStation 3");Option(X,"FirstControlDevice","Initial input","0=Keyboard|1=Controller");
  Tog(X,"UseDynamicFEngSwitching:Switch prompts automatically|ConfineMouse:Confine cursor|UseCustomCursor:Game cursor");
- Num(X,"DeadzonePercentLS","Left stick deadzone",0,.95,.01);Num(X,"DeadzonePercentRS","Right stick deadzone",0,.95,.01);
+ Num(X,File.Exists(XDefault)?"PercentLS":"DeadzonePercentLS","Left stick deadzone",0,.95,.01);Num(X,File.Exists(XDefault)?"PercentRS":"DeadzonePercentRS","Right stick deadzone",0,.95,.01);
  foreach(var key in new[]{"GAS","BRAKE","HANDBRAKE","NOS","GAMEBREAKER","SHIFTUP","SHIFTDOWN","RESET"}){
- var k="GAMEACTION_"+key;var hits=Pattern(k).Matches(Read(X));if(hits.Count==2)Row(key.Replace('_',' '),hits[0].Groups[2].Value.Replace("XINPUT_GAMEPAD_","")+"    /    "+hits[1].Groups[2].Value);}
- if(File.Exists(X))Row("Advanced mappings","Save your changes before editing the INI.",Act("Edit mappings",()=>{RequireClean();Backup(Snapshot(new[]{X}),"Input");Process.Start("notepad.exe","\""+Path.GetFullPath(X)+"\"");}));break;
+ var k="GAMEACTION_"+key;var hits=Pattern(k).Matches(Read(File.Exists(XDefault)?XDefault:X));if(hits.Count==2)Row(key.Replace('_',' '),hits[0].Groups[2].Value.Replace("XINPUT_GAMEPAD_","")+"    /    "+hits[1].Groups[2].Value);}
+ if(File.Exists(X))Row("Advanced mappings","Save before editing. Per-profile maps are stored in scripts/XtendedInputMaps.",Act("Edit mappings",()=>{RequireClean();Backup(Snapshot(new[]{X}),"Input");Process.Start("notepad.exe","\""+Path.GetFullPath(X)+"\"");}));break;
  case 6:
  Tog(E,"ForceBlackEdition:Black Edition content|ShowSubs:Subtitles|EnableSound:Sound|EnableMusic:Music|ShowHUDOnLookBack:HUD when looking back|ReplayBlacklistRaces:Replay Blacklist races|ShowPercentOn1LapRaces:Single lap progress|AllowLongerProfileNames:Longer profile names|DisappearingWheelsFix:Disappearing wheels fix|HelicopterBountyFix:Helicopter bounty fix|ZeroBountyFix:Zero bounty fix|DDayFix:D-Day fix|BustedNISFix:Busted cinematic fix");
  Tog(M,"StabilityFixes:Stability fixes");Option(M,"PreventPurecall","R6025 prevention","","MWFixes warns this can affect police roadblocks.");break;
@@ -179,6 +179,7 @@ public partial class Home{
  }
  if(rows.Count==0&&page!=8)Row("No matching settings","Check your installed components under Dependencies.");}
 }
+
 
 
 

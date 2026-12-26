@@ -1,4 +1,4 @@
-NFSMW Toolkit Launcher 1.0.2  |  SkyforgerPT  |  Windows 11 x64
+NFSMW Toolkit Launcher 1.0.3  |  SkyforgerPT  |  Windows 11 x64
 
 Extract this ZIP into the existing portable game folder beside speed.exe.
 Keep LauncherUI intact. Run NFSMW Toolkit Launcher.exe.
@@ -20,11 +20,11 @@ First run
 Mod Finder
 Search online queries official GitHub release feeds and searches the approved
 catalog and available release notes. Source opens the publisher's page.
-Compare checks package contents before replacing any installed file. When
+Install and Update apply verified packages immediately after backup. When
 GitHub supplies a SHA-256 digest it is checked. For older packages or local
 imports check the source and hash yourself before accepting. A filename or a
 matching processor type alone cannot establish trust. The toolkit only writes
-the named files for the selected mod. It preserves existing configuration
+the named files for the selected mod. It migrates legacy Xtended Input defaults and preserves other configuration
 files and does not migrate changed INI schemas. Compare release notes first.
 Some titles require an author download, ZIP import or external data editor.
 Author guide entries are references only. No car packs or graphic overhauls.
@@ -51,5 +51,6 @@ Windows App SDK assemblies in LauncherUI and .NET Framework compiler.
 Tested offline with copied settings, profile snapshots, filtered ZIP extraction,
 a full INI round trip and renders of all 12 screens. Live downloads and races
 require separate validation.
+
 
 
