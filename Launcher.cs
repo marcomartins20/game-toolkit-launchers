@@ -140,7 +140,7 @@ partial class Launcher: Form {
  Directory.CreateDirectory(save);Check((File.GetAttributes(save)&FileAttributes.ReparsePoint)==0,"Save must be a local folder.");
  if(!File.Exists(prefs))File.WriteAllText(prefs,defaults,Encoding.ASCII);
  Unload();
- if(!File.Exists(ini))File.WriteAllText(ini,"Fullscreen = 1\r\nVSync = 0\r\nPreciseVSync = 0\r\nWidth = 3440\r\nHeight = 1440\r\nRenderQuality = 2\r\nAntiAliasing = 1\r\nRadialBlur = 0\r\n");
+ if(!File.Exists(ini))File.WriteAllText(ini,"Fullscreen = 1\r\nVSync = 0\r\nPreciseVSync = 0\r\nWidth = "+(bundled?"3440":"1280")+"\r\nHeight = "+(bundled?"1440":"720")+"\r\nRenderQuality = 2\r\nAntiAliasing = 1\r\nRadialBlur = 0\r\n");
  }
  static string Hash(string path){using(var s=File.OpenRead(path))using(var h=System.Security.Cryptography.SHA256.Create())return BitConverter.ToString(h.ComputeHash(s)).Replace("-","");}
   // The 3440 x 1440 patch contains a single 43:18 aspect constant.
@@ -150,6 +150,42 @@ partial class Launcher: Form {
  static string Digest(byte[] bytes){
  using(var h=System.Security.Cryptography.SHA256.Create())return BitConverter.ToString(h.ComputeHash(bytes)).Replace("-","");}
  static void PutRatio(byte[] bytes,float ratio){BitConverter.GetBytes(ratio).CopyTo(bytes,AspectOffset);}
+ // A personal build contains paired deltas. The release reads optional local files instead.
+ static readonly bool bundled=typeof(Launcher).Assembly.GetManifestResourceNames().Contains("asset0");
+ bool[] ready=new bool[5];
+ static string Local(int i,bool original=false){
+ return Path.Combine(root,"Mods",original?"Original":"Enabled",assets[i][0]);}
+ static bool CanToggle(int i,int state){
+ if(bundled)return true;
+ if(state<0)return false;
+ if(i==4){
+ for(int j=4;j<8;j++){
+ int current=State(j);
+ if(current<0||(current==0&&!File.Exists(Local(j))))return false;}
+ return true;}
+ return File.Exists(Local(i,state==1));}
+ static void KeepCopy(int i,bool original,byte[] normalized=null){
+ string path=Local(i,original),expected=assets[i][original?2:1];
+ Directory.CreateDirectory(Path.GetDirectoryName(path));
+ if(!File.Exists(path)){
+ string tmp=path+"."+Guid.NewGuid()+".tmp";
+ try{
+ if(normalized!=null)File.WriteAllBytes(tmp,normalized);else File.Copy(root+assets[i][0],tmp);
+ Check(Hash(tmp)==expected,"File changed while backing up "+assets[i][0]);
+ File.Move(tmp,path);
+ }finally{if(File.Exists(tmp))File.Delete(tmp);}}
+ Check(Hash(path)==expected,"Check your existing backup: "+path);}
+ static void LocalChange(int i,bool on){
+ string dest=root+assets[i][0];
+ if(i>=4&&!on){KeepCopy(i,false);File.Delete(dest);return;}
+ string input=Local(i,!on),tmp=dest+"."+Guid.NewGuid()+".tmp";
+ Check(File.Exists(input),"Missing local file: "+input);
+ try{
+ Directory.CreateDirectory(Path.GetDirectoryName(dest));
+ File.Copy(input,tmp);
+ Check(Hash(tmp)==assets[i][on?1:2],"This version does not match the supported mod: "+input);
+ if(i<4){KeepCopy(i,on);File.Replace(tmp,dest,null);}else File.Move(tmp,dest);
+ }finally{if(File.Exists(tmp))File.Delete(tmp);}}
  static int DisplayState(byte[] bytes){
  if(bytes.Length<AspectOffset+4)return -1;
  string hash=Digest(bytes);
@@ -168,11 +204,16 @@ partial class Launcher: Form {
  Check(!wide||target<=4,"The aspect ratio is outside the supported range.");
  if(wide==(state==1)&&(!wide||target==previous))return;
  if(wide!=(state==1)){
+ if(!bundled){
+ KeepCopy(0,state==0,bytes);
+ bytes=File.ReadAllBytes(Local(0,!wide));
+ }else{
  using(var stream=typeof(Launcher).Assembly.GetManifestResourceStream("asset0"))
  using(var patch=new System.IO.Compression.GZipStream(stream,System.IO.Compression.CompressionMode.Decompress)){
  var chunk=new byte[65536];int count,pos=0;
  while((count=patch.Read(chunk,0,chunk.Length))>0)
  for(int n=0;n<count;n++)bytes[pos++]^=chunk[n];}
+ }
  Check(Digest(bytes)==assets[0][wide?1:2],"Ultrawide patch verification failed.");}
  if(wide){
  Check(BitConverter.ToSingle(bytes,AspectOffset)==Reference,"This patch is not for 3440 x 1440.");
@@ -193,14 +234,14 @@ partial class Launcher: Form {
  Size size=ParseMode(resolution.Text);
  if(size.IsEmpty){summary.Text="Enter width × height";return;}
  float r=(float)size.Width/size.Height;
- if(auto)mods[0].Checked=r>1.8f;
- mods[0].Enabled=r>1.8f;
+ if(auto&&ready[0])mods[0].Checked=r>1.8f;
+ mods[0].Enabled=ready[0]&&r>1.8f;
  string tag=Math.Abs(r-16f/9)<0.01?"16:9":Math.Abs(r-32f/9)<0.01?"32:9":r>2.3&&r<2.5?"21:9":r.ToString("0.00",CultureInfo.InvariantCulture)+":1";
  summary.Text=size.Width+" × "+size.Height+"    /    "+tag;
- modNames[0].Text=mods[0].Enabled?"Ultrawide fix   /   "+summary.Text:"Ultrawide fix   /   Native aspect selected";
+ modNames[0].Text=!ready[0]?"Ultrawide fix":mods[0].Enabled?"Ultrawide fix   /   "+summary.Text:"Ultrawide fix   /   Native aspect selected";
  }
  void Display(){
- Page("Display","Graphics","VSync can lower the FPS limit. Select a resolution or type your own. The ultrawide fix follows the selected mode. 5K2K and 32:9 are experimental.");
+ Page("Display","Graphics","VSync can lower the FPS limit. Select a resolution or type your own. Ultrawide correction needs the optional fix. 5K2K and 32:9 are experimental.");
  LabelAt(area,"Resolution",24,row,255,31,10,Color.White);
  resolution=Add(area,new ComboBox{DropDownStyle=ComboBoxStyle.DropDown,MaxDropDownItems=16,IntegralHeight=false,DropDownHeight=330,FlatStyle=FlatStyle.Flat,BackColor=ink,ForeColor=gold,Font=Face(11,true)},310,row+2,259,30,"");
  resolution.Items.AddRange(modes);
@@ -298,6 +339,7 @@ partial class Launcher: Form {
  int state=State(i);var a=assets[i];string f=root+a[0];
  Check(state>=0,"Missing or unrecognized file. No changes made to "+a[0]);
  if(state==(on?1:0))return;
+ if(!bundled){LocalChange(i,on);return;}
  if(i>=4&&!on){File.Delete(f);return;}
  Directory.CreateDirectory(Path.GetDirectoryName(f));
  string tmp=f+"."+Guid.NewGuid()+".tmp";
@@ -442,11 +484,11 @@ partial class Launcher: Form {
  foreach(var change in changes)change(data);
  data[lang]=English(data[lang]);
  var changed=new Dictionary<int,bool>();
- Check(State(0)>=0,"Unrecognized Driver.exe. Check the game version.");
+ if(ready[0])Check(State(0)>=0,"Unrecognized Driver.exe. Check the game version.");
  var size=ParseMode(resolution.Text);
  float ratio=mods[0].Checked?(float)size.Width/size.Height:0;
  for(int i=1;i<assets.Length;i++){
- if(i>4&&!mods[4].Checked)continue;
+ if(!ready[Math.Min(i,4)]||(i>4&&!mods[4].Checked))continue;
  int st=State(i);Check(st>=0,"Unknown file or missing game data. Check "+assets[i][0]);
  if(mods[Math.Min(i,4)].Checked!=(st==1))changed[i]=st==1;}
  var files=configs.Where(f=>data[f]!=originals[f]).ToList();
@@ -456,7 +498,7 @@ partial class Launcher: Form {
  try{
  foreach(string f in files){Write(f,data[f]);written.Add(f);}
  foreach(var kv in changed)SetMod(kv.Key,!kv.Value);
- SetDisplay(ratio);
+ if(ready[0])SetDisplay(ratio);
 
  }catch{foreach(var f in written)Write(f,originals[f]);foreach(var kv in changed)SetMod(kv.Key,kv.Value);throw;}
  foreach(var commit in commits)commit();
@@ -486,17 +528,18 @@ partial class Launcher: Form {
  Field(ini,"RenderQuality","Render quality","2","0|1|2");Field(ini,"AntiAliasing","Anti-aliasing","1","0|1|2|3");
  Toggle(ini,"RadialBlur","Radial blur");
 
- Page("Mods","Embedded mods","Save applies the selected patches. Clear a checkbox and save to restore the original version. Unknown files are protected.");
+ Page("Mods",bundled?"Embedded mods":"Local mods",bundled?"Save applies selected patches. Clear a switch and save to restore the original version.":"Add optional mod files under Mods\\Enabled and click Reload. The launcher backs up recognized originals before applying changes.");
  for(int i=0;i<5;i++){
  int st=State(i);
+ ready[i]=CanToggle(i,st);
  int y=93+i*57;
  modNames[i]=LabelAt(area,names[i].Replace("&","&&"),24,y,485,26,10,Color.White,true);
  string[] notes={"Matches the selected aspect ratio.","Adds reflective road surfaces.","Restores additional single-player events.","Restores post-processing effects.","Corrects character skin and clothing shaders."};
- LabelAt(area,st<0?"Check installed files":notes[i],24,y+24,480,22,9,muted);
- mods[i]=Add(area,new Switch{Checked=st==1||(i==4&&st==0&&!File.Exists(root+"DX9Settings.ini"))},524,y+9,46,30,"");}
- Btn(area,"Enable compatible mods",24,398,257,43,()=>{foreach(var box in mods)box.Checked=box.Enabled;});
+ LabelAt(area,st<0?"Unrecognized file • left unchanged":!ready[i]?(st==1?"Installed • original files required to revert":"Optional • add local files to enable"):notes[i],24,y+24,480,22,9,muted);
+ mods[i]=Add(area,new Switch{Enabled=ready[i],Checked=st==1||(bundled&&i==4&&st==0&&!File.Exists(root+"DX9Settings.ini"))},524,y+9,46,30,"");}
+ Btn(area,"Enable compatible mods",24,398,257,43,()=>{foreach(var box in mods)if(box.Enabled)box.Checked=true;});
  Btn(area,"Credits",302,398,267,43,()=>MessageBox.Show(this,"Driver SF Launcher   /   SkyforgerPT\n\nUltrawide Fix   /   alrayes_brn\nShiny Roads and Character Fix   /   mlleemiles\nUplay and Deluxe Events   /   Patrxgt\nPost Process   /   mlleemiles and Soapy\nFPS control   /   DxWrapper by elishacloud\n\nDxWrapper license details are available in the game folder.","Credits"));
- ShowMode(false);if(!mods[0].Enabled)mods[0].Checked=false;resolution.TextChanged+=(sender,e)=>ShowMode(true);
+ ShowMode(false);if(ready[0]&&!mods[0].Enabled)mods[0].Checked=false;resolution.TextChanged+=(sender,e)=>ShowMode(true);
  ControllerPage();Wheels();
  Page("Saves","Local portable saves","Save holds your profiles and game settings. Backups contains private copies. Keep both folders out of shared packages.");
  profiles=LabelAt(area,"",24,97,550,42,12,gold,true);UpdateProfiles();

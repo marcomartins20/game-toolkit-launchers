@@ -6,18 +6,32 @@
 
 Windows launcher for Driver: San Francisco v1.04. Your progress, replays, controls and graphics settings travel with the game in the **Save** folder next to **Driver.exe**.
 
-This repository contains the launcher source and build instructions. Supply your own game files and mods to build a personal copy.
+[Download Driver SF Launcher 1.2.1](https://github.com/marcomartins20/driver-san-francisco-launcher/releases/tag/v1.2.1)
+
+![Display settings and FPS controls](docs/images/display.png)
+
+**DSF-Launcher-1.2.1-EN.zip** includes the Windows launcher, DxWrapper, the controller adapter, source and license information. The original game and five optional mods are supplied separately. No compiler is needed to play.
 
 Version 1.2.1 fixes switch backgrounds and keyboard focus outlines on the Display, Mods, Controller and Wheel tabs.
 
 ## Play
 
-1. Place your built **Driver SF Launcher.exe** beside **Driver.exe** in a writable local folder. Keep the English game resources installed.
-2. In **Display**, choose one of 16 presets or type a supported resolution such as `5120 x 2160`. Changing the resolution selects the ultrawide fix for wide formats and restores the original executable for 16:9. You can turn the fix off under **Mods**.
-3. Choose **Enable compatible mods** to enable the full setup. **Save** applies your choices. **Reload** discards unsaved edits. **Play** saves and starts the game.
+1. Extract the ZIP and place **Driver SF Launcher.exe** beside **Driver.exe** in a writable local folder. Keep the English game resources installed.
+2. In **Display**, choose one of 16 presets or type a supported resolution such as `5120 x 2160`. With the compatible patch available, changing the resolution selects the ultrawide fix for wide formats and restores the original executable for 16:9. You can turn the fix off under **Mods**.
+3. Choose **Enable compatible mods** to turn on available components. **Save** applies your choices. **Reload** discards unsaved edits. **Play** saves and starts the game.
 4. Use **Driver SF Launcher.exe** every time. Starting Driver.exe directly bypasses portable saves.
 
 Save and Play configure English menus, subtitles, dialogue and video audio. The subtitle display switch remains an in-game setting.
+
+## Screenshots
+
+| Local mods | XInput controller |
+| --- | --- |
+| [![Optional mods installed](docs/images/mods.png)](docs/images/mods.png) | [![Controller settings](docs/images/controller.png)](docs/images/controller.png) |
+| **Local portable saves** | **Display and frame rate** |
+| [![Save management](docs/images/saves.png)](docs/images/saves.png) | [![Display](docs/images/display.png)](docs/images/display.png) |
+
+Screenshots show a configured installation with optional mods and a controller connected.
 
 ## Display and controls
 
@@ -49,9 +63,13 @@ An existing **! Portable Save** folder becomes **Save** on first start if Save d
 
 **Saves** opens Save and Backups and lets you create or restore a snapshot. Select the snapshot's Save folder containing autosave.dat. Restoring replaces the entire portable profile after making a safety copy. Automatic backups include replays and can grow large. Review older copies periodically.
 
-## Supported mods and local build inputs
+## Optional mods
 
-| Mod | File under inputs |
+Place your own modded files in **Mods/Enabled** next to Driver.exe, preserving the paths in the table. For example, put the already patched 3440×1440 executable at **Mods/Enabled/Driver.exe**. Use trusted files and keep a separate backup. Click **Reload** to detect them.
+
+The launcher saves matching originals under **Mods/Original** before replacement. If you already installed a supported mod, supply its unmodified counterpart there to allow reversal. Unsupported game builds can use standard launcher features without patching. The exact supported file hashes are listed in KnownFiles.cs. A mismatch prevents file replacement.
+
+| Mod | Path under Mods/Enabled |
 | --- | --- |
 | [3440×1440 Ultrawide Fix](https://community.pcgamingwiki.com/files/file/1987-driver-san-francisco-ultrawide-fix/) | Driver.exe |
 | [Shiny Roads](https://www.nexusmods.com/driversanfrancisco/mods/14) | Install/san_francisco.dngc |
@@ -70,7 +88,11 @@ Launcher design, portable integration and resolution selector by **SkyforgerPT**
 
 - **elishacloud and contributors** — [DxWrapper](https://github.com/elishacloud/dxwrapper) for frame pacing and the FPS counter. Its license is extracted as DxWrapper-LICENSE.txt.
 
-## Build on Windows
+## Rebuild the public launcher
+
+On Windows with .NET Framework 4.8, run **Source/build-release.ps1** from the extracted release. It reads the three runtime resources from the adjacent release executable. In a source checkout, use the -ReleaseExe argument with the full path to the release executable.
+
+## Build a private copy with embedded mods
 
 1. Use Windows 10 or 11, Visual Studio C++ Build Tools, the Windows SDK and the .NET Framework 4.x C# compiler. Open an x86 Native Tools command prompt and start Windows PowerShell inside it. Create **inputs** next to build.ps1.
 2. Copy the modded files listed above into inputs, preserving subfolders. For each of the first four files, place its unmodified v1.04 counterpart alongside it with **.bak** appended, for example **inputs/Driver.exe.bak**. Verify that each pair belongs to the same game build. Use only trusted components.
@@ -81,4 +103,4 @@ The launcher compares SHA-256 hashes before changing managed files and verifies 
 
 ## Verification
 
-Tested on an isolated local copy with all four file pairs and the shader components. Applying and reversing the patches reproduced the expected hashes. Save redirection, Documents restoration, profile backup and restore, and English configuration passed local checks. Version 1.1 passed preset selection checks and file-level switching from 3440×1440 to 5120×2160, then to 1920×1080 and back to 3440×1440. Both original executable hashes matched on return. Version 1.2 was tested with an isolated Direct3D 9 benchmark and the shader fix loaded. All six targets measured within 1 FPS. The controller adapter read a connected XInput pad. Input transforms were also checked using simulated values. Full gameplay, wheel hardware and visual results still need in-game verification.
+The public 1.2.1 build passed standalone and local-mod tests. Tested on an isolated local copy with all four file pairs and the shader components. Applying and reversing the patches reproduced the expected hashes. Save redirection, Documents restoration, profile backup and restore, and English configuration passed local checks. Version 1.1 passed preset selection checks and file-level switching from 3440×1440 to 5120×2160, then to 1920×1080 and back to 3440×1440. Both original executable hashes matched on return. Version 1.2 was tested with an isolated Direct3D 9 benchmark and the shader fix loaded. All six targets measured within 1 FPS. The controller adapter read a connected XInput pad. Input transforms were also checked using simulated values. Full gameplay, wheel hardware and visual results still need in-game verification.

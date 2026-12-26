@@ -5,3 +5,8 @@
 !/Pack.cs
 !/build.ps1
 !/Controller.cpp
+!/KnownFiles.cs
+!/build-release.ps1
+!/docs/
+!/docs/images/
+!/docs/images/*.png
