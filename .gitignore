@@ -1,0 +1,12 @@
+Save/
+Backups/
+! Portable Save/
+*.DPLSave
+*.DPLUser
+*.exe
+*.dll
+*.asi
+*.zip
+Source/public/
+Source/audio/
+Source/fix/
