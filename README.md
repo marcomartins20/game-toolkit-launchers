@@ -1,4 +1,4 @@
-﻿# Pariah Launcher
+﻿﻿# Pariah Launcher
 
 **SkyforgerPT** · Windows PC · Pariah 1.03 · **1.2**
 
@@ -8,9 +8,9 @@ Play the campaign with **portable local saves**, the built-in ultrawide fix, per
 
 > **Test coverage** — 3440 × 1440 is the only ultrawide resolution tested in gameplay. All other ultrawide modes, including 5120 × 2160 (5K2K), remain untested in game. Some fonts may still appear too large or too small. The earlier campaign test used an Xbox Elite Series 2.
 
-[![Display settings and FPS controls](media/Display.png)](media/Display.png)
-
 [![Pariah campaign at 3440 × 1440](media/v6-defence.jpg)](media/v6-defence.jpg)
+
+[View all 10 launcher tabs](#screenshots)
 
 ## Windows 11 interface
 
@@ -27,8 +27,6 @@ The resolution menu includes modes reported by the primary display alongside com
 
 **Local saves** live under `Saves` beside the launcher. Keep engine-created temporary folders with the game. Finish any interrupted game session with your previous launcher before upgrading.
 
-[![Dependencies and optional components](media/Dependencies.png)](media/Dependencies.png)
-
 ## Installation
 
 1. Use a writable **Pariah 1.03** folder on 64-bit Windows with .NET Framework 4.8. The [game update](https://community.pcgamingwiki.com/files/file/551-pariah-v103-patch/) is separate. The Russian 1.078 edition is incompatible. Start the game once, create a profile and exit.
@@ -37,11 +35,33 @@ The resolution menu includes modes reported by the primary display alongside com
 4. To apply the full fix, choose **Profiles & backups → Apply ultrawide preset**, then confirm the resolution under **Display & camera**. Skip the preset to keep your current tuning. The preset targets 3440 × 1440. Other aspects may need manual FOV and HUD adjustments.
 5. Connect a gamepad to unlock **Controller**, select its slot and enable **Controller fix**. Click **Play**, review the changes and keep the launcher open for gamepad input. Reload after playing.
 
+## Screenshots
+
+Select a screenshot to open it at full size. Controller availability depends on the connected device.
+
+| Display & camera | Graphics |
+| --- | --- |
+| [![Pariah Launcher — Display & camera](media/Display.png)](media/Display.png) | [![Pariah Launcher — Graphics](media/Graphics.png)](media/Graphics.png) |
+
+| Weapons | HUD & text |
+| --- | --- |
+| [![Pariah Launcher — Weapons](media/Weapons.png)](media/Weapons.png) | [![Pariah Launcher — HUD & text](media/HUD.png)](media/HUD.png) |
+
+| Audio | Mouse & input |
+| --- | --- |
+| [![Pariah Launcher — Audio](media/Audio.png)](media/Audio.png) | [![Pariah Launcher — Mouse & input](media/Mouse.png)](media/Mouse.png) |
+
+| dgVoodoo 2 | Profiles & backups |
+| --- | --- |
+| [![Pariah Launcher — dgVoodoo 2](media/Wrapper.png)](media/Wrapper.png) | [![Pariah Launcher — Profiles & backups](media/Profiles.png)](media/Profiles.png) |
+
+| Controller | Dependencies |
+| --- | --- |
+| [![Pariah Launcher — Controller](media/Controller.png)](media/Controller.png) | [![Pariah Launcher — Dependencies](media/Dependencies.png)](media/Dependencies.png) |
+
 ## Creative ALchemy in Pariah
 
 **Audio** checks for the Windows application and the Pariah audio DLL separately. A detected DLL means the file is present. It does not confirm that EAX is active.
-
-[![Audio with separate Windows and Pariah detection](media/Audio.png)](media/Audio.png)
 
 For compatible Creative devices, choose **Download & install** and review the [official Creative license](https://support.creative.com/downloads/download.aspx?nDownloadId=13175) in your browser. After downloading, return to **Audio** within 15 minutes or use **Choose installer** to select `ALMY_PCW8APP_LB_1_45_01.exe`. The launcher verifies the signature and publisher before asking you to start Windows setup. Use **Refresh** to check the result.
 
@@ -51,25 +71,15 @@ ALchemy is optional and installed system-wide. Its installer is separate from th
 
 Campaign files stay in **Saves/SavedGame**. Keep the **Saves**, **SavesTemp**, **System** and **PariahData** folders together when moving your installation. Before launch, the launcher backs up changed campaign progress in **PariahData/Campaign**. You can also back up manually and restore a complete snapshot from **Profiles & backups**. Configuration backups are separate.
 
-[![Portable saves, presets and backups](media/Profiles.png)](media/Profiles.png)
-
 ## Ultrawide preset
 
 The original camera crops the view on wide screens. The preset sets a **110° camera FOV** and adjusts ten first-person models individually. It moves the ammo counter to 88.5% of the screen width and repositions the vehicle health bar. You can change each of these values separately.
-
-| Camera and resolution | Weapon position |
-| --- | --- |
-| [![Display and camera controls](media/Display.png)](media/Display.png) | [![Weapon FOV and position controls](media/Weapons.png)](media/Weapons.png) |
 
 If a weapon fills too much of the screen, raise its **Weapon FOV** by a couple of degrees. You can also move it forward, sideways or down without changing the camera view. Reset one weapon at a time to compare it with the preset.
 
 ## Change in-game font sizes
 
 Make pickup messages bigger while keeping menu rows compact. **HUD & text** has five independent font size controls for **in-game messages, pause objectives, menu options, headings and the Back button**. The preview updates as you move the sliders. Check the final spacing in the game.
-
-| Text preview and font sizes | Live controller test |
-| --- | --- |
-| [![Independent font size sliders and preview](media/HUD.png)](media/HUD.png) | [![Controller settings in the test build](media/Controller.png)](media/Controller.png) |
 
 ## All settings
 
@@ -133,8 +143,6 @@ These full-resolution captures show the ultrawide preset used as the starting po
 Created by [SkyforgerPT](https://github.com/marcomartins20) for Digital Extremes’ Pariah. This independent community project includes no game packages or saves. Game imagery belongs to its respective rights holders. See the [SDL license](SDL-LICENSE.txt), [PCGamingWiki](https://www.pcgamingwiki.com/wiki/Pariah) and [WSGF](https://www.wsgf.org/dr/pariah).
 
 **Version history** · 1.0 was the standalone ultrawide fix, originally published under the preset revision tag [v6.0](https://github.com/marcomartins20/pariah-ultrawide-fix/releases/tag/v6.0). 1.1 is the first full launcher release. [Release notes](RELEASE.md) · [Checksums](SHA256SUMS.txt)
-
-
 
 ## Build the WinUI 3 interface
 

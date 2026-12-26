@@ -1,10 +1,8 @@
-﻿# Pariah Launcher 1.2 · SkyforgerPT
+﻿﻿# Pariah Launcher 1.2 · SkyforgerPT
 
 Ultrawide HUD and FOV controls, local campaign backups, SDL and Creative ALchemy setup. This release brings a Windows 11 interface built with WinUI 3, game-specific colors, Mica and animated navigation.
 
-[Download the Windows x64 ZIP](https://github.com/marcomartins20/pariah-launcher/releases/download/v1.2.0/Pariah-Launcher-1.2-EN.zip) · [Setup and controls](https://github.com/marcomartins20/pariah-launcher/tree/v1.2.0#readme)
-
-![Pariah launcher](https://raw.githubusercontent.com/marcomartins20/pariah-launcher/v1.2.0/media/Display.png)
+[Download the Windows x64 ZIP](https://github.com/marcomartins20/pariah-launcher/releases/download/v1.2.0/Pariah-Launcher-1.2-EN.zip) · [Setup and controls](https://github.com/marcomartins20/pariah-launcher#readme)
 
 ## Install and upgrade
 
@@ -14,7 +12,29 @@ Ultrawide HUD and FOV controls, local campaign backups, SDL and Creative ALchemy
 
 Use **Dependencies** to check SDL, dgVoodoo 2 and Creative ALchemy. Open **dgVoodoo 2** to install the included wrapper for borderless mode. **Audio** provides the official Creative download and installer check. Campaign progress stays in `Saves/SavedGame`.
 
-![Dependency checks](https://raw.githubusercontent.com/marcomartins20/pariah-launcher/v1.2.0/media/Dependencies.png)
+## Screenshots
+
+Select a screenshot to open it at full size. Controller availability depends on the connected device.
+
+| Display & camera | Graphics |
+| --- | --- |
+| [![Pariah Launcher — Display & camera](media/Display.png)](media/Display.png) | [![Pariah Launcher — Graphics](media/Graphics.png)](media/Graphics.png) |
+
+| Weapons | HUD & text |
+| --- | --- |
+| [![Pariah Launcher — Weapons](media/Weapons.png)](media/Weapons.png) | [![Pariah Launcher — HUD & text](media/HUD.png)](media/HUD.png) |
+
+| Audio | Mouse & input |
+| --- | --- |
+| [![Pariah Launcher — Audio](media/Audio.png)](media/Audio.png) | [![Pariah Launcher — Mouse & input](media/Mouse.png)](media/Mouse.png) |
+
+| dgVoodoo 2 | Profiles & backups |
+| --- | --- |
+| [![Pariah Launcher — dgVoodoo 2](media/Wrapper.png)](media/Wrapper.png) | [![Pariah Launcher — Profiles & backups](media/Profiles.png)](media/Profiles.png) |
+
+| Controller | Dependencies |
+| --- | --- |
+| [![Pariah Launcher — Controller](media/Controller.png)](media/Controller.png) | [![Pariah Launcher — Dependencies](media/Dependencies.png)](media/Dependencies.png) |
 
 ## Verification
 
