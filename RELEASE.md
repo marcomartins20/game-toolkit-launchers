@@ -1,33 +1,50 @@
-﻿﻿# Driver San Francisco Launcher 1.3 · SkyforgerPT
+# Driver San Francisco Toolkit Launcher 1.4 by SkyforgerPT
 
-Five verified mod imports, ultrawide and 5K2K, frame limits and controller tuning. This release brings a Windows 11 interface built with WinUI 3, game-specific colors, Mica and animated navigation.
+[Download the Windows ZIP](https://github.com/marcomartins20/driver-san-francisco-toolkit-launcher/releases/download/v1.4.0/DSF-Toolkit-Launcher-1.4.zip) · [Setup and controls](https://github.com/marcomartins20/driver-san-francisco-toolkit-launcher#windows-11-interface) · [Screenshots](https://github.com/marcomartins20/driver-san-francisco-toolkit-launcher#screenshots)
 
-[Download the Windows x64 ZIP](https://github.com/marcomartins20/driver-san-francisco-launcher/releases/download/v1.3/DSF-Launcher-1.3-EN.zip) · [Setup and controls](https://github.com/marcomartins20/driver-san-francisco-launcher#readme)
+Manage ultrawide settings, frame limits, controller tuning and five verified mod imports. Keep local profiles and progress under `Saves`.
 
-## Install and upgrade
+## Changes
 
-1. Close the game and complete any interrupted session in the old launcher. Back up your game and profiles.
-2. Extract the whole ZIP beside the game. Keep `LauncherUI` next to **Driver SF Launcher.exe**.
-3. Open **Dependencies** and review detected components. Use the launcher every time to keep progress local in `Saves`.
+- Updates shows the current toolkit, mods and dependencies. Select Check for updates for publisher versions. Installed files remain visible when a remote check is unavailable.
+- The interface displays local versions and installation sources. Installed buttons are disabled until an update is available.
+- Synchronized sliders and numeric fields, explicit On and Off labels, aligned buttons and compact credits.
+- Controller setup is available on the Controller page when a compatible device is connected.
 
-Use **Display → Borderless** for a desktop-sized window. **Dependencies** lists all five supported community mods. Select **Download**, extract the author’s archive and choose **Install…**. The launcher checks each file against the supported SHA-256 digest before importing it. Apply your selection in **Mods**. Unknown builds are protected.
+## Installation
+
+Extract the complete ZIP into the game directory. Start **Driver SF Toolkit Launcher.exe** and keep LauncherUI beside it. Preserve Saves and all game settings. To retain a private build with embedded mods, update LauncherUI only and rename the existing launcher to the new filename.
+
+Interface and startup checks used a separate local test installation. Full gameplay, wheel input and live update installation remain unverified.
+
+SHA-256 `16cd468d088a2514d7b15721e2f4dcf6dbd72dea32373e56b56f2a9168754ebc`
 
 ## Screenshots
 
-Select a screenshot to open it at full size. Controller and wheel tabs are shown without connected hardware.
+### Display
 
-| Display | Mods |
-| --- | --- |
-| [![Driver SF Launcher — Display](docs/images/display.png)](docs/images/display.png) | [![Driver SF Launcher — Mods](docs/images/mods.png)](docs/images/mods.png) |
+![Display](https://raw.githubusercontent.com/marcomartins20/driver-san-francisco-toolkit-launcher/v1.4.0/docs/images/display.png)
 
-| Controller | Wheel |
-| --- | --- |
-| [![Driver SF Launcher — Controller](docs/images/controller.png)](docs/images/controller.png) | [![Driver SF Launcher — Wheel](docs/images/wheel.png)](docs/images/wheel.png) |
+### Mods
 
-| Saves | Dependencies |
-| --- | --- |
-| [![Driver SF Launcher — Saves](docs/images/saves.png)](docs/images/saves.png) | [![Driver SF Launcher — Dependencies](docs/images/dependencies.png)](docs/images/dependencies.png) |
+![Mods](https://raw.githubusercontent.com/marcomartins20/driver-san-francisco-toolkit-launcher/v1.4.0/docs/images/mods.png)
 
-## Verification
+### Controller
 
-WinUI navigation and page rendering were checked in an isolated installation. Tests covered five mod switches, 5K2K and restoration of originals. The public ZIP excludes the game and third-party game patches. Physical controller and wheel testing remains open. The ZIP contains no game installation or player saves.
+![Controller](https://raw.githubusercontent.com/marcomartins20/driver-san-francisco-toolkit-launcher/v1.4.0/docs/images/controller.png)
+
+### Wheel
+
+![Wheel](https://raw.githubusercontent.com/marcomartins20/driver-san-francisco-toolkit-launcher/v1.4.0/docs/images/wheel.png)
+
+### Saves
+
+![Saves](https://raw.githubusercontent.com/marcomartins20/driver-san-francisco-toolkit-launcher/v1.4.0/docs/images/saves.png)
+
+### Dependencies
+
+![Dependencies](https://raw.githubusercontent.com/marcomartins20/driver-san-francisco-toolkit-launcher/v1.4.0/docs/images/dependencies.png)
+
+### Updates
+
+![Updates](https://raw.githubusercontent.com/marcomartins20/driver-san-francisco-toolkit-launcher/v1.4.0/docs/images/updates.png)

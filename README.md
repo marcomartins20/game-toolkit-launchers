@@ -1,58 +1,57 @@
-﻿﻿# Driver San Francisco Launcher 1.3
+# Driver San Francisco Toolkit Launcher 1.4
 
-**Launcher by SkyforgerPT**
+**by SkyforgerPT** · Windows x64 · [Download DSF-Toolkit-Launcher-1.4.zip](https://github.com/marcomartins20/driver-san-francisco-toolkit-launcher/releases/download/v1.4.0/DSF-Toolkit-Launcher-1.4.zip) · [Release notes](https://github.com/marcomartins20/driver-san-francisco-toolkit-launcher/releases/tag/v1.4.0) · [Screenshots](#screenshots)
 
-**Ultrawide Fix · 5K2K · Local Portable Saves · FPS limiter · Controller and wheel settings**
-
-Windows launcher for Driver: San Francisco v1.04. Your progress, replays, controls and graphics settings travel with the game in the **Saves** folder next to **Driver.exe**.
-
-[Download Driver SF Launcher 1.3](https://github.com/marcomartins20/driver-san-francisco-launcher/releases/tag/v1.3)
-
-**DSF-Launcher-1.3-EN.zip** includes the Windows launcher, DxWrapper, the controller adapter, source and license information. The original game and five optional mods are supplied separately. No compiler is needed to play.
-
-Version 1.3 fixes switch backgrounds and keyboard focus outlines on the Display, Mods, Controller and Wheel tabs.
-
-[View all 6 launcher tabs](#screenshots)
+Manage ultrawide settings, frame limits, controller tuning and five verified mod imports. Keep local profiles and progress under `Saves`.
 
 ## Windows 11 interface
 
-**WinUI 3 · 1.3 · SkyforgerPT**  
-[Download DSF-Launcher-1.3-EN.zip](https://github.com/marcomartins20/driver-san-francisco-launcher/releases/download/v1.3/DSF-Launcher-1.3-EN.zip) · [Release notes](https://github.com/marcomartins20/driver-san-francisco-launcher/releases/tag/v1.3)
+Extract the complete ZIP into the game folder. Keep **Driver SF Toolkit Launcher.exe** beside **LauncherUI**. When upgrading, close the previous version and move its old launcher executable out of the game folder. Preserve Saves, profiles, mod originals and game files. For an existing build with embedded mods, retain your original executable under the new name and update LauncherUI only. The WinUI 3 interface includes synchronized sliders, numeric fields, explicit On and Off labels, game artwork and controller instructions.
 
-Extract the **entire ZIP** into the game directory. Keep **Driver SF Launcher.exe** and **LauncherUI** together. The x64 UI includes its .NET and Windows App SDK runtimes. The game settings engine uses .NET Framework 4.8. If the UI folder is missing, the previous settings window opens for recovery.
+## Updates
 
-Open **Dependencies** before the first launch. **Refresh** checks again. For a missing Microsoft runtime, use **Download**, then **Install…** and select the signed setup file. Complete the publisher's prompts. File detection checks presence and does not guarantee a working driver.
+Open **Dependencies** to check local components and **Updates → Check for updates** to contact publishers. Installed buttons are disabled when no installation is needed. A local file without readable version metadata shows **Version unknown**. Online checks can be unavailable while local play remains accessible. Newer upstream mods may require compatibility testing. Grouped libraries show the lowest detected version.
 
-Use **Display → Borderless** for a desktop-sized window. **Dependencies** lists all five supported community mods. Select **Download**, extract the author’s archive and choose **Install…**. The launcher checks each file against the supported SHA-256 digest before importing it. Apply your selection in **Mods**. Unknown builds are protected.
-
-The resolution menu includes modes reported by the primary display alongside common ultrawide and 5K2K presets. Native XInput is preferred. When XInput is absent, a detected legacy joystick can use the optional arrow key, Enter and Escape mapping while the game has focus. Disable competing input mappers. The interface follows the Windows animation setting. Mica depends on Windows transparency settings.
-
-**Local saves** live under `Saves` beside the launcher. With the game closed, a legacy save directory is renamed on first start. If both directories contain data, back them up and reconcile them before launching. Finish any interrupted game session with your previous launcher before upgrading.
+The toolkit checks stable GitHub releases and verifies the ZIP digest before updating the interface and updater. A recovery copy stays in LauncherUpdates. A new game-specific executable or a runtime change requires a complete ZIP upgrade. For controller setup, connect the device and open Controller before starting the game.
 
 ## Play
 
-1. Extract the ZIP and place **Driver SF Launcher.exe** beside **Driver.exe** in a writable local folder. Keep the English game resources installed.
+1. Extract the ZIP and place **Driver SF Toolkit Launcher.exe** beside **Driver.exe** in a writable local folder. Keep the English game resources installed.
 2. In **Display**, choose a display mode or type a supported resolution such as `5120 x 2160`. With the compatible patch available, changing the resolution selects the ultrawide fix for wide formats and restores the original executable for 16:9. You can turn the fix off under **Mods**.
 3. Choose **Enable compatible mods** to turn on available components. **Save** applies your choices. Reopen the launcher to discard pending edits. **Play** saves and starts the game.
-4. Use **Driver SF Launcher.exe** every time. Starting Driver.exe directly bypasses portable saves.
+4. Use **Driver SF Toolkit Launcher.exe** every time. Starting Driver.exe directly bypasses portable saves.
 
 Save and Play configure English menus, subtitles, dialogue and video audio. The subtitle display switch remains an in-game setting.
 
 ## Screenshots
 
-Select a screenshot to open it at full size. Controller and wheel tabs are shown without connected hardware.
+### Display
 
-| Display | Mods |
-| --- | --- |
-| [![Driver SF Launcher — Display](docs/images/display.png)](docs/images/display.png) | [![Driver SF Launcher — Mods](docs/images/mods.png)](docs/images/mods.png) |
+![Display](docs/images/display.png)
 
-| Controller | Wheel |
-| --- | --- |
-| [![Driver SF Launcher — Controller](docs/images/controller.png)](docs/images/controller.png) | [![Driver SF Launcher — Wheel](docs/images/wheel.png)](docs/images/wheel.png) |
+### Mods
 
-| Saves | Dependencies |
-| --- | --- |
-| [![Driver SF Launcher — Saves](docs/images/saves.png)](docs/images/saves.png) | [![Driver SF Launcher — Dependencies](docs/images/dependencies.png)](docs/images/dependencies.png) |
+![Mods](docs/images/mods.png)
+
+### Controller
+
+![Controller](docs/images/controller.png)
+
+### Wheel
+
+![Wheel](docs/images/wheel.png)
+
+### Saves
+
+![Saves](docs/images/saves.png)
+
+### Dependencies
+
+![Dependencies](docs/images/dependencies.png)
+
+### Updates
+
+![Updates](docs/images/updates.png)
 
 ## Display and controls
 
@@ -117,7 +116,7 @@ On Windows with .NET Framework 4.8, run **Source/build-release.ps1** from the ex
 
 1. Use Windows 10 or 11, Visual Studio C++ Build Tools, the Windows SDK and the .NET Framework 4.x C# compiler. Open an x86 Native Tools command prompt and start Windows PowerShell inside it. Create **inputs** next to build.ps1.
 2. Copy the modded files listed above into inputs, preserving subfolders. For each of the first four files, place its unmodified v1.04 counterpart alongside it with **.bak** appended, for example **inputs/Driver.exe.bak**. Verify that each pair belongs to the same game build. Use only trusted components.
-3. Place the 32-bit DxWrapper library at **inputs/dxwrapper.dll** and its license at **inputs/dxwrapper.txt**. Use the full library with Direct3D 9 exports. Run `.\build.ps1` from PowerShell. Optionally supply your own icon.ico. Copy the resulting Driver SF Launcher.exe into the game directory.
+3. Place the 32-bit DxWrapper library at **inputs/dxwrapper.dll** and its license at **inputs/dxwrapper.txt**. Use the full library with Direct3D 9 exports. Run `.\build.ps1` from PowerShell. Optionally supply your own icon.ico. Copy the resulting Driver SF Toolkit Launcher.exe into the game directory.
 4. Keep generated files private. The launcher embeds compressed differences and shader components. Respect each author's distribution terms.
 
 The launcher compares SHA-256 hashes before changing managed files and verifies patched output before replacement. Unrecognized versions block changes. The shader fix needs its DLL, configuration and shaders on disk while enabled. Disabling it removes the recognized DLL and leaves the settings and shaders available.
@@ -128,4 +127,4 @@ The previous public build passed standalone and local-mod tests. Tested on an is
 
 ## Build the WinUI 3 interface
 
-Install the .NET 8 SDK and a Windows SDK. Run `dotnet publish UI/Hub.csproj -c Release -o LauncherUI` on Windows x64. Keep the published folder beside the launcher executable. Source builds use the game-specific build steps above.
+Publish UI/Hub.csproj with .NET 8 and Windows App SDK, or run `Build-Toolkit.ps1` against the extracted release runtime. Keep ToolkitUpdate.exe under LauncherUI. The game adapter retains its original internal build identifier. The visible toolkit version is 1.4.
