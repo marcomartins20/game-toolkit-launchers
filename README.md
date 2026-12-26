@@ -1,6 +1,8 @@
-﻿# Driver Parallel Lines Launcher 1.0
+# Driver Parallel Lines Launcher 1.0
 
 Portable Windows launcher for the PC edition of Driver: Parallel Lines. Configure graphics, camera, turn signals and audio, then launch with portable profiles and automatic backups.
+
+**Tested in-game.** Version 1.0 has been confirmed to work during gameplay on Windows.
 
 ## Quick start
 
@@ -8,6 +10,16 @@ Portable Windows launcher for the PC edition of Driver: Parallel Lines. Configur
 2. Extract the archive beside **DriverParallelLines.exe** in a writable local folder. Back up existing mods first.
 3. Run **Launcher.exe**. It extracts missing components on startup. Existing DLL, ASI and INI files take priority, so older versions may lack some options. Use a clean game installation for the bundled defaults.
 4. Choose **Save** to apply settings or **Play** to save and launch. **Reload** discards unsaved edits.
+
+## Launcher screenshots
+
+Select a screenshot to view it at full size.
+
+| Display and frame rate | Widescreen Fix and graphics |
+| --- | --- |
+| [![Window mode, FPS limit and VSync](docs/images/display.png)](docs/images/display.png) | [![Field of view, anti-aliasing and filtering](docs/images/graphics.png)](docs/images/graphics.png) |
+| **Resolution filters** | **Camera and turn signals** |
+| [![Minimum and maximum resolution filters](docs/images/resolutions.png)](docs/images/resolutions.png) | [![Free look, camera return and turn signal controls](docs/images/driving.png)](docs/images/driving.png) |
 
 ## Required separately
 
@@ -43,4 +55,6 @@ Keep the drive connected. After an interruption, reopen the launcher from the sa
 
 Use Windows PowerShell 5.1 and the .NET Framework C# compiler. Run Source/build.ps1 from the extracted release. It reads embedded resources from the adjacent release Launcher.exe and builds Source/public/Launcher.exe. If starting from the GitHub source archive, place the release Launcher.exe in the repository root first. No game files are required to compile.
 
-Version 1.0 was tested with a simulated game process and isolated Documents folder. Checks covered junction cleanup, settings, plugin toggling, backup and restore. Full gameplay was not tested. This is an independent community project.
+Separate tests with a simulated game process and an isolated Documents folder covered junction cleanup, settings, plugin toggling, backup and restore.
+
+This is an independent community project.
