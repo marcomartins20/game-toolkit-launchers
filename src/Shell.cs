@@ -11,7 +11,7 @@ using Microsoft.Win32;
 
 partial class Ultrawide {
     static bool Confirm(string msg){
-        return MessageBox.Show(win,msg,"Pariah  /  Configurator",MessageBoxButton.YesNo,MessageBoxImage.Question)==MessageBoxResult.Yes;
+        return MessageBox.Show(win,msg,"Pariah Launcher",MessageBoxButton.YesNo,MessageBoxImage.Question)==MessageBoxResult.Yes;
     }
     static bool Discard(){return !ready||(!forcePreset&&!opts.Values.Any(o=>o.Dirty))||Confirm("Discard unsaved changes?");}
     static void Open(string path){
@@ -59,7 +59,7 @@ partial class Ultrawide {
         }else{Open(root);status.Text="Up to date.";}
         if(start){
             CheckPath(FileAt("Pariah.exe"));ClosedGame();
-            bool fix=PV("Enabled")=="True";if(fix)Pad.Init();
+            Snapshot();bool fix=PV("Enabled")=="True";if(fix)Pad.Init();
             var child=Process.Start(new ProcessStartInfo(FileAt("Pariah.exe")){WorkingDirectory=system,UseShellExecute=false});
             if(fix){playing=child;running=true;win.IsEnabled=false;}else child.Dispose();
             win.WindowState=WindowState.Minimized;
@@ -70,35 +70,38 @@ partial class Ultrawide {
         <Border x:Name='surface' xmlns:x='http://schemas.microsoft.com/winfx/2006/xaml' CornerRadius='6' Padding='{TemplateBinding Padding}' Background='{TemplateBinding Background}'>
         <ContentPresenter VerticalAlignment='Center' HorizontalAlignment='{TemplateBinding HorizontalContentAlignment}'/></Border>
         <ControlTemplate.Triggers><Trigger Property='IsMouseOver' Value='True'><Setter Property='Opacity' Value='0.76'/></Trigger>
-        <Trigger Property='IsKeyboardFocused' Value='True'><Setter Property='BorderBrush' Value='Orange'/><Setter TargetName='surface' Property='BorderThickness' Value='1'/><Setter TargetName='surface' Property='BorderBrush' Value='#FFB44B'/></Trigger>
+        <Trigger Property='IsKeyboardFocused' Value='True'><Setter Property='BorderBrush' Value='Cyan'/><Setter TargetName='surface' Property='BorderThickness' Value='1'/><Setter TargetName='surface' Property='BorderBrush' Value='#52DBED'/></Trigger>
         <Trigger Property='IsPressed' Value='True'><Setter Property='Opacity' Value='0.5'/></Trigger></ControlTemplate.Triggers>");
         sliderTemplate=Template(@"TargetType='Slider'><Grid Height='28' Background='Transparent'>
         <Border Background='#394756' CornerRadius='2' Height='4'/>
         <Track Name='PART_Track' VerticalAlignment='Center' Height='22'>
-        <Track.DecreaseRepeatButton><RepeatButton Command='Slider.DecreaseLarge'><RepeatButton.Template><ControlTemplate TargetType='RepeatButton'><Border Background='#FFB44B' Height='4' CornerRadius='2'/></ControlTemplate></RepeatButton.Template></RepeatButton></Track.DecreaseRepeatButton>
-        <Track.Thumb><Thumb Width='14' Height='14' Cursor='Hand'><Thumb.Template><ControlTemplate TargetType='Thumb'><Ellipse Fill='#FFBF60' Stroke='#FFE4B2'/></ControlTemplate></Thumb.Template></Thumb></Track.Thumb>
+        <Track.DecreaseRepeatButton><RepeatButton Command='Slider.DecreaseLarge'><RepeatButton.Template><ControlTemplate TargetType='RepeatButton'><Border Background='#52DBED' Height='4' CornerRadius='2'/></ControlTemplate></RepeatButton.Template></RepeatButton></Track.DecreaseRepeatButton>
+        <Track.Thumb><Thumb Width='14' Height='14' Cursor='Hand'><Thumb.Template><ControlTemplate TargetType='Thumb'><Ellipse Fill='#89ECFA' Stroke='#D4FBFF'/></ControlTemplate></Thumb.Template></Thumb></Track.Thumb>
         <Track.IncreaseRepeatButton><RepeatButton Command='Slider.IncreaseLarge' Opacity='0'/></Track.IncreaseRepeatButton></Track></Grid>");
-        win=new Window{Title="Pariah Ultrawide Launcher v1.1",Width=Math.Min(1060,SystemParameters.WorkArea.Width),Height=Math.Min(770,SystemParameters.WorkArea.Height),MinWidth=860,MinHeight=590,WindowStartupLocation=WindowStartupLocation.CenterScreen,Background=B(ink),FontFamily=new FontFamily("Segoe UI")};
+        win=new Window{Title="Pariah Launcher   •   1.2 Beta 1   /   SkyforgerPT",Width=Math.Min(1120,SystemParameters.WorkArea.Width),Height=Math.Min(836,SystemParameters.WorkArea.Height),MinWidth=860,MinHeight=590,WindowStartupLocation=WindowStartupLocation.CenterScreen,Background=B(ink),FontFamily=new FontFamily("Segoe UI")};
         win.Closing+=(s,e)=>{if(!Discard())e.Cancel=true;};
-        layout=Col(216,0);layout.Background=B(ink);win.Content=layout;
+        layout=Col(230,0);layout.Background=B(ink);win.Content=layout;
         layout.RowDefinitions.Add(new RowDefinition{Height=new GridLength(1,GridUnitType.Star)});
         layout.RowDefinitions.Add(new RowDefinition{Height=new GridLength(74)});
         var sidebar=new DockPanel{Margin=new Thickness(13,0,13,16)};
-        var logo=new StackPanel{Margin=new Thickness(14,24,0,22)};
-        logo.Children.Add(T("P A R I A H",26,white,true));logo.Children.Add(T("U L T R A W I D E     /     1 . 1",10,gold,true));
+        var logo=new StackPanel{Margin=new Thickness(11,24,0,21)};
+        var brand=Col(47,0);
+        var mark=new Grid{Width=36,Height=36,HorizontalAlignment=HorizontalAlignment.Left};
+        mark.Children.Add(new System.Windows.Shapes.Ellipse{Stroke=B(gold),StrokeThickness=2,Margin=new Thickness(2)});
+        mark.Children.Add(new System.Windows.Shapes.Path{Data=Geometry.Parse("M 32,-4 L 10,17 L 17,17 L 4,40 L 28,14 L 20,14 Z"),Fill=B(gold)});
+        Place(brand,mark,0);Place(brand,T("P A R I A H",22,white,true),1);logo.Children.Add(brand);
+        var credit=T("Launcher  by  SkyforgerPT",12,muted,true);credit.Margin=new Thickness(0,12,0,0);logo.Children.Add(credit);
         DockPanel.SetDock(logo,Dock.Top);sidebar.Children.Add(logo);
-        var foot=new StackPanel();var gamePath=T("INSTALLATION",10,muted,true);gamePath.Margin=new Thickness(7,0,0,5);foot.Children.Add(gamePath);
+        var foot=new StackPanel();var gamePath=T("GAME FOLDER",10,muted,true);gamePath.Margin=new Thickness(7,0,0,5);foot.Children.Add(gamePath);
         folderText=T("Game folder",12,white);folderText.Margin=new Thickness(7,0,0,8);foot.Children.Add(folderText);
         foot.Children.Add(Btn("Select game…",Browse));DockPanel.SetDock(foot,Dock.Bottom);sidebar.Children.Add(foot);
-        nav=new StackPanel();sidebar.Children.Add(new ScrollViewer{Content=nav,VerticalScrollBarVisibility=ScrollBarVisibility.Auto,HorizontalScrollBarVisibility=ScrollBarVisibility.Disabled});Place(layout,Box(sidebar,"#141B23",0),0);
+        nav=new StackPanel();sidebar.Children.Add(new ScrollViewer{Content=nav,VerticalScrollBarVisibility=ScrollBarVisibility.Auto,HorizontalScrollBarVisibility=ScrollBarVisibility.Disabled});Place(layout,Box(sidebar,"#0C202B",0),0);
         var body=new DockPanel();Place(layout,body,1);
-        var hero=new Grid{Height=132,ClipToBounds=true};
-        var photo=new BitmapImage();photo.BeginInit();photo.CacheOption=BitmapCacheOption.OnLoad;
-        using(var stream=Assembly.GetExecutingAssembly().GetManifestResourceStream("cover.jpg")){photo.StreamSource=stream;photo.EndInit();}
-        hero.Children.Add(new Image{Source=photo,Stretch=Stretch.UniformToFill});
-        hero.Children.Add(new Border{Background=new LinearGradientBrush(Color.FromArgb(248,13,19,26),Color.FromArgb(55,13,19,26),0)});
+        var hero=new Grid{Height=156,ClipToBounds=true};
+        banner=new ImageBrush{Stretch=Stretch.UniformToFill,AlignmentY=AlignmentY.Center};hero.Background=banner;
+        hero.Children.Add(new Border{Background=new LinearGradientBrush(new GradientStopCollection{new GradientStop(Color.FromArgb(255,5,21,30),0),new GradientStop(Color.FromArgb(240,5,21,30),.36),new GradientStop(Color.FromArgb(5,5,21,30),.76)},0)});
         var heroText=new StackPanel{Margin=new Thickness(29,0,0,0),VerticalAlignment=VerticalAlignment.Center};
-        heroText.Children.Add(T("LAUNCHER  1.1    /    PARIAH  1.03",11,gold,true));
+        heroText.Children.Add(T("PARIAH   1.03      /      LAUNCHER   1.2   BETA 1",11,gold,true));
         summary=T("PARIAH",29,white,true);summary.Margin=new Thickness(0,4,0,5);heroText.Children.Add(summary);
         note=T("Select the game folder",12,green,true);heroText.Children.Add(note);hero.Children.Add(heroText);
         DockPanel.SetDock(hero,Dock.Top);body.Children.Add(hero);
@@ -110,7 +113,7 @@ partial class Ultrawide {
         Place(bottom,Btn("Reload",()=>{if(ready&&Discard())Open(root);},"Transparent",muted),1);
         Place(bottom,Btn("Save",()=>Save(false)),2);
         Place(bottom,Btn("▶    Save & play",()=>Save(true),gold,ink),3);
-        var bottomBox=Box(bottom,"#161D26",0);Grid.SetColumnSpan(bottomBox,2);Place(layout,bottomBox,0,1);
+        var bottomBox=Box(bottom,"#0E2531",0);Grid.SetColumnSpan(bottomBox,2);Place(layout,bottomBox,0,1);
         Render();
     }
     [STAThread] static void Main(string[] args){

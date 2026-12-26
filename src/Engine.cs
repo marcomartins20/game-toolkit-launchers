@@ -128,7 +128,7 @@ partial class Ultrawide {
             }
         }
         string res=Get(game,client,"WindowedViewportX","3440")+" × "+Get(game,client,"WindowedViewportY","1440");
-        Add("res","Internal resolution",0,res,"3440 × 1440",0,0,0,"","1280 × 720|1920 × 1080|2560 × 1080|2560 × 1440|3440 × 1440|3840 × 1600|3840 × 2160|5120 × 1440|5120 × 2160",null,null,null);
+        Add("res","Internal resolution",0,res,"3440 × 1440",0,0,0,"","1280 × 720|1280 × 800|1366 × 768|1600 × 900|1680 × 1050|1920 × 1080|1920 × 1200|2560 × 1080|2560 × 1440|2560 × 1600|3440 × 1440|3840 × 1080|3840 × 1600|3840 × 2160|5120 × 1440|5120 × 2160|5120 × 2880",null,null,null);
         string mode=Get(game,client,"StartupFullscreen","False").ToLower()=="true"?"Fullscreen":wrap&&Get(dg,"GeneralExt","WindowedAttributes","").Contains("borderless")?"Borderless":"Windowed";
         Add("mode","Display mode",0,mode,wrap?"Borderless":"Fullscreen",0,0,0,"",wrap?"Borderless|Windowed|Fullscreen":"Windowed|Fullscreen",null,null,null);
         Num(0,game,d3d,"DesiredRefreshRate","Refresh rate",30,500,1,null," Hz");
@@ -150,6 +150,7 @@ partial class Ultrawide {
         Num(4,game,audio,"SoundVolume","Sound effects",0,1,.01);
         Num(4,game,audio,"MusicVolume","Music",0,1,.01);
         Num(4,game,audio,"VoiceVolume","Voices",0,1,.01);
+        Pick(4,game,"Engine.Engine","Language","Language","int|frt|det|est|itt","int");
         Pick(4,game,audio,"UseEAX","EAX");
         Pick(4,game,audio,"Use3DSound","3D audio");
         Pick(4,game,audio,"ReverseStereo","Reverse stereo");
@@ -165,14 +166,18 @@ partial class Ultrawide {
             Num(5,n,mouse,"MouseSmoothingStrength","Smoothing strength",0,1,.01);
         }
         if(wrap){
+            Pick(6,dg,"General","OutputAPI","Graphics API","bestavailable|d3d11_fl11_0|d3d12_fl11_0");
+            Pick(6,dg,"General","KeepWindowAspectRatio","Lock window aspect ratio");
+            Pick(6,dg,"General","CaptureMouse","Capture pointer");
             Pick(6,dg,"DirectX","Resolution","Output resolution","desktop|unforced|max","desktop");
             Pick(6,dg,"DirectX","Antialiasing","Antialiasing","off|appdriven|2x|4x|8x|16x");
             Pick(6,dg,"DirectX","Filtering","Filtering","appdriven|bilinear|trilinear|2|4|8|16");
             Pick(6,dg,"DirectX","ForceVerticalSync","Force VSync");
             Pick(6,dg,"DirectX","dgVoodooWatermark","Watermark");
             Pick(6,dg,"General","ScalingMode","Scaling mode","stretched_ar|stretched|centered","stretched_ar");
-            Pick(6,dg,"GeneralExt","FPSLimit","Frame rate limit","0|30|60|75|90|120|144|165|180|240|360");
+            Pick(0,dg,"GeneralExt","FPSLimit","Frame rate limit","0|30|40|45|50|60|72|75|90|100|120|144|165|180|200|240|360");
         }
+        if(opts.ContainsKey(game+"/Language"))opts[game+"/Language"].choices=new[]{"int","frt","det","est","itt"}.Where(lang=>lang=="int"||lang==opts[game+"/Language"].value||File.Exists(FileAt("Pariah."+lang))).ToArray();
         PadOptions();loading=false;
     }
 

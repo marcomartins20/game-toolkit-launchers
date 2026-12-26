@@ -32,7 +32,7 @@ class Pad {
  static bool initialized;
  public static void Init(){
  if(initialized)return;
- string folder=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"Pariah-Ultrawide","SDL-3.4.22");
+ string folder=Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"PariahData","SDL-3.4.22");
  Directory.CreateDirectory(folder);
  foreach(var file in new[]{dll,"SDL-LICENSE.txt"}){
  var path=Path.Combine(folder,file);

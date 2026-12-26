@@ -1,16 +1,32 @@
-# Pariah Ultrawide Launcher 1.1
+# Pariah Launcher
 
-**[Download the Windows launcher](https://github.com/marcomartins20/pariah-ultrawide-fix/releases/download/v1.1/Pariah-Launcher.exe)** · [Full package](https://github.com/marcomartins20/pariah-ultrawide-fix/releases/download/v1.1/Pariah-Ultrawide-Launcher-v1.1.zip) · [Installation](#installation) · [All settings](#all-settings) · [Controller layout](#controller-layout)
+**SkyforgerPT** · Windows PC · Pariah 1.03 · **1.2 Beta 1**
 
-**Tested in the single-player campaign at 3440 × 1440 (21:9) with an Xbox Elite Series 2.**
+[Download the beta ZIP](https://github.com/marcomartins20/pariah-launcher/releases/download/v1.2.0-beta.1/Pariah-Launcher-1.2-beta.1-EN.zip) · [Release notes](https://github.com/marcomartins20/pariah-launcher/releases/tag/v1.2.0-beta.1) · [Installation](#installation) · [Settings](#all-settings) · [Controller layout](#controller-layout)
 
-[![Pariah on the upper catwalk with the objective, weapon and ammunition counter visible at 3440 × 1440](media/v6-defence.jpg)](media/v6-defence.jpg)
+Play the campaign with **portable local saves**, the built-in ultrawide fix, per-weapon adjustments and controller support. The launcher includes SDL and an optional dgVoodoo wrapper with a frame limiter.
 
-*Pariah (2005) at 1440p ultrawide with the 110° camera preset. [Open the full frame](media/v6-defence.jpg) or [see more gameplay](#campaign-gallery).*
+> **Beta** — 3440 × 1440 is the only ultrawide resolution tested in gameplay. All other ultrawide modes, including 5120 × 2160 (5K2K), remain untested in game. Some fonts may still appear too large or too small. The earlier campaign test used an Xbox Elite Series 2.
 
-**Version 1.0** brought the ultrawide fix to Pariah. **Version 1.1** puts it inside a Windows launcher. Start with the tested 21:9 preset, then fine-tune the camera, weapons, HUD and text before you play. You can also play the campaign with a controller, drive vehicles and navigate menus.
+[![Display settings and FPS controls](media/Display.png)](media/Display.png)
 
-## Ultrawide first
+[![Pariah campaign at 3440 × 1440](media/v6-defence.jpg)](media/v6-defence.jpg)
+
+## Installation
+
+1. Use a writable **Pariah 1.03** folder on 64-bit Windows with .NET Framework 4.8. The [game update](https://community.pcgamingwiki.com/files/file/551-pariah-v103-patch/) is separate. The Russian 1.078 edition is incompatible. Start the game once, create a profile and exit.
+2. Place the unsigned **Pariah Launcher.exe** beside the **System** folder. It detects the game there. You can also use **Select game** and choose **System/Pariah.exe**.
+3. For a fresh installation, select **dgVoodoo 2 → Install dgVoodoo 2.87.8** if you want scaling, borderless mode or an FPS limit. The launcher protects existing wrappers.
+4. To apply the full fix, choose **Profiles & backups → Apply ultrawide preset**, then confirm the resolution under **Display & camera**. Skip the preset to keep your current tuning. The preset targets 3440 × 1440. Other aspects may need manual FOV and HUD adjustments.
+5. Connect a gamepad to unlock **Controller**, select its slot and enable **Controller fix**. Click **Save & play**, review the changes and keep the launcher open for gamepad input. Reload after playing.
+
+## Local saves and recovery
+
+Campaign files stay in **Saves/SavedGame**. Keep the **Save**, **Saves**, **SavesTemp**, **System** and **PariahData** folders together when moving your installation. Before launch, the launcher backs up changed campaign progress in **PariahData/Campaign**. You can also back up manually and restore a complete snapshot from **Profiles & backups**. Configuration backups are separate.
+
+[![Portable saves, presets and backups](media/Profiles.png)](media/Profiles.png)
+
+## Ultrawide preset
 
 The original camera crops the view on wide screens. The preset sets a **110° camera FOV** and adjusts ten first-person models individually. It moves the ammo counter to 88.5% of the screen width and repositions the vehicle health bar. You can change each of these values separately.
 
@@ -26,39 +42,29 @@ Make pickup messages bigger while keeping menu rows compact. **HUD & text** has 
 
 | Text preview and font sizes | Live controller test |
 | --- | --- |
-| [![Independent font size sliders and preview](media/HUD.png)](media/HUD.png) | [![Xbox Elite Series 2 detected in the controller panel](media/Controller.png)](media/Controller.png) |
-
-## Installation
-
-1. Start with a working **Windows copy of Pariah 1.03** in a writable folder. Run it once, create a profile and exit. Back up your game and saves. The [1.03 update](https://community.pcgamingwiki.com/files/file/551-pariah-v103-patch/) is available on PCGamingWiki. The Russian 1.078 edition is incompatible.
-2. Run **Pariah-Launcher.exe** on 64-bit Windows with .NET Framework 4.8. The standalone executable is unsigned and includes SDL 3. The game and optional dgVoodoo2 wrapper are separate.
-3. Click **Select game…** and choose **System/Pariah.exe**. The launcher remembers the folder. You can also place the launcher beside the System folder.
-4. For a fresh ultrawide setup, open **Profiles & backups → Apply ultrawide preset**. Choose a resolution your monitor supports. If you already use the fix, start from your current settings and skip the preset.
-5. For a gamepad, open **Controller**, choose the slot that shows your device and turn **Controller fix** on. Check the live readings, then click **Save & play**. Review the files listed before confirming.
-
-Keep the launcher running for controller input. The display, font and weapon changes stay saved if you start the game directly. After playing, use **Reload** before editing again.
+| [![Independent font size sliders and preview](media/HUD.png)](media/HUD.png) | [![Controller settings in the test build](media/Controller.png)](media/Controller.png) |
 
 ## All settings
 
 | Launcher page | Available controls |
 | --- | --- |
-| **Display & camera** | Internal resolution for gameplay and menus, windowed or fullscreen mode, borderless mode with dgVoodoo2, refresh rate, vertical sync and campaign FOV from 60° to 140°. |
+| **Display & camera** | Internal resolution for gameplay and menus, windowed or fullscreen mode, borderless mode with dgVoodoo2, refresh rate, vertical sync dgVoodoo FPS limit from 30 to 360 or Native, and campaign FOV from 60° to 140°. |
 | **Weapons** | Per-model FOV from 40° to 120°, depth, horizontal offset, height and individual reset. Models include Frag Rifle, Grenade Launcher, Rocket Launcher, Detonator, Plasma Gun, Titan’s Fist, Sniper Rifle, Bulldog, Bone Saw and Healing Tool. |
 | **HUD & text** | Five font sizes with live preview, HUD scale and visibility, ammo and vehicle bar positions, crosshair size, opacity and visibility, weapon information, player status, score and message sound. |
 | **Graphics** | Brightness, contrast, gamma, anisotropic and trilinear filtering, flash fix, detail textures, high-detail models, detailed shadows, triple buffering, reduced input lag, bump mapping, reflections, preloading, post-processing, screen flashes, impact decals, light halos, projectors and vegetation. |
 | **Controller** | Eight selectable device slots, live button, stick and trigger readings, move and aim dead zones, aim speed, trigger threshold, vertical inversion, stick swap, button remapping, layout reset, independent paddles where available, raw buttons, axes, reversed axes and hat directions. |
 | **Mouse & input** | Local player profile, mouse capture, overall and per-axis sensitivity, inverted Y, smoothing mode and strength, native joystick toggle. |
 | **Audio** | Effects, music and voice levels, EAX, 3D audio, reverse stereo and channel count. |
-| **dgVoodoo 2** | Output resolution, aspect ratio or stretch, centering, antialiasing, filtering, forced VSync, watermark and frame rate limit. Set the limit to 0 for uncapped output. |
+| **dgVoodoo 2** | Output resolution, aspect ratio or stretch, centering, antialiasing, filtering, forced VSync, watermark, output API and wrapper installation. |
 | **Profiles & backups** | Apply the ultrawide preset, import or export a .pariah profile, restore a dated backup and review affected files. Reset individual settings, reload from disk, save or save and launch. |
 
 Available controls depend on your installed files. The engine, wrapper and graphics driver can override some settings.
 
 **Resolution choices** include 1280 × 720, 1920 × 1080, 2560 × 1080, 2560 × 1440, **3440 × 1440**, 3840 × 1600, 3840 × 2160, 5120 × 1440 and 5120 × 2160. Native 5K2K is experimental. For a 5K2K display, try the tested 3440 × 1440 internal resolution with Desktop output first.
 
-### Optional dgVoodoo2 setup
+### Included components
 
-Back up any existing wrapper. Place the 32-bit **MS/x86/D3D8.dll** and **dgVoodoo.conf** from [dgVoodoo2](https://github.com/dege-diosg/dgVoodoo2/releases) beside Pariah.exe, then reload the installation. Use one D3D8 wrapper at a time. Desktop output scales the image to the monitor independently of the internal resolution.
+The launcher embeds the ultrawide patches, controller fix, [SDL 3.4.22](SDL-LICENSE.txt) and the original x86 D3D8.dll and dgVoodoo.conf from [Dégé’s dgVoodoo 2.87.8](https://github.com/dege-diosg/dgVoodoo2/releases/tag/v2.87.8) for Pariah. [Redistribution terms](https://dgvoodoo2.dege.freeweb.hu/dgVoodoo2/ReadmeGeneral_page/). Disable or re-enable the included wrapper on its own page. Select Native to remove its FPS cap. VSync and driver settings can still limit FPS. Existing dgVoodoo 2.8 installations can keep their files. Creative ALchemy is separate and optional.
 
 ## Controller layout
 
@@ -87,7 +93,7 @@ The launcher verifies the five supported packages and backs up each changed file
 
 ## Campaign gallery
 
-These full-resolution captures show the ultrawide preset carried forward into 1.1.
+These full-resolution captures show the ultrawide preset used as the starting point for the beta.
 
 [![View down the stairs with the reticle centered between yellow railings](media/v6-stairs.jpg)](media/v6-stairs.jpg)
 
@@ -97,6 +103,6 @@ These full-resolution captures show the ultrawide preset carried forward into 1.
 
 ## Project and credits
 
-Created by [marcomartins20](https://github.com/marcomartins20) for Digital Extremes’ Pariah. This independent community project includes no game packages or saves. Game imagery belongs to its respective rights holders. See the [SDL license](SDL-LICENSE.txt), [PCGamingWiki](https://www.pcgamingwiki.com/wiki/Pariah) and [WSGF](https://www.wsgf.org/dr/pariah).
+Created by [SkyforgerPT](https://github.com/marcomartins20) for Digital Extremes’ Pariah. This independent community project includes no game packages or saves. Game imagery belongs to its respective rights holders. See the [SDL license](SDL-LICENSE.txt), [PCGamingWiki](https://www.pcgamingwiki.com/wiki/Pariah) and [WSGF](https://www.wsgf.org/dr/pariah).
 
 **Version history** · 1.0 was the standalone ultrawide fix, originally published under the preset revision tag [v6.0](https://github.com/marcomartins20/pariah-ultrawide-fix/releases/tag/v6.0). 1.1 is the first full launcher release. [Release notes](RELEASE.md) · [Checksums](SHA256SUMS.txt)

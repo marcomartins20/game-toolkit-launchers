@@ -1,17 +1,16 @@
-# Pariah Ultrawide Launcher 1.1
+## Pariah Launcher 1.2 Beta 1 by SkyforgerPT
 
-**Tested at 3440 × 1440 with an Xbox Elite Series 2 in the single-player campaign.**
+**Only 3440 × 1440 has been tested in ultrawide gameplay.** Other ultrawide modes, including 5120 × 2160 (5K2K), are experimental. Some menu, objective and HUD text may still appear too large or too small.
 
-Version 1.0 was the ultrawide fix. Version 1.1 adds a Windows launcher with nine settings pages, controller support and individual font size controls.
+Extract **Pariah Launcher.exe** next to the **System** folder of a working Windows copy of Pariah 1.03. Start the game once and create a profile first. Requires 64-bit Windows and .NET Framework 4.8.
 
-- **Ultrawide** — Apply the 110° camera preset, reposition the ammo counter and vehicle bar, and tune FOV and position for ten first-person models.
-- **Font sizes** — Resize in-game messages, objectives, menu options, headings and the Back button separately with a live preview.
-- **Controller** — Test input live, remap buttons, adjust dead zones and triggers, swap sticks and tune aiming. Drive vehicles and navigate menus.
-- **Settings** — Configure resolution, graphics, HUD, crosshair, audio, mouse input and optional dgVoodoo2 output.
-- **Recovery** — Export profiles, review changes and restore verified backups.
+- Keep local campaign saves, profiles, settings and backups with the game. Use **Profiles & backups** to restore progress.
+- Adjust camera FOV, ten weapon models, HUD positions and five font sizes. Apply the 3440 × 1440 preset only if you want to replace your current tuning.
+- Connect a controller to unlock remapping and live input. SDL 3.4.22 is embedded.
+- Install the optional dgVoodoo 2.87.8 wrapper from the launcher for borderless play, output scaling and FPS limits. Existing wrappers are protected.
 
-Run Pariah-Launcher.exe, select System/Pariah.exe and choose Profiles & backups → Apply ultrawide preset. Enable Controller fix if needed, then select Save & play.
+![Display and frame limit](media/Display.png)
+![Campaign at 3440 × 1440](media/v6-defence.jpg)
+![HUD and font controls](media/HUD.png)
 
-Requires a working Windows copy of Pariah 1.03, 64-bit Windows and .NET Framework 4.8. The game and dgVoodoo2 are separate. Native 5K2K is experimental.
-
-[All settings and screenshots](https://github.com/marcomartins20/pariah-ultrawide-fix#all-settings) · [Controller layout](https://github.com/marcomartins20/pariah-ultrawide-fix#controller-layout)
+Thanks to the SDL contributors and Dégé. The game, patch 1.03, Creative ALchemy and personal data are excluded.

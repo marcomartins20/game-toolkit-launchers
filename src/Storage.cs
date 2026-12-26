@@ -70,7 +70,7 @@ partial class Ultrawide {
     }
     static void Apply() {
         if(after.Count==0) {Console.WriteLine("Already up to date.");return;}
-        string folder=Path.Combine(root,"Pariah-backup-"+DateTime.Now.ToString("yyyyMMdd-HHmmss")+"-"+Guid.NewGuid().ToString("N").Substring(0,6),"System");
+        string folder=Path.Combine(root,"PariahData","Backups","Pariah-backup-"+DateTime.Now.ToString("yyyyMMdd-HHmmss")+"-"+Guid.NewGuid().ToString("N").Substring(0,6),"System");
         Directory.CreateDirectory(folder); lastBackup=folder;
         Console.WriteLine("  Backup   "+folder);
         foreach(var pair in before) {

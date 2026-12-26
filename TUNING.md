@@ -1,4 +1,4 @@
-# Pariah Ultrawide Launcher 1.1 · Technical notes
+# Pariah Launcher 1.2 Beta 1 by SkyforgerPT · Technical notes
 
 [Installation and feature list](README.md) · [Release notes](RELEASE.md)
 
@@ -18,7 +18,7 @@ The preset sets HUD scale to 0.5. X positions represent fractions of the viewpor
 
 ## Saving and recovery
 
-The launcher remembers the installation in %LOCALAPPDATA%\Pariah-Ultrawide\folder.txt. Controller overrides use the PariahLauncher.Controller section of Pariah.ini. Each save lists the files it will change. The launcher checks the originals, creates Pariah-backup-*/System with a Launcher.sha256 manifest, verifies replacements and attempts rollback if a write fails.
+The launcher remembers the installation in PariahData\folder.txt. Controller overrides use the PariahLauncher.Controller section of Pariah.ini. Each save lists the files it will change. The launcher checks the originals, creates PariahData/Backups/Pariah-backup-*/System with a Launcher.sha256 manifest, verifies replacements and attempts rollback if a write fails.
 
 Only launcher backups with a manifest appear under Profiles & backups. Restore the original backups in reverse chronological order to undo several saves. Each restoration creates a new backup. Copy campaign saves separately before moving an installation. Avoid sharing profile files, personal folder paths or backups in public reports.
 
@@ -33,4 +33,4 @@ Only launcher backups with a manifest appear under Profiles & backups. Restore t
 
 ## Build
 
-Run build.cmd with the 64-bit Windows .NET Framework 4.8 compiler and WPF. The build embeds the campaign image, the unmodified [SDL 3.4.22 x64 runtime](https://github.com/libsdl-org/SDL/releases/tag/release-3.4.22) and its [license](SDL-LICENSE.txt). When needed the launcher extracts SDL and its license to %LOCALAPPDATA%\Pariah-Ultrawide\SDL-3.4.22 and checks them against the embedded copies. The compiler may produce different hashes on rebuild. SHA256SUMS.txt identifies the distributed binaries.
+Prepare the wrapper with dependencies.ps1. Alternatively, download [the official archive](https://github.com/dege-diosg/dgVoodoo2/releases/download/v2.87.8/dgVoodoo2_87_8.zip), verify SHA-256 `8f711a0cadd8d9b74a5092c2cc2805a07c5ace9940d5acd5e2eaf8007c979b9f`, and copy MS/x86/D3D8.dll and dgVoodoo.conf to deps/ without changing their contents. Run build.cmd with the 64-bit Windows .NET Framework 4.8 compiler and WPF. The build embeds the campaign image, the unmodified [SDL 3.4.22 x64 runtime](https://github.com/libsdl-org/SDL/releases/tag/release-3.4.22) and its [license](SDL-LICENSE.txt). When needed the launcher extracts SDL and its license to PariahData\SDL-3.4.22 and checks them against the embedded copies. The compiler may produce different hashes on rebuild. SHA256SUMS.txt identifies the distributed binaries.

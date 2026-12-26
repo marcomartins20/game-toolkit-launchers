@@ -162,7 +162,7 @@ partial class Ultrawide{
  }
  static void StartTimer(){
  timer=new DispatcherTimer{Interval=TimeSpan.FromMilliseconds(10)};
- timer.Tick+=(s,e)=>{Tick();int interval=running?10:page==8?45:250;if(timer.Interval.TotalMilliseconds!=interval)timer.Interval=TimeSpan.FromMilliseconds(interval);};
+ timer.Tick+=(s,e)=>{ScanDevices();Tick();int interval=running?10:page==8?45:250;if(timer.Interval.TotalMilliseconds!=interval)timer.Interval=TimeSpan.FromMilliseconds(interval);};
  win.Closed+=(s,e)=>{timer.Stop();Release();pad.Close();Pad.Quit();};timer.Start();
  }
 }

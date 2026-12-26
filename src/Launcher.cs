@@ -15,7 +15,7 @@ using Path=System.IO.Path;
 using Brush=System.Windows.Media.Brush;
 
 partial class Ultrawide {
-    const string gold="#FFB44B",ink="#10151B",card="#19212B",white="#F1F4F7",muted="#A8B6C5",green="#79DDC6";
+    const string gold="#69E3F3",ink="#07151D",card="#112733",white="#F1F4F7",muted="#A8B6C5",green="#79DDC6";
     static Window win;
     static Grid layout;
     static StackPanel rows,nav;
@@ -26,15 +26,15 @@ partial class Ultrawide {
     static string[] titles={"Display & camera","Graphics","Weapons","HUD & text","Audio","Mouse & input","dgVoodoo 2","Profiles & backups","Controller"};
     static string[] icons={"\uE7F4","\uE790","\uE71E","\uE8D2","\uE767","\uE765","\uE7F8","\uE8B7","\uE7FC"};
     static string[] info={
-        "Internal resolution applies to gameplay, windows and menus. 5K2K is experimental.",
+        "3440 × 1440 is the tested ultrawide mode. Other ultrawide resolutions are experimental.",
         "Your graphics driver or dgVoodoo may override these settings.",
         "Increase weapon FOV to make the weapon look smaller. Offsets use game units.",
-        "X positions are fractions of screen width. Text preview is approximate.",
+        "Beta  ·  Some fonts may still appear too large or too small in the game.",
         "If sounds are missing, try disabling EAX and 3D audio.",
         "Mouse settings are saved to the selected player profile.",
-        "Output resolution is independent of internal resolution. Set the frame rate limit to 0 for unlimited FPS.",
+        "Output scaling is independent of the internal resolution. Adjust the FPS limit in Display & camera.",
         "Export your settings or restore a previous backup.","Test your controller here. Input is sent only to Pariah while the game has focus."};
-    static string memory=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"Pariah-Ultrawide","folder.txt");
+    static string memory=Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"PariahData","folder.txt");
     static Brush B(string hex){var b=(Brush)new BrushConverter().ConvertFromString(hex);b.Freeze();return b;}
     static TextBlock T(string s,double size=14,string color=white,bool bold=false){
         return new TextBlock{Text=s,FontSize=size,Foreground=B(color),FontWeight=bold?FontWeights.SemiBold:FontWeights.Normal,VerticalAlignment=VerticalAlignment.Center,TextTrimming=TextTrimming.CharacterEllipsis};
@@ -46,22 +46,23 @@ partial class Ultrawide {
     static Border Box(UIElement child,string color,double radius=8,double pad=0){
         return new Border{Child=child,Background=B(color),CornerRadius=new CornerRadius(radius),Padding=new Thickness(pad)};
     }
-    static void Try(Action a){try{a();}catch(Exception e){MessageBox.Show(e.Message,"Pariah  /  Configurator",MessageBoxButton.OK,MessageBoxImage.Warning);}}
+    static void Try(Action a){try{a();}catch(Exception e){MessageBox.Show(e.Message,"Pariah Launcher",MessageBoxButton.OK,MessageBoxImage.Warning);}}
     static ControlTemplate buttonTemplate,sliderTemplate;
     static ControlTemplate Template(string s){return (ControlTemplate)XamlReader.Parse("<ControlTemplate xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation' "+s+"</ControlTemplate>");}
-    static Button Btn(string label,Action act,string background="#273341",string color=white){
+    static Button Btn(string label,Action act,string background="#213D4C",string color=white){
         var b=new Button{Content=label,Background=B(background),Foreground=B(color),FontSize=13,FontWeight=FontWeights.SemiBold,Height=36,Padding=new Thickness(12,0,12,0),Margin=new Thickness(3),Cursor=Cursors.Hand,Template=buttonTemplate};
         b.Click+=(s,e)=>Try(act);return b;
     }
     static string Show(string s){
-        switch(s){case "True":return "On";case "False":return "Off";case "desktop":return "Desktop";case "unforced":return "Game default";case "appdriven":return "Application default";case "off":return "Off";case "stretched_ar":return "Keep aspect ratio";case "centered":return "Centered";case "stretched":return "Stretch";default:return s;}
+        switch(s){case "int":return "English";case "bestavailable":return "Automatic";case "d3d11_fl11_0":return "Direct3D 11";case "d3d12_fl11_0":return "Direct3D 12";case "True":return "On";case "False":return "Off";case "desktop":return "Desktop";case "unforced":return "Game default";case "appdriven":return "Application default";case "off":return "Off";case "stretched_ar":return "Keep aspect ratio";case "centered":return "Centered";case "stretched":return "Stretch";default:return s;}
     }
-    static Button Drop(string text,string[] entries,Action<int> change){
+    static Button Drop(string text,string[] entries,Action<int> change,bool fps=false){
+        Func<string,string> caption=x=>fps?(x=="0"?"Native  /  Uncapped":x+" FPS"):x=="5120 × 2160"?x+"   ·   5K2K":Show(x);
         Button b=null;
-        b=Btn(Show(text)+"     ▾",()=>{
+        b=Btn(caption(text)+"     ▾",()=>{
             var m=new ContextMenu{PlacementTarget=b,Placement=System.Windows.Controls.Primitives.PlacementMode.Bottom,MinWidth=b.ActualWidth,Background=B(card),Foreground=B(white),BorderBrush=B("#445264")};
             for(int i=0;i<entries.Length;i++){
-                int k=i;var item=new MenuItem{Header=Show(entries[i]),IsChecked=text==entries[i],Padding=new Thickness(10,6,16,6)};
+                int k=i;var item=new MenuItem{Header=caption(entries[i]),IsChecked=text==entries[i],Padding=new Thickness(10,6,16,6)};
                 item.MouseEnter+=(s,e)=>item.Foreground=B(ink);
                 item.MouseLeave+=(s,e)=>item.Foreground=B(white);
                 item.Click+=(s,e)=>Try(()=>change(k));m.Items.Add(item);
@@ -91,8 +92,13 @@ partial class Ultrawide {
             Button b;
             if(o.choices.Length==2&&(o.choices[0]=="True"||o.choices[0]=="1")){
                 bool on=g.IsEnabled&&o.value==o.choices[0];
-                b=Btn(on?"●   On":"○   Off",()=>{o.value=o.choices[on?1:0];Render(false);},on?"#203E3D":"#283440",on?green:muted);b.Width=128;
-            }else{b=Drop(o.value,o.choices,i=>{o.value=o.choices[i];Render(false);});b.Width=221;}
+                b=Btn(on?"●   On":"○   Off",()=>{o.value=o.choices[on?1:0];Render(false);},on?"#104B50":"#263E4B",on?green:muted);b.Width=93;
+                var track=new Grid{Width=38,Height=20};
+                track.Children.Add(new Border{CornerRadius=new CornerRadius(10),Background=B(on?gold:"#597382")});
+                track.Children.Add(new Ellipse{Width=14,Height=14,Fill=B(on?ink:white),Margin=new Thickness(3),HorizontalAlignment=on?HorizontalAlignment.Right:HorizontalAlignment.Left});
+                b.Background=Brushes.Transparent;b.Padding=new Thickness(0);b.Content=track;
+                System.Windows.Automation.AutomationProperties.SetName(b,o.label+(on?" on":" off"));
+            }else{b=Drop(o.value,o.choices,i=>{o.value=o.choices[i];Render(false);},o.key=="FPSLimit");b.Width=221;}
             b.HorizontalAlignment=HorizontalAlignment.Right;Place(g,b,1);
         }else{
             var controls=Col(0,33,78,33);
@@ -121,11 +127,12 @@ partial class Ultrawide {
         foreach(var o in opts.Values.Where(o=>o.page==p))Row(o);
     }
     static void Render(bool top=true){
-        nav.Children.Clear();
+        Artwork();nav.Children.Clear();
         for(int i=0;i<titles.Length;i++){
             int k=new[]{0,1,2,3,4,5,8,6,7}[i];bool active=page==k;
-            var b=Btn("",()=>{if(ready){page=k;Render();}},active?"#352F28":"Transparent",active?gold:muted);
+            var b=Btn("",()=>{if(ready){page=k;Render();}},active?"#164353":"Transparent",active?gold:muted);
             var line=Col(30,0);var ico=T(icons[k],16,active?gold:muted);ico.FontFamily=new FontFamily("Segoe MDL2 Assets");Place(line,ico,0);Place(line,T(titles[k],14,active?gold:muted,active),1);
+            if(k==8&&!connected){b.IsEnabled=false;b.Opacity=.4;b.ToolTip="Connect a controller to edit its bindings.";ToolTipService.SetShowOnDisabled(b,true);}
             b.Content=line;b.Height=38;b.HorizontalContentAlignment=HorizontalAlignment.Stretch;nav.Children.Add(b);
         }
         rows.Children.Clear();if(top)scroll.ScrollToTop();
@@ -134,7 +141,7 @@ partial class Ultrawide {
             rows.Children.Add(Btn("Browse for Pariah.exe",Browse,gold,ink));status.Text="Waiting for game folder";summary.Text="PARIAH     /     PC 1.03";return;
         }
         heading.Text=titles[page];sub.Text=info[page];folderText.Text=Path.GetFileName(root.TrimEnd(Path.DirectorySeparatorChar));folderText.ToolTip=root;
-        note.Text=wrap?"●   dgVoodoo detected":"●   Direct3D 8";
+        note.Text="●   Local saves     /     "+(wrap?"dgVoodoo 2":"Direct3D 8");
         if(page==8){PadPage();}else if(page==0){
             Section("DISPLAY");
             foreach(var o in opts.Values.Where(o=>o.page==0&&o.id!="camera"))Row(o);
@@ -161,9 +168,17 @@ partial class Ultrawide {
                 foreach(var o in opts.Values.Where(o=>o.page==5&&o.file==profiles[profile]))Row(o);
             }
         }else if(page==6&&!wrap){
-            Section("DGVOODOO NOT DETECTED");
-            rows.Children.Add(T("Place D3D8.dll and dgVoodoo.conf next to Pariah.exe.",14,muted));
+            WrapperControls();
+            rows.Children.Add(T("Enables borderless mode, output scaling and FPS limits.",14,muted));
         }else if(page==7){
+            Section("PORTABLE SAVES");
+            var saveRow=Col(0,0);
+            Place(saveRow,Btn("Open local saves",OpenSaves),0);
+            Place(saveRow,Btn("Back up campaign",()=>{ClosedGame();Snapshot();Render();status.Text=CampaignCopies().Length>0?"Campaign backup up to date.":"No campaign saves found.";}),1);
+            rows.Children.Add(saveRow);
+            var history=CampaignCopies();
+            if(history.Length>0)rows.Children.Add(Drop("Restore campaign…",history.Select(x=>Path.GetFileName(x)).ToArray(),i=>RestoreCampaign(history[i])));
+            rows.Children.Add(T("Campaign progress stays in Saves. Profiles and settings stay in System.",12,muted));
             Section("PRESETS");
             rows.Children.Add(Btn("Apply ultrawide preset",()=>{Preset();Render();}));
             var duo=Col(0,0);Place(duo,Btn("Export profile…",Export),0);Place(duo,Btn("Import profile…",Import),1);rows.Children.Add(duo);
@@ -175,7 +190,7 @@ partial class Ultrawide {
                 string selected=path;
                 rows.Children.Add(Btn("Restore    "+Path.GetFileName(path).Substring(14),()=>Restore(selected)));
             }
-        }else {Section(page==1?"IMAGE & RENDERING":page==4?"MIX & DEVICE":"DIRECTX OUTPUT");Controls(page);}
+        }else {Section(page==1?"IMAGE & RENDERING":page==4?"MIX & DEVICE":"DIRECTX OUTPUT");Controls(page);if(page==6)WrapperControls();}
         Update();
     }
 }

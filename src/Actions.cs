@@ -53,7 +53,7 @@ partial class Ultrawide {
         File.WriteAllLines(Path.Combine(folder,"Launcher.sha256"),before.Select(p=>Hash(p.Value)+" "+p.Key),Encoding.UTF8);
     }
     static string[] Copies(){
-        return Directory.GetDirectories(root,"Pariah-backup-*").Where(x=>File.Exists(Path.Combine(x,"System","Launcher.sha256"))).OrderByDescending(x=>x).ToArray();
+        string local=Path.Combine(root,"PariahData","Backups");return Directory.GetDirectories(root,"Pariah-backup-*").Concat(Directory.Exists(local)?Directory.GetDirectories(local,"Pariah-backup-*"):new string[0]).Where(x=>File.Exists(Path.Combine(x,"System","Launcher.sha256"))).OrderByDescending(x=>x).ToArray();
     }
     static void RestorePlan(string folder){
         before.Clear();after.Clear();
