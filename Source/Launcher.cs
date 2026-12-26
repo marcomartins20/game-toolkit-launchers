@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.IO;
 using System.Drawing.Imaging;
 using System.Linq;
@@ -13,7 +13,7 @@ using System.Runtime.InteropServices;
 using Microsoft.Win32.SafeHandles;
 using System.Threading;
 partial class Launcher: Form {
- static string root=AppDomain.CurrentDomain.BaseDirectory, save=root+"Save", backups=root+"Backups", exe=root+"DriverParallelLines.exe", asi=root+@"scripts\DriverParallelLines.WidescreenFix.asi", wi=Path.ChangeExtension(asi,"ini"), dx=root+@"scripts\dxwrapper.ini", audio=root+"alsoft.ini";
+ static string root=AppDomain.CurrentDomain.BaseDirectory, save=root+"Saves", backups=root+"Backups", exe=root+"DriverParallelLines.exe", asi=root+@"scripts\DriverParallelLines.WidescreenFix.asi", wi=Path.ChangeExtension(asi,"ini"), dx=root+@"scripts\dxwrapper.ini", audio=root+"alsoft.ini";
  static string docs=Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), link=Path.Combine(docs,@"My Games\Driver Parallel Lines");
  static string held=link+".DPL-Launcher.original";
  static string Hash(string path){using(var s=File.OpenRead(path))using(var h=System.Security.Cryptography.SHA256.Create())return BitConverter.ToString(h.ComputeHash(s)).Replace("-","");}
@@ -67,13 +67,13 @@ partial class Launcher: Form {
  summary=LabelAt(this,"",29,437,342,32,11,gold,true);
  devicesLabel=LabelAt(this,"",30,473,332,30,10,muted);
  var play=Btn(this,"▶     PLAY",28,527,334,62,Play,true);play.Font=Face(15,true);
- LabelAt(this,"Launcher 1.1    /    SkyforgerPT",29,603,340,32,10,muted,true);
+ LabelAt(this,"Launcher 1.2    /    SkyforgerPT",29,603,340,32,10,muted,true);
  }
  ComboBox res,fps;
  void Presets(){
  LabelAt(area,"Resolution filter",24,row,262,31,10,Color.White);
  res=Add(area,new ComboBox{DropDownStyle=ComboBoxStyle.DropDownList,FlatStyle=FlatStyle.Flat,MaxDropDownItems=16,DropDownHeight=400},310,row,259,30,"");
- res.Items.AddRange(new[]{"All supported modes","Custom range","1280 × 720","1366 × 768","1600 × 900","1920 × 1080","2560 × 1440","3840 × 2160","5120 × 2880","7680 × 4320","1280 × 800","1920 × 1200","2560 × 1600","2560 × 1080","3440 × 1440","3840 × 1600","5120 × 2160   •   5K2K","3840 × 1080","5120 × 1440","7680 × 2160"});
+ res.Items.AddRange(AllModes(new[]{"All supported modes","Custom range","1280 × 720","1366 × 768","1600 × 900","1920 × 1080","2560 × 1440","3840 × 2160","5120 × 2880","7680 × 4320","1280 × 800","1920 × 1200","2560 × 1600","2560 × 1080","3440 × 1440","3840 × 1600","5120 × 2160   •   5K2K","3840 × 1080","5120 × 1440","7680 × 2160"}));
  row+=39;}
  void BindSizes(){
  var numbers=area.Controls.OfType<NumericUpDown>().OrderBy(c=>c.Top).ToArray();
@@ -118,7 +118,7 @@ partial class Launcher: Form {
  dxOn=Plugin("DxWrapper   /   display, FPS and filtering",proxy);
  audioOn=Plugin("DSOAL + OpenAL Soft   /   audio and EAX",snd);
  Btn(area,"Enable all",24,251,240,41,()=>enabled.Checked=dxOn.Checked=audioOn.Checked=true);
- Btn(area,"Credits",285,251,251,41,()=>MessageBox.Show(this,"Driver PL Launcher 1.1   /   SkyforgerPT\n\nWidescreen Fix and Ultimate ASI Loader   /   ThirteenAG\nDxWrapper   /   elishacloud and contributors\nDSOAL and OpenAL Soft   /   kcat and contributors\n\nArtwork from your local Driver: Parallel Lines installation.","Credits"));
+ Btn(area,"Credits",285,251,251,41,()=>MessageBox.Show(this,"Driver PL Launcher 1.2   /   SkyforgerPT\n\nWidescreen Fix and Ultimate ASI Loader   /   ThirteenAG\nDxWrapper   /   elishacloud and contributors\nDSOAL and OpenAL Soft   /   kcat and contributors\n\nArtwork from your local Driver: Parallel Lines installation.","Credits"));
  LabelAt(area,"The resolution filter and driving adjustments require Widescreen Fix. Frame limits and display overrides require both DxWrapper and the Direct3D 9 wrapper in Advanced.",24,313,530,94,10,muted);
  }
  [StructLayout(LayoutKind.Sequential)]struct RawDevice{public IntPtr handle;public uint type;}
@@ -239,8 +239,8 @@ partial class Launcher: Form {
  if(!File.Exists(asi+".off"))Extract(asi,"fix");
  if(!File.Exists(proxy+".off"))Extract(proxy,"wrapper");if(!File.Exists(snd+".off"))Extract(snd,"dsound");Extract(root+"dsoal-aldrv.dll","openal");Extract(root+"dinput8.dll","loader");Extract(wi,"wide");Extract(dx,"dx");Extract(audio,"sound");
  Check(!(File.Exists(asi)&&File.Exists(asi+".off")),"The scripts folder contains two copies of Widescreen Fix.");
- if(Directory.Exists(root+"! Portable Save")&&!Directory.Exists(save))Directory.Move(root+"! Portable Save",save);
- Directory.CreateDirectory(save);Check((File.GetAttributes(save)&FileAttributes.ReparsePoint)==0,"Save must be a local folder.");
+ MigrateSaves();
+ Directory.CreateDirectory(save);Check((File.GetAttributes(save)&FileAttributes.ReparsePoint)==0,"Saves must be a local folder.");
  if(!File.Exists(prefs))File.WriteAllText(prefs,defaults,Encoding.ASCII);
  PadStop();
  }
@@ -279,13 +279,13 @@ partial class Launcher: Form {
  }
  static string Backup(string type){
  Idle();string dir=Path.Combine(backups,DateTime.Now.ToString("yyyy-MM-dd_HH-mm-ss-fff")+"_"+type);
- CopyTree(save,dir+@"\Save");
+ CopyTree(save,dir+@"\Saves");
  foreach(string f in configs)File.Copy(f,Path.Combine(dir,Path.GetFileName(f)));
  return dir;
  }
  static void Restore(string source){
  Idle(); Check(Directory.GetFiles(source,"*.DPLSave").Length>0,"This folder contains no .DPLSave profiles.");
- Check(!backups.StartsWith(Path.GetFullPath(source).TrimEnd((char)92)+(char)92,StringComparison.OrdinalIgnoreCase),"Select the Save folder inside the backup.");string dir=Backup("before-restore"), stage=dir+@"\temp";
+ Check(!backups.StartsWith(Path.GetFullPath(source).TrimEnd((char)92)+(char)92,StringComparison.OrdinalIgnoreCase),"Select the Saves folder inside the backup.");string dir=Backup("before-restore"), stage=dir+@"\temp";
  CopyTree(source,stage);
  string old=dir+@"\previous";Directory.Move(save,old);
  try{Directory.Move(stage,save);}catch{Directory.Move(old,save);throw;}
@@ -433,15 +433,15 @@ partial class Launcher: Form {
 }
  try{
  Mount();PadStart();var p=Process.Start(new ProcessStartInfo(exe){WorkingDirectory=root,UseShellExecute=false});
- playing=true;Hide();
+ playing=true;WatchPad(p);Hide();
  var timer=new System.Windows.Forms.Timer{Interval=800};
- timer.Tick+=(o,e)=>{if(!p.HasExited||Running())return;timer.Stop();timer.Dispose();p.Dispose();playing=false;Show();Activate();
+ timer.Tick+=(o,e)=>{if(!p.HasExited||Running())return;timer.Stop();timer.Dispose();p.Dispose();playing=false;if(client==null){Show();Activate();}
  try{try{Recover();}finally{PadStop();}UpdateProfiles();status.Text="Game closed";}catch(Exception err){MessageBox.Show(err.Message);}};
  timer.Start();
  }catch{if(!Running()){try{Recover();}finally{PadStop();}}throw;}
  }
  Launcher(){
- Text="Driver: Parallel Lines   /   Launcher 1.1 by SkyforgerPT";BackColor=ink;ForeColor=Color.White;Font=Face(10);ClientSize=new Size(1038,658);StartPosition=FormStartPosition.CenterScreen;
+ Text="Driver: Parallel Lines   /   Launcher 1.2 by SkyforgerPT";BackColor=ink;ForeColor=Color.White;Font=Face(10);ClientSize=new Size(1038,658);StartPosition=FormStartPosition.CenterScreen;
  FormBorderStyle=FormBorderStyle.FixedSingle;MaximizeBox=false;AutoScaleMode=AutoScaleMode.None;
  Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath);
  Sidebar();
@@ -500,17 +500,17 @@ partial class Launcher: Form {
  Toggle(dx,"SetInitialWindowPosition","Set initial window position");
  Field(dx,"InitialWindowPositionLeft","Horizontal position","0",null,-32768,32768);
  Field(dx,"InitialWindowPositionTop","Vertical position","0",null,-32768,32768);Toggle(dx,"DisableLogging","Disable diagnostic logging");
- Plugins();Page("Saves","Portable saves","Save holds your profiles and game settings. Backups contains private copies. Keep both folders out of shared packages.");
+ Plugins();Page("Saves","Portable saves","Saves holds your profiles and game settings. Backups contains private copies. Keep both folders out of shared packages.");
  profiles=LabelAt(area,"",24,97,550,42,12,gold,true);UpdateProfiles();
- Btn(area,"Open Save folder",24,153,257,42,()=>Process.Start(save));Btn(area,"Open Backups folder",298,153,257,42,()=>{Directory.CreateDirectory(backups);Process.Start(backups);});
+ Btn(area,"Open Saves folder",24,153,257,42,()=>Process.Start(save));Btn(area,"Open Backups folder",298,153,257,42,()=>{Directory.CreateDirectory(backups);Process.Start(backups);});
  Btn(area,"Create backup",24,207,257,42,()=>{Backup("manual");status.Text="Backup saved in Backups";});
- Btn(area,"Restore backup",298,207,257,42,()=>{using(var dlg=new FolderBrowserDialog{Description="Select the Save folder to restore",SelectedPath=backups,ShowNewFolderButton=false}){
+ Btn(area,"Restore backup",298,207,257,42,()=>{using(var dlg=new FolderBrowserDialog{Description="Select the Saves folder to restore",SelectedPath=backups,ShowNewFolderButton=false}){
  if(dlg.ShowDialog()==DialogResult.OK&&MessageBox.Show("Replace all profiles and game settings? The launcher will back up your current files first.","Restore saved games",MessageBoxButtons.YesNo)==DialogResult.Yes){Restore(dlg.SelectedPath);Prepare();reload=true;Close();}}});
- LabelAt(area,"The launcher backs up existing profiles before each game session. Restoring replaces the entire Save folder and leaves mod settings unchanged.",24,268,526,85,10,muted);
+ LabelAt(area,"The launcher backs up existing profiles before each game session. Restoring replaces the entire Saves folder and leaves mod settings unchanged.",24,268,526,85,10,muted);
  status=LabelAt(this,"English    /    Portable",412,580,302,47,10,muted);
  Btn(this,"Reload",720,580,135,46,()=>{reload=true;Close();});
  Btn(this,"Save",868,580,149,46,Apply,true);
- SelectPage(0);DevicesTimer();FormClosing+=(o,e)=>{if(playing)e.Cancel=true;};
+ SelectPage(0);DevicesTimer();NativeStart();FormClosing+=(o,e)=>{if(playing)e.Cancel=true;};
  }
  static bool reload;
  [STAThread] static void Main(){
@@ -522,6 +522,7 @@ partial class Launcher: Form {
  }}catch(Exception e){MessageBox.Show(e.Message,"Driver • Launcher",MessageBoxButtons.OK,MessageBoxIcon.Error);}
  }
 }
+
 
 
 

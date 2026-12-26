@@ -16,7 +16,7 @@ struct Settings {
  GetModuleFileNameW(nullptr,path,MAX_PATH);
  wchar_t* sep=wcsrchr(path,L'\\');
  if(sep)sep[1]=0;
- if(wcslen(path)+20<MAX_PATH)wcscat_s(path,L"Save\\Launcher.ini");
+ if(wcslen(path)+20<MAX_PATH)wcscat_s(path,L"Saves\\Launcher.ini");
  auto read=[&](const wchar_t* key,int value){return (int)GetPrivateProfileIntW(L"Controller",key,value,path);};
  left=min(50,max(0,read(L"LeftDeadzone",0)));
  right=min(50,max(0,read(L"RightDeadzone",0)));
@@ -55,3 +55,4 @@ extern "C" DWORD WINAPI PadWrite(DWORD id,XINPUT_VIBRATION* rumble){
 extern "C" DWORD WINAPI PadCaps(DWORD id,DWORD flags,XINPUT_CAPABILITIES* caps){
  return XInputGetCapabilities(id,flags,caps);
 }
+
