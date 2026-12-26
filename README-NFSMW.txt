@@ -1,4 +1,4 @@
-NFSMW Toolkit Launcher 1.0.3  |  SkyforgerPT  |  Windows 11 x64
+NFSMW Toolkit Launcher 1.1.0  |  SkyforgerPT  |  Windows 11 x64
 
 Extract this ZIP into the existing portable game folder beside speed.exe.
 Keep LauncherUI intact. Run NFSMW Toolkit Launcher.exe.
@@ -6,6 +6,15 @@ No installer, BAT file, account or system-wide runtime installation is needed.
 The game, profiles and third-party mods are not included.
 
 Banner artwork loads from the installed game (Uninstall/uninst021.dat). To override it, add LauncherUI/cover.jpg. The image is not redistributed.
+
+What's new in 1.1.0
+Use Move to Saves on Overview or Saves to migrate ! Portable Save to Saves.
+The game keeps its NFS Most Wanted subfolder. Existing destinations are never merged.
+Green indicates installed or updated, yellow an available update, red a blocked release
+or setup problem, and grey a missing or disabled component. Check Updates refreshes
+all sources. At launch, checks older than six hours refresh in the background.
+No files install automatically. A manual import re-enables a disabled plugin after
+confirmation. Loaded last run means the DLL was observed in the game process.
 
 First run
 1. Open Dependencies and check the existing portable configuration.
@@ -18,7 +27,7 @@ First run
 5. Keep Xtended Input as the sole controller handler if it is installed.
 
 Mod Finder
-Search online queries official GitHub release feeds and searches the approved
+Check Updates queries official GitHub release feeds and searches the approved
 catalog and available release notes. Source opens the publisher's page.
 Install and Update apply verified packages immediately after backup. When
 GitHub supplies a SHA-256 digest it is checked. For older packages or local
@@ -51,6 +60,8 @@ Windows App SDK assemblies in LauncherUI and .NET Framework compiler.
 Tested offline with copied settings, profile snapshots, filtered ZIP extraction,
 a full INI round trip and renders of all 12 screens. Live downloads and races
 require separate validation.
+
+
 
 
 

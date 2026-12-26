@@ -12,10 +12,10 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 namespace Hub;
 public partial class Home{
- const string W="scripts/NFSMostWanted.WidescreenFix.ini",X="scripts/NFS_XtendedInput.ini",E="scripts/NFSMWExtraOptionsSettings.ini",R="scripts/NFSMWHDReflections.ini",M="scripts/MWFixes.ini",S="! Portable Save/NFS Most Wanted/",G=S+"Settings.ini",B="LauncherData/Backups";
- const string current="1.0.3";
+ const string W="scripts/NFSMostWanted.WidescreenFix.ini",X="scripts/NFS_XtendedInput.ini",E="scripts/NFSMWExtraOptionsSettings.ini",R="scripts/NFSMWHDReflections.ini",M="scripts/MWFixes.ini",B="LauncherData/Backups";
+ const string current="1.1.0";
  static readonly string[] pages={"Overview","Display","Graphics","Reflections","Camera & HUD","Controller","Gameplay","Mods","Mod Finder","Saves","Dependencies"};
- static readonly string[] configs={W,G,R,E,M,X};
+ 
  static readonly Encoding enc=Encoding.Latin1;
  static string Read(string path)=>File.Exists(path)?enc.GetString(File.ReadAllBytes(path)):"";
  static Regex Pattern(string key)=>new(@"(?im)^([ \t]*"+Regex.Escape(key)+@"[ \t]*=[ \t]*)([^;\r\n/]*?)(?=[ \t]*(?:;|//|\r?$))");
@@ -53,15 +53,15 @@ public partial class Home{
  var allowed=configs.Concat(Profiles()).Concat(mods.SelectMany(m=>m.Files)).Concat(mods.Select(m=>m.Path+".off")).ToHashSet(StringComparer.OrdinalIgnoreCase);
  var data=new Dictionary<string,byte[]>(StringComparer.OrdinalIgnoreCase);Safe(file);
  using var z=ZipFile.OpenRead(file);
- foreach(var e in z.Entries){bool absent=e.FullName.StartsWith("absent/");var p=absent?e.FullName[7..]:e.FullName;Safe(p);
- if(!allowed.Contains(p)&&!(Regex.IsMatch(p,@"^! Portable Save/NFS Most Wanted/[^/]+/[^/]+$")&&Path.GetFileName(p)==Path.GetFileName(Path.GetDirectoryName(p))&&!p.Contains('\\')&&!absent))throw new IOException("Unknown backup entry.");
+ foreach(var e in z.Entries){bool absent=e.FullName.StartsWith("absent/");var p=absent?e.FullName[7..]:e.FullName;p=Normalize(p);Safe(p);
+ if(!allowed.Contains(p)&&!(Regex.IsMatch(p,@"^(?:! Portable Save|Saves)/NFS Most Wanted/[^/]+/[^/]+$")&&Path.GetFileName(p)==Path.GetFileName(Path.GetDirectoryName(p))&&!p.Contains('\\')&&!absent))throw new IOException("Unknown backup entry.");
  data.Add(p,absent?null:Bytes(e));}
- Apply(data,"Before restore");}
+ if(data.TryGetValue(W,out var w)&&w!=null)data[W]=enc.GetBytes(Change(enc.GetString(w),Key,SaveRoot));Apply(data,"Before restore");digests.Clear();}
  Dictionary<(string file,string key),string> edits=new();
  Dictionary<string,string> originals=new();
  Dictionary<int,Func<string,Task>> actions=new();
  List<List<Field>> rows=new();int page;
- string message="Ready";bool onUpdates,refreshUpdates;
+ string message="Ready";bool onUpdates;
  static string Clean(string s)=>s??"";
  void Configure(string name){}
  void Live(){}
@@ -101,12 +101,12 @@ public partial class Home{
  return await dlg.ShowAsync()==ContentDialogResult.Primary;}
  static void Open(string path)=>Process.Start(new ProcessStartInfo(path){UseShellExecute=true});
  void CheckPlay(){
- if(!File.Exists("speed.exe")||!mods[0].Active||!mods[1].Active||Get(W,"CustomUserFilesDirectoryInGameDir")!="! Portable Save"||Get(W,"WriteSettingsToFile")!="1"||!File.Exists(G))throw new IOException("Portable setup incomplete. Check Dependencies.");
+ if(!File.Exists("speed.exe")||!mods[0].Active||!mods[1].Active||Get(W,Key)!=SaveRoot||Get(W,"WriteSettingsToFile")!="1"||!File.Exists(G))throw new IOException("Portable setup incomplete. Check Dependencies.");
  if(mods[2].Active&&Get(W,"ImproveGamepadSupport")!="0")throw new IOException("Select Use Xtended Input on Overview and save first.");}
  async Task Dispatch(string cmd){
  if(waiting)return;waiting=true;
  try{
- if(cmd=="quit"){if(edits.Count==0||await Confirm("Discard unsaved changes?","Your saved settings will stay intact.","Discard")){quit=true;Close();}return;}
+ if(cmd=="init")ReadChecks();if(cmd=="quit"){if(edits.Count==0||await Confirm("Discard unsaved changes?","Your saved settings will stay intact.","Discard")){quit=true;Close();}return;}
  if(cmd.StartsWith("set ")){var p=cmd.Split(' ');var id=int.Parse(p[1]);var x=Encoding.UTF8.GetString(Convert.FromBase64String(p[2]));
  var a=actions[id];if(a!=null)await a(x);if(x!="")return;}
  if(cmd.StartsWith("page ")){page=int.Parse(cmd[5..]);onUpdates=false;}
@@ -114,7 +114,7 @@ public partial class Home{
  if(cmd=="save"||cmd=="play"){Guard();SaveChanges();}
  if(cmd=="play"){if(mods[2].Active&&Get(W,"ImproveGamepadSupport")!="0"){if(!await Confirm("Use Xtended Input?","Turn off duplicate gamepad handling in Widescreen Fix and keep dynamic prompts. Your current INI will be backed up.","Apply and play"))return;Set(W,"ImproveGamepadSupport","0");SaveChanges();}CheckPlay();Backup(Snapshot(Profiles().Append(G)),"Before play");Render(false,true);
  using var game=Process.Start(new ProcessStartInfo(Path.GetFullPath("speed.exe")){WorkingDirectory=Environment.CurrentDirectory,UseShellExecute=false});
- await game.WaitForExitAsync();message="Game exited • "+game.ExitCode;}
+ await ObserveGame(game);await game.WaitForExitAsync();message=game.ExitCode==0?"Game closed • see Mods for loaded plugins":"Game exited • "+game.ExitCode;}
  Render(cmd.StartsWith("page ")||cmd=="init");
  }catch(Exception e){message=e.Message;Render(false);info.Text=message;}
  finally{waiting=false;}}
@@ -125,10 +125,10 @@ public partial class Home{
  void BuildRows(){
  switch(page){
  case 0:
- Row("Black Edition   /   2005",mods.Count(m=>m.Active)+" components active    •    "+Profiles().Count()+" local profiles    •    "+(File.Exists("speed.exe")?"speed.exe detected":"Extract the launcher beside speed.exe"));
+ Row("Black Edition   /   2005",mods.Count(m=>m.Active)+" components enabled    •    "+Profiles().Count()+" local profiles    •    "+(File.Exists("speed.exe")?"speed.exe detected":"Extract the launcher beside speed.exe"));
  Row("Original look","Native borderless, correct FOV, HD reflections, skip intro and high quality audio. Quality increases shadow and vehicle reflection resolution.",Act("Balanced",()=>Preset(false)),Act("Quality",()=>Preset(true)));
  if(mods[2].Active&&Value(W,"ImproveGamepadSupport")!="0")Row("Two gamepad handlers","Keep dynamic prompts and let Xtended Input handle the pad.",Act("Use Xtended Input",()=>Set(W,"ImproveGamepadSupport","0")));
- Row("Portable progress",S,Act("View saves",()=>page=9));
+ SaveLocation();
  Row("Community fixes","Find and compare official releases. No vehicle packs or reshades.",Act("Mod Finder",()=>page=8));
  Row("Pending changes",edits.Count==0?"Your current settings are intact.":string.Join("\n",edits.Select(x=>x.Key.key+"    "+Get(x.Key.file,x.Key.key)+" → "+x.Value)),Act("Discard edits",()=>{ClearEdits();message="Edits discarded";}));
  break;
@@ -163,13 +163,8 @@ public partial class Home{
  case 6:
  Tog(E,"ForceBlackEdition:Black Edition content|ShowSubs:Subtitles|EnableSound:Sound|EnableMusic:Music|ShowHUDOnLookBack:HUD when looking back|ReplayBlacklistRaces:Replay Blacklist races|ShowPercentOn1LapRaces:Single lap progress|AllowLongerProfileNames:Longer profile names|DisappearingWheelsFix:Disappearing wheels fix|HelicopterBountyFix:Helicopter bounty fix|ZeroBountyFix:Zero bounty fix|DDayFix:D-Day fix|BustedNISFix:Busted cinematic fix");
  Tog(M,"StabilityFixes:Stability fixes");Option(M,"PreventPurecall","R6025 prevention","","MWFixes warns this can affect police roadblocks.");break;
- case 7:
- foreach(var m in mods){
- var btn=m.Active?"Disable":"Enable";
- Row(m.Name,m.Local+"   •   "+m.Note,m.Core||(!m.Active&&!File.Exists(m.Path+".off"))?Array.Empty<Field>():new[]{Act(btn,()=>{RequireClean();string a=m.Path,b=a+".off";if(!m.Active)(a,b)=(b,a);if(m==mods[10]&&m.Active&&mods[11].Active)throw new IOException("Disable Camera Settings first.");if(m==mods[11]&&!m.Active&&!mods[10].Active)throw new IOException("Enable Custom Menus first.");if(File.Exists(b))throw new IOException("Destination exists.");Safe(a);Apply(new(){[a]=null,[b]=File.ReadAllBytes(a)},"Plugins");message=m.Name+" changed";})});}
- break;
- case 9:
- Row("Save profiles","Automatic snapshots before Play. Restore merges saved files and preserves newer profiles.",Act("Back up now",()=>{Guard();Backup(Snapshot(Profiles().Concat(configs.Where(File.Exists))),"Manual");message="Backup complete";}),Act("Open folder",()=>{if(Directory.Exists(S))Open(Path.GetFullPath(S));}));
+ case 7: break; case 9:
+ SaveLocation();Row("Save profiles","Automatic snapshots before Play. Restore merges saved files and preserves newer profiles.",Act("Back up now",()=>{Guard();Backup(Snapshot(Profiles().Concat(configs.Where(File.Exists))),"Manual");message="Backup complete";}),Act("Open folder",()=>{if(Directory.Exists(S))Open(Path.GetFullPath(S));}));
  foreach(var f in Profiles())Row(Path.GetFileName(f),File.GetLastWriteTime(f).ToString("dd MMM yyyy   HH:mm")+"    •    "+new FileInfo(f).Length+" bytes");
  if(Directory.Exists(B)){Row("Backup history","Restoring creates a fresh rollback copy.",Act("All backups",()=>Open(Path.GetFullPath(B))));foreach(var f in Directory.GetFiles(B,"*.zip").OrderDescending().Take(50))Row(Path.GetFileNameWithoutExtension(f),"",F("button","Restore",async _=>{RequireClean();if(await Confirm("Restore this backup?",Path.GetFileName(f),"Restore")){Restore(f);message="Backup restored";}}));}break;
  case 10:
@@ -177,8 +172,11 @@ public partial class Home{
  foreach(var f in new[]{"speed.exe","dinput8.dll","GLOBAL/GlobalB.lzc","LANGUAGES/English.bin","GLOBAL/XtendedInputButtons.tpk"}.Concat(configs))Row(f,File.Exists(f)?new FileInfo(f).Length.ToString("N0")+" bytes":"Missing");
  foreach(var f in new[]{"d3dx9_26.dll","vcruntime140.dll","msvcp140.dll"})Row(f,File.Exists(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.SystemX86),f))||File.Exists(f)?"Detected (x86)":"Not found");break;
  }
- if(rows.Count==0&&page!=8)Row("No matching settings","Check your installed components under Dependencies.");}
+ if(rows.Count==0&&page!=8&&page!=7)Row("No matching settings","Check your installed components under Dependencies.");}
 }
+
+
+
 
 
 

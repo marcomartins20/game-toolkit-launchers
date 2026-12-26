@@ -19,7 +19,7 @@ public partial class Home{
  public string[] Files=>(Path+"|"+Others).Split('|',StringSplitOptions.RemoveEmptyEntries);
  public string Url=>Guide!=""?Guide:GH+Repo+"/releases"+(Match.StartsWith("@")?"/tag/nfsmw":"");
  public string Local{get{if(!Active)return File.Exists(Path+".off")?"Disabled":"Not detected";
- try{return FileVersionInfo.GetVersionInfo(System.IO.Path.GetFullPath(Path)).FileVersion??"Installed • version unknown";}catch{return "Check file";}}}}
+ try{return Identified(this);}catch{return "Check file";}}}}
  static readonly Mod[] mods={
  new("Ultimate ASI Loader","dinput8.dll","ThirteenAG/Ultimate-ASI-Loader",@"^Ultimate-ASI-Loader\.zip$","Core • x86 plugin loader. File version may differ from release tag.","",true),
  new("Widescreen Fix","scripts/NFSMostWanted.WidescreenFix.asi","ThirteenAG/WidescreenFixesPack",@"@^NFSMostWanted\.WidescreenFix\.zip$","Core • portable saves, ultrawide, audio and HUD.",W+"|scripts/NFSMostWanted.WidescreenFix.tpk|scripts/buttons-playstation.tpk|scripts/buttons-xbox.tpk",true),
@@ -43,7 +43,7 @@ public partial class Home{
  ("Fusion Fix preview","Alternative to Widescreen Fix. Never stack both. Recheck portable saves before migrating.","https://fusionfix.io/games/nfsmw/"),
  ("Controller Support","Alternative rumble and remapping for 1.3. Do not mix with Xtended Input.",GH+mets+"/tree/main/Mods/controller_support"),
  ("Split Screen Support","Optional local play on version 1.3. Requires separate controller and menu setup.",GH+mets+"/tree/main/Mods/split_screen_support")};
- static readonly HttpClient net=new(){Timeout=TimeSpan.FromSeconds(35),MaxResponseContentBufferSize=160000000,DefaultRequestHeaders={{"User-Agent","NFSMW-Toolkit/1.0.3"}}};
+ static readonly HttpClient net=new(){Timeout=TimeSpan.FromSeconds(35),MaxResponseContentBufferSize=160000000,DefaultRequestHeaders={{"User-Agent","NFSMW-Toolkit/1.1.0"}}};
  record Release(string Tag,string Url="",string Hash="",string Note="",string Details="");
  Dictionary<Mod,Release> results=new();string query="",checkedAt="Check official releases to compare versions.";
  const string XDefault="scripts/NFS_XtendedInput.default.ini";
@@ -87,17 +87,14 @@ public partial class Home{
  static void CheckVersion(Mod m,Release rel){
  if(Blocked(m,rel))throw new IOException("September build held after a startup crash. Keep the existing Widescreen Fix.");
  if(m.Active&&Version.TryParse(m.Local,out var local)&&Version.TryParse(rel.Tag.TrimStart('v','V'),out var target)&&target<local)throw new IOException("Local version is newer. Downgrade skipped.");}
- async Task Direct(Mod m){
+ async Task Direct(Mod m){checkId++;
  RequireClean();info.Text="Checking "+m.Name+"…";
- Release rel=results.GetValueOrDefault(m)??await Fetch(m);results[m]=rel;
+ Release rel=results.GetValueOrDefault(m);if(string.IsNullOrEmpty(rel?.Url)){cache.Remove(m.Repo);rel=await Fetch(m);results[m]=rel;SaveChecks();}
  if(rel.Url=="")throw new IOException(m.Name+" • "+rel.Note);
  CheckVersion(m,rel);
  info.Text="Downloading "+m.Name+" "+rel.Tag+"…";await InstallMod(m,rel);}
  Button DirectButton(Mod m,Release r){
- bool held=Blocked(m,r);
- var b=Btn(held?"On hold":m.Active?"Update":"Install",()=>Work(()=>Direct(m)));
- b.IsEnabled=!held;return b;}
- static void MigrateInput(Dictionary<string,byte[]> data,ZipArchive zip){
+ string label=Badge(m,r);var b=Btn(label,()=>Work(async ()=>{if(label=="Enable"){TogglePlugin(m);return;}if(label=="Check"||label=="Retry"){checkId++;info.Text="Checking "+m.Name+"…";cache.Remove(m.Repo);results[m]=await Fetch(m);SaveChecks();message=m.Name+"  /  "+Compare(m,results[m]);return;}await Direct(m);}));if(label is "Updated" or "On hold" or "Local newer"){b.Tag=label;b.IsHitTestVisible=false;b.IsTabStop=false;bool ok=label=="Updated";b.Content=T(ok?"\u2713  Updated":label,13,ok?Brush(255,133,229,178):accent,true);b.Background=ok?Brush(38,41,176,112):Brush(38,240,191,70);}return b;} static void MigrateInput(Dictionary<string,byte[]> data,ZipArchive zip){
  if(!File.Exists(X)||Get(X,"DeadzonePercentLS")==""||File.Exists(XDefault))return;
  var entry=zip.Entries.Single(e=>e.Name.Equals(Path.GetFileName(X),StringComparison.OrdinalIgnoreCase));
  var cfg=enc.GetString(Bytes(entry));var defaults=enc.GetString(data[XDefault]);
@@ -130,7 +127,7 @@ public partial class Home{
  if(pe.PEHeaders.CoffHeader.Machine!=System.Reflection.PortableExecutable.Machine.I386||!pe.PEHeaders.IsDll)throw new IOException("Expected an x86 plugin.");}
  static Dictionary<string,byte[]> Package(Mod m,byte[] raw){
  var data=new Dictionary<string,byte[]>();
- if(raw.Length>1&&raw[0]=='M'&&raw[1]=='Z'){if(m!=mods[8]&&m!=mods[7])throw new IOException("Select the original ZIP.");data[m.Path]=raw;}
+ if(raw.Length>1&&raw[0]=='M'&&raw[1]=='Z'){if(m!=mods[8]&&m!=mods[7]&&m!=mods[6])throw new IOException("Select the original ZIP.");data[m.Path]=raw;}
  else{
  using var z=new ZipArchive(new MemoryStream(raw));if(z.Entries.Count>2000)throw new IOException("Unexpected archive.");
  foreach(var p in m.Files){
@@ -139,64 +136,71 @@ public partial class Home{
  if(entries.Count>1)throw new IOException("Multiple matching files. Choose a Most Wanted only archive.");
  if(entries.Count==1)data[p]=Bytes(entries[0]);}if(m==mods[2])MigrateInput(data,z);}
  if(!data.TryGetValue(m.Path,out var plugin))throw new IOException("This package does not contain "+m.Path+". Check game and version.");
- ValidatePlugin(plugin);
+ ValidatePlugin(plugin);if(m==mods[6]&&raw.Length==plugin.Length&&Known(Convert.ToHexString(SHA256.HashData(plugin)))!="1.0.0.800")throw new IOException("Unknown standalone HUD file. Select the original ZIP.");
  foreach(var p in m.Files.Where(p=>p.EndsWith(".ini")||p.EndsWith(".tpk")&&m.Repo==mets))if(!File.Exists(p)&&!data.ContainsKey(p))throw new IOException("Missing "+p);
  if(m==mods[1]&&!File.Exists(W))throw new IOException("Existing portable configuration required.");
  return data;}
  async Task InstallMod(Mod m,Release rel){
- RequireClean();if(File.Exists(m.Path+".off"))throw new IOException("Enable this component before updating it.");
+ RequireClean();
  if(m==mods[11]&&!mods[10].Active)throw new IOException("Install Custom Menus first.");
  if(m==mods[9]&&(File.Exists("scripts/NFSMostWanted.XboxRainDroplets.asi")||!File.Exists("scripts/NFSMostWanted.FusionFix.asi")))throw new IOException("Requires Fusion Fix without legacy rain. Keep the existing rain settings on Widescreen Fix.");
  byte[] raw;
  if(rel==null){
  var picker=new Windows.Storage.Pickers.FileOpenPicker();WinRT.Interop.InitializeWithWindow.Initialize(picker,WinRT.Interop.WindowNative.GetWindowHandle(this));
- picker.FileTypeFilter.Add(".zip");if(m==mods[8]||m==mods[7])picker.FileTypeFilter.Add(".asi");
+ picker.FileTypeFilter.Add(".zip");if(m==mods[8]||m==mods[7]||m==mods[6])picker.FileTypeFilter.Add(".asi");
  var f=await picker.PickSingleFileAsync();if(f==null)return;
  if(new FileInfo(f.Path).Length>160000000)throw new IOException("Archive too large.");
  raw=await File.ReadAllBytesAsync(f.Path);
  }else raw=await net.GetByteArrayAsync(rel.Url);
  string sha=Convert.ToHexString(SHA256.HashData(raw));
  if(rel!=null&&rel.Hash!=""&&!sha.Equals(rel.Hash,StringComparison.OrdinalIgnoreCase))throw new IOException("SHA-256 mismatch.");
- if(Blocked(m,new("",Hash:sha)))throw new IOException("September Widescreen Fix held after a startup crash.");var data=Package(m,raw);if(m==mods[3]&&rel?.Tag=="v10.0.1.1337"&&sha!="0B128F1B8C03AEA349DDFB4C9BE1373AD1B35853881ECDA24B453F3B465A5433")throw new IOException("Extra Options archive differs from the tested release.");
- if(data.All(x=>File.Exists(x.Key)&&File.ReadAllBytes(x.Key).SequenceEqual(x.Value))){message="Already installed • identical files";return;}
- if(rel!=null&&rel.Hash!=""&&m!=mods[8]&&m!=mods[9]){info.Text="Verified. Backing up "+m.Name+"…";Apply(data,"Mod install");message=m.Name+" "+rel.Tag+" installed • backup saved";return;} string note=m.Note+"\n\n"+(rel==null?"Local import • verify the source yourself":m.Repo+" • "+rel.Tag)+(rel?.Hash.Length>0?" • GitHub SHA-256 verified":"\nNo published checksum verified. Only continue if you trust this file.")+"\nSHA-256 "+sha+"\n\n"+string.Join("\n",data.Keys)+"\n\nExisting INIs are preserved. A rollback ZIP will be created.";
- message="No files changed";if(await Confirm(m.Name,note,m.Active?"Replace":"Install")){Apply(data,"Mod install");message=m.Name+" installed";}}
+ if(Blocked(m,new("",Hash:sha)))throw new IOException("September Widescreen Fix held after a startup crash.");var data=Package(m,raw);EnableFixes(m,data);if(m==mods[3]&&rel?.Tag=="v10.0.1.1337"&&sha!="0B128F1B8C03AEA349DDFB4C9BE1373AD1B35853881ECDA24B453F3B465A5433")throw new IOException("Extra Options archive differs from the tested release.");
+ if(data.All(x=>x.Value!=null&&File.Exists(x.Key)&&File.ReadAllBytes(x.Key).SequenceEqual(x.Value))||(rel!=null&&rel.Hash!=""&&m!=mods[8]&&m!=mods[9])){CommitMod(m,data,rel,sha);return;} string note=m.Note+"\n\n"+(rel==null?"Local import • verify the source yourself":m.Repo+" • "+rel.Tag)+(rel?.Hash.Length>0?" • GitHub SHA-256 verified":"\nNo published checksum verified. Only continue if you trust this file.")+"\nSHA-256 "+sha+"\n\n"+string.Join("\n",data.Keys)+"\n\nThe selected plugin will be enabled. A rollback ZIP will be created.";
+ message="No files changed";if(await Confirm(m.Name,note,m.Active?"Replace":"Install")){CommitMod(m,data,rel,sha);}}
  async void Work(Func<Task> fn){
  if(waiting)return;waiting=true;main.IsHitTestVisible=false;info.Text="Working…";
  try{await fn();}catch(Exception e){message=e.Message;}finally{waiting=false;main.IsHitTestVisible=true;if(!quit)Render(false);}}
- async Task Scan(){
+  int checkId;
+ async void CheckOnLaunch(){
+ if(!File.Exists("speed.exe")||File.Exists(Checks)&&File.GetLastWriteTimeUtc(Checks)>DateTime.UtcNow.AddHours(-6))return;
+ int round=checkId;
+ try{
+ var list=mods.Where(x=>x.Repo!="").Append(self).ToArray();
+ var found=await Task.WhenAll(list.Select(Fetch));
+ if(quit||waiting||round!=checkId)return;
+ results=list.Zip(found).ToDictionary(x=>x.First,x=>x.Second);
+ checkedAt=DateTime.Now.ToString("HH:mm")+"   /   "+found.Count(x=>x.Tag!="Unavailable")+" of "+list.Length+" sources available";
+ SaveChecks();
+ if(!quit&&!waiting&&!painting&&(page==0||page==7||onUpdates||page==8&&query==""))Render(false);
+ }catch{ /* Local play and manual updates remain available offline. */ }}
+
+ async Task Scan(){checkId++;info.Text="Checking updates…";cache.Clear();digests.Clear();
  var list=mods.Where(x=>x.Repo!="").Append(self).ToArray();
  var found=await Task.WhenAll(list.Select(Fetch));results=list.Zip(found).ToDictionary(x=>x.First,x=>x.Second);
- checkedAt=DateTime.Now.ToString("HH:mm")+"    •    "+found.Count(x=>x.Tag!="Unavailable")+" of "+list.Length+" feeds reached";message=checkedAt;}
+ checkedAt=DateTime.Now.ToString("HH:mm")+"    •    "+found.Count(x=>x.Tag!="Unavailable")+" of "+list.Length+" feeds reached";SaveChecks();message=checkedAt;}
  void Card(StackPanel list,string name,string desc,params Button[] buttons){
  var grid=GridOf(0,-1);grid.ColumnSpacing=10;var words=new StackPanel{Spacing=4};words.Children.Add(T(name,15,null,true));words.Children.Add(T(desc,12,muted));Put(grid,words);
  var controls=new StackPanel{Orientation=Orientation.Horizontal,Spacing=6,VerticalAlignment=VerticalAlignment.Center};foreach(var b in buttons)controls.Children.Add(b);Put(grid,controls,1);
  list.Children.Add(new Border{Child=grid,Background=Brush(20,255,255,255),CornerRadius=new CornerRadius(8),Padding=new Thickness(14,10,14,10)});}
  static string Compare(Mod m,Release rel){
- if(Blocked(m,rel))return "Build on hold • known startup crash";if(rel==null)return m.Repo==""?"Author download":"One click checks for a verified package";
+ if(SameVersion(m,rel))return "Current release   /   "+rel.Tag;if(Blocked(m,rel))return "Build on hold • known startup crash";if(rel==null)return m.Repo==""?(m.Active?"Installed locally   /   Manual updates":"Manual import"):(Badge(m,rel)=="Updated"?"Matches verified package":"No release check yet");
  string s=rel.Tag;
  if(m==mods[1]&&DateTime.TryParseExact(m.Local,"dd.MM.yyyy",System.Globalization.CultureInfo.InvariantCulture,System.Globalization.DateTimeStyles.None,out var date)&&DateTime.TryParseExact(s,"yyyy-MM-dd",System.Globalization.CultureInfo.InvariantCulture,System.Globalization.DateTimeStyles.None,out var release))s+=release>date?" / newer package":release==date?" / same date":" / local newer";else if(Version.TryParse(m.Local,out var local)&&Version.TryParse(s.TrimStart('v','V'),out var remote))s+=(remote>local?" • newer tag":remote==local?" • same version":" • check build");
  return s+"   "+rel.Note;}
  static string Snippet(Release r,string q){if(r==null||q.Trim().Length<2)return "";var s=Regex.Replace(r.Details??"",@"\s+"," ");int n=s.IndexOf(q.Trim(),StringComparison.OrdinalIgnoreCase);if(n<0)return "";int start=Math.Max(n-28,0);return "\n…"+s.Substring(start,Math.Min(120,s.Length-start))+"…";} void Finder(){
- var header=GridOf(0,-1);header.ColumnSpacing=8;var search=new TextBox{PlaceholderText="Search by mod, feature or author",Text=query};Put(header,search);Put(header,Btn("Search online",()=>Work(Scan)),1);
+ var header=GridOf(0,-1);header.ColumnSpacing=8;var search=new TextBox{PlaceholderText="Search by mod, feature or author",Text=query};Put(header,search);Put(header,Btn("Clear search",()=>search.Text=""),1);
  content.Children.Add(header);content.Children.Add(T(checkedAt+"    /    Verified updates install immediately with backup",12,muted));var list=new StackPanel{Spacing=6};content.Children.Add(list);
  void Filter(){
  list.Children.Clear();bool Has(string s)=>s.Contains(query.Trim(),StringComparison.OrdinalIgnoreCase);
  foreach(var m in mods.Where(m=>Has(m.Name+" "+m.Note+" "+m.Repo+" "+results.GetValueOrDefault(m)?.Details))){
  var rel=results.GetValueOrDefault(m);var buttons=new List<Button>{Btn("Import",()=>Work(()=>InstallMod(m,null)))};
- if(m.Repo!=""&&m!=mods[9])buttons.Add(DirectButton(m,rel));else buttons.Add(Btn("Source",()=>Open(m.Url)));
- Card(list,m.Name+"    /    "+m.Local,m.Note+"\n"+Compare(m,rel)+Snippet(rel,query),buttons.ToArray());}
+ if(File.Exists(m.Path+".off")||m.Repo!=""&&m!=mods[9])buttons.Add(DirectButton(m,rel));else buttons.Add(Btn("Source",()=>Open(m.Url)));
+ Component(list,m,m.Note+Snippet(rel,query),buttons.ToArray());}
  foreach(var g in guides.Where(g=>Has(g.name+" "+g.note)))Card(list,g.name,g.note,Btn("Author guide",()=>Open(g.link)));
  if(list.Children.Count==0)list.Children.Add(T("No matching fixes. Try HUD, rain or camera.",14));}
  Filter();search.TextChanged+=(_,_)=>{query=search.Text;Filter();};}
  static readonly Mod self=new("NFSMW Toolkit Launcher","NFSMW Toolkit Launcher.exe","marcomartins20/nfsmw-toolkit-launcher",@"^NFSMW-Toolkit-Launcher-[\d.]+\.zip$","Launcher");
- void Updates(){
- Card(content,"SkyforgerPT   /   "+current,checkedAt,Btn("Check online",()=>Work(Scan)));
- var r=results.GetValueOrDefault(self);
- if(r!=null&&r.Hash!=""&&Version.TryParse(r.Tag.TrimStart('v'),out var v)&&v>Version.Parse(current))Card(content,"Toolkit "+r.Tag,"Verified GitHub package",Btn("Update",()=>Work(()=>UpdateSelf(r))));
- else content.Children.Add(T("Toolkit feed: "+(r?.Tag??"Not checked"),13,muted));
- foreach(var m in mods)Card(content,m.Name+"    /    "+m.Local,Compare(m,results.GetValueOrDefault(m)),m.Repo!=""&&m!=mods[9]?DirectButton(m,results.GetValueOrDefault(m)):Btn("Mod Finder",()=>{query=m.Name;Send("page 8");}));}
- async Task UpdateSelf(Release r){
+ void Updates(){ToolkitRow();foreach(var m in mods.OrderByDescending(m=>Inspect(m).Title=="Update available").ThenByDescending(m=>m.Active)){var r=results.GetValueOrDefault(m);var buttons=new List<Button>();if(File.Exists(m.Path+".off")||m.Repo!=""&&m!=mods[9])buttons.Add(DirectButton(m,r));else buttons.Add(Btn("Import ZIP",()=>Work(()=>InstallMod(m,null))));Component(content,m,!m.Active?m.Note:"",buttons.ToArray());}} async Task UpdateSelf(Release r){
  RequireClean();if(!await Confirm("Update toolkit?",r.Tag+" • The toolkit will restart.","Continue"))return;
  var bytes=await net.GetByteArrayAsync(r.Url);if(!Convert.ToHexString(SHA256.HashData(bytes)).Equals(r.Hash,StringComparison.OrdinalIgnoreCase))throw new IOException("Invalid package.");
  string dir="LauncherUpdates/"+Guid.NewGuid().ToString("N")+"/";
@@ -205,6 +209,10 @@ public partial class Home{
  PutFile(dir+"Apply.exe",File.ReadAllBytes("LauncherUI/ToolkitUpdate.exe"));
  var ps=new ProcessStartInfo(Path.GetFullPath(dir+"Apply.exe")){UseShellExecute=false};ps.ArgumentList.Add(Environment.ProcessId.ToString());ps.ArgumentList.Add(self.Path);Process.Start(ps);quit=true;Close();}
 }
+
+
+
+
 
 
 

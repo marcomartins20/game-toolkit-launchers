@@ -44,7 +44,7 @@ public partial class Home:Window {
  view.Content=content;content.Margin=new Thickness(23,0,23,20);Put(panel,view,0,1);Put(main,panel,1,1);
  version=T("",12,muted);version.Margin=new Thickness(24,0,0,0);Put(main,version,0,2);
  bar=GridOf(0,-1,-1,-1);bar.ColumnSpacing=10;bar.Margin=new Thickness(24,0,24,0);
- info=T("Starting…",13,muted);Put(bar,info);Put(bar,Btn("Refresh",()=>{refreshUpdates=onUpdates;Send("refresh");}),1);save=Btn("Save",()=>Send("save"));Put(bar,save,2);
+ info=T("Starting…",13,muted);Put(bar,info);Put(bar,Btn("Check Updates",()=>{if(waiting)return;if(page!=8&&page!=7)onUpdates=true;Render(true);Work(Scan);}),1);save=Btn("Save",()=>Send("save"));Put(bar,save,2);
  play=Btn("▶ Play",()=>Send("play"));play.Width=144;play.FontWeight=Microsoft.UI.Text.FontWeights.SemiBold;Put(bar,play,3);Put(main,bar,1,2);
  var area=DisplayArea.GetFromWindowId(AppWindow.Id,DisplayAreaFallback.Primary).WorkArea;
  double scale=GetDpiForWindow(WinRT.Interop.WindowNative.GetWindowHandle(this))/96.0;
@@ -54,7 +54,7 @@ public partial class Home:Window {
  AppWindow.Changed+=(_,ev)=>{if(ev.DidSizeChange&&AppWindow.Presenter is OverlappedPresenter p&&p.State==OverlappedPresenterState.Restored){var sz=AppWindow.Size;int minW=Math.Min(area.Width,(int)(1030*scale)),minH=Math.Min(area.Height,(int)(660*scale));if(sz.Width<minW||sz.Height<minH)AppWindow.Resize(new Windows.Graphics.SizeInt32(Math.Max(sz.Width,minW),Math.Max(sz.Height,minH)));}};
  AppWindow.Closing+=(_,e)=>{if(!quit){e.Cancel=true;if(!waiting&&last?.busy!=true)Send("quit");}};
  liveTimer.Tick+=(_,_)=>Live();liveTimer.Start();
- main.Loaded+=async(_,_)=>{await Dispatch("init");};
+ main.Loaded+=async(_,_)=>{await Dispatch("init");CheckOnLaunch();};
  }
  [System.Runtime.InteropServices.DllImport("user32.dll")]static extern uint GetDpiForWindow(IntPtr hwnd);
  async void Send(string cmd){await Dispatch(cmd);}
@@ -110,11 +110,11 @@ public partial class Home:Window {
  Put(row,T(s.pages[i],14,a?accent:null,a),2);b.Content=row;left.Children.Add(b);
  }
  var update=Btn("",OpenUpdates);update.HorizontalAlignment=HorizontalAlignment.Stretch;update.HorizontalContentAlignment=HorizontalAlignment.Stretch;update.Padding=new Thickness(0);update.Height=s.pages.Length>9?35:39;update.Background=onUpdates?Brush(27,255,255,255):Brush(0,0,0,0);update.BorderThickness=new Thickness(0);
- var nav=GridOf(4,44,0);if(onUpdates)Put(nav,new Border{Background=accent,Height=19,CornerRadius=new CornerRadius(2)});Put(nav,new FontIcon{Glyph="\uE895",FontSize=16,Foreground=onUpdates?accent:muted},1);Put(nav,T("Updates",14,onUpdates?accent:null,onUpdates),2);update.Content=nav;left.Children.Add(update);
+ var pending=PendingNames();var nav=GridOf(4,44,0,-1);if(onUpdates)Put(nav,new Border{Background=accent,Height=19,CornerRadius=new CornerRadius(2)});Put(nav,new FontIcon{Glyph="\uE895",FontSize=16,Foreground=onUpdates?accent:muted},1);Put(nav,T("Updates",14,onUpdates?accent:null,onUpdates),2);if(pending.Length>0)Put(nav,new Border{CornerRadius=new CornerRadius(10),Margin=new Thickness(0,0,10,0),VerticalAlignment=VerticalAlignment.Center,Padding=new Thickness(8,1,8,2),Background=Warn,Child=T(pending.Length.ToString(),12,Brush(255,17,17,17),true)},3);update.Content=nav;left.Children.Add(update);
  title.Text=onUpdates?"Updates":s.pages[s.page];info.Text=s.busy?"Game running / Waiting for exit":Clean(s.status);
  left.IsHitTestVisible=view.IsHitTestVisible=bar.IsHitTestVisible=!s.busy;
  play.IsEnabled=save.IsEnabled=view.IsEnabled=!s.busy;
- content.Children.Clear();if(onUpdates)Updates();else { if(s.pages[s.page]=="Mod Finder")Finder();
+ content.Children.Clear();if(onUpdates||s.page==0||s.page==7||s.page==8)Notice(pending);if(onUpdates)Updates();else { if(s.page==7)InstalledPage(); if(s.pages[s.page]=="Mod Finder")Finder();
  if(title.Text=="Controller"){
  var tip="Use one gamepad handler at a time. The mappings below belong to Xtended Input.";
  content.Children.Add(T(tip,13,muted));}
@@ -186,6 +186,10 @@ public partial class Home:Window {
  default:return Btn(f.text,()=>Set());
  }}
 }
+
+
+
+
 
 
 

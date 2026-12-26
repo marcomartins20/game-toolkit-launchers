@@ -1,8 +1,8 @@
 # Need for Speed Most Wanted (2005) • Black Edition Toolkit Launcher
 
-**SkyforgerPT / 1.0.3 / Windows 11 x64**
+**SkyforgerPT / 1.1.0 / Windows 11 x64**
 
-[Download the portable ZIP](https://github.com/marcomartins20/nfsmw-toolkit-launcher/releases/download/v1.0.3/NFSMW-Toolkit-Launcher-1.0.3.zip) · [Release notes](https://github.com/marcomartins20/nfsmw-toolkit-launcher/releases/tag/v1.0.3) · [Screenshots](#screenshots)
+[Download the portable ZIP](https://github.com/marcomartins20/nfsmw-toolkit-launcher/releases/download/v1.1.0/NFSMW-Toolkit-Launcher-1.1.0.zip) · [Release notes](https://github.com/marcomartins20/nfsmw-toolkit-launcher/releases/tag/v1.1.0) · [Screenshots](#screenshots)
 
 Tune widescreen gameplay, skip the intro, adjust HD reflections and back up your progress in one portable launcher. Mod Finder checks selected authors' release feeds and lets you compare packages before installing them.
 
@@ -14,7 +14,14 @@ Tune widescreen gameplay, skip the intro, adjust HD reflections and back up your
 2. Run **NFSMW Toolkit Launcher.exe**. Check **Dependencies** and make a backup in **Saves**.
 3. Choose Balanced or Quality. Review changes in Overview and select Save or Play.
 
-Designed for an **existing portable installation** with Ultimate ASI Loader x86 and the classic [Widescreen Fix](https://github.com/ThirteenAG/WidescreenFixesPack/releases/tag/nfsmw). Play requires `CustomUserFilesDirectoryInGameDir = ! Portable Save`, `WriteSettingsToFile = 1` and an existing `! Portable Save/NFS Most Wanted/Settings.ini`. This is not a converter for a stock installation. The game, profiles and third-party mods are not included. The banner reads local artwork or your own `LauncherUI/cover.jpg`.
+Designed for an **existing portable installation** with Ultimate ASI Loader x86 and the classic [Widescreen Fix](https://github.com/ThirteenAG/WidescreenFixesPack/releases/tag/nfsmw). Play requires `CustomUserFilesDirectoryInGameDir = Saves` (or the legacy `! Portable Save`), `WriteSettingsToFile = 1` and an existing `NFS Most Wanted/Settings.ini` in that directory. This is not a converter for a stock installation. The game, profiles and third-party mods are not included. The banner reads local artwork or your own `LauncherUI/cover.jpg`.
+
+## What's new in 1.1.0
+
+- **Move to Saves** on Overview or Saves backs up the old folder, moves it to `Saves`, verifies every file and updates Widescreen Fix. If both directories exist the operation stops without merging. Restoring an older snapshot keeps the current save path.
+- **Check Updates** is available on every screen. Release checks refresh at startup after six hours. No updates are installed in the background.
+- **Green** means Installed or Updated. **Yellow** shows a newer release and the version change. The menu badge counts available updates. **Red** flags blocked releases or failed checks. **Grey** marks disabled or missing components.
+- Importing a disabled plugin enables it with a rollback snapshot. Known builds without version metadata are recognized by SHA-256, including HUD Adapter 1.0.0.800. **Loaded last run** means Windows reported the plugin in the game process. This does not guarantee every visual effect is working.
 
 ## Graphics, audio and input
 
@@ -27,7 +34,7 @@ Designed for an **existing portable installation** with Ultimate ASI Loader x86 
 
 ![Mod Finder](docs/page8.png)
 
-Search by name, author or feature. **Search online** queries GitHub and includes matching release notes. The catalog is curated. There are no car packs. Select **Install** or **Update** directly in Mod Finder or Updates. Verified packages download and install in one click with a rollback snapshot. The launcher checks GitHub's SHA-256 digest or a catalog hash for known packages. Local archives, builds without a verified digest and certain compatibility-sensitive fixes still require review. Existing INIs are preserved except for migration of legacy Xtended Input bindings and settings. The 12 September 2026 Widescreen Fix is on hold after a startup crash. Keep a working build such as 23 April 2026. A short in-memory cache and public release fallback reduce API traffic.
+Search by name, author or feature. **Check Updates** queries GitHub and includes matching release notes. The catalog is curated. There are no car packs. Select **Install** or **Update** directly in Mod Finder or Updates. Verified packages download and install in one click with a rollback snapshot. The launcher checks GitHub's SHA-256 digest or a catalog hash for known packages. Local archives, builds without a verified digest and certain compatibility-sensitive fixes still require review. Existing INIs are preserved except for migration of legacy Xtended Input bindings and settings. The 12 September 2026 Widescreen Fix is on hold after a startup crash. Keep a working build such as 23 April 2026. A short in-memory cache and public release fallback reduce API traffic.
 
 | Component | Support |
 | --- | --- |
@@ -53,4 +60,4 @@ Profiles and backups remain local. The launcher creates snapshots before Play an
 
 Use the LauncherUI runtime folder from the release alongside this source tree. Run Build-Toolkit.ps1 with PowerShell 7, .NET SDK 8.0.428, the 8.0.34 reference pack and the Windows .NET Framework compiler. Adjust the SDK paths if needed. The build reuses the WinUI runtime in the ZIP.
 
-ZIP SHA-256 `711DDE9D03AB0E6485C90385E33FB4882571DA883BA7A5EC8A479183E6F3F21E`
+ZIP SHA-256 `82FC866D25114DD934926B477837BB0BA41A77753EC528FC958476389B3BEA37`
