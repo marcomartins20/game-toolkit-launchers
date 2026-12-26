@@ -1,0 +1,5 @@
+*.cmd text eol=crlf
+*.cs text eol=lf
+*.md text eol=lf
+*.jpg binary
+*.exe binary

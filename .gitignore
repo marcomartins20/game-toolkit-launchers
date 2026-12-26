@@ -1,0 +1,15 @@
+# Local game data and backups
+*.u
+*.ini
+*.dll
+*.log
+*.bmp
+*.zip
+*.conf
+*.sav
+*.exe
+!bin/Pariah-Ultrawide.exe
+System/
+Save/
+Saves/
+Pariah-backup-*/
