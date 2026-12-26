@@ -8,7 +8,7 @@
 *.conf
 *.sav
 *.exe
-!bin/Pariah-Ultrawide.exe
+!src/SDL3.dll
 System/
 Save/
 Saves/

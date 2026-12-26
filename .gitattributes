@@ -3,3 +3,6 @@
 *.md text eol=lf
 *.jpg binary
 *.exe binary
+
+*.png binary
+*.dll binary

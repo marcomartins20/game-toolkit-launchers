@@ -1,69 +1,36 @@
-# Technical notes · v6.0
+# Pariah Ultrawide Launcher 1.1 · Technical notes
 
-## What the installer checks
+[Installation and feature list](README.md) · [Release notes](RELEASE.md)
 
-The reference is the Windows 1.03 System archive used during development. A matching version number alone does not guarantee matching files. The [target manifest](src/Targets.cs) contains input SHA-256 allowlists, absolute byte offsets, little-endian float values and expected output SHA-256 hashes. Only the five listed Unreal packages are patched. All checks run before installation. Each changed file gets a backup and a verified temporary replacement. On write failure the tool attempts to restore completed replacements.
+## Preset and compatibility
 
-| Package | Float fields | Purpose |
-|---|---:|---|
-| Engine.u | 3 | Camera defaults, 70° → 110° on the reference build |
-| VehicleWeapons.u | 40 | DisplayFOV and three PlayerViewOffset components for each model |
-| XInterfaceHuds.u | 8 | Ammo X 0.885, vehicle bar and background X 0.4536 |
-| XInterface.u | 9 | Option scale 0.55, title 0.58, Back 0.54, local messages 1.50 |
+The preset targets the Windows 1.03 campaign at 3440 × 1440. The launcher checks compatibility against the five package hashes in [Targets.cs](src/Targets.cs). Before comparing SHA-256 values, it normalizes only the editable fields in an in-memory copy. This allows custom values while detecting unexpected changes elsewhere.
+
+| File | Editable floats | Ultrawide preset |
+| --- | ---: | --- |
+| Engine.u | 3 | Camera FOV 110° |
+| VehicleWeapons.u | 40 | Ten model FOVs from 69° to 84° and individual X, Y and Z offsets |
+| XInterfaceHuds.u | 8 | Ammo X 0.885 and vehicle bar X 0.4536 |
+| XInterface.u | 9 | Menu options 0.55, headings 0.58, Back 0.54, local messages 1.50 |
 | XInterfaceCommon.u | 2 | Pause objectives 0.55 |
 
-## First-person models
+The preset sets HUD scale to 0.5. X positions represent fractions of the viewport width. Changing camera FOV also updates supported campaign profile settings. Applying the preset replaces pending visual edits and keeps controller settings. Check the resolution before saving.
 
-Offsets below are rounded for readability. Each row corresponds to four consecutive entries in the VehicleWeapons target array. The offsets are in game units.
+## Saving and recovery
 
-| Class | FOV | X | Y | Z |
-|---|---:|---:|---:|---:|
-| FragRifle | 74° | 19.645 | 6.073 | -28.768 |
-| GrenadeLauncher | 76° | 9.735 | 8.044 | 4.941 |
-| VGRocketLauncher | 84° | 31.482 | 11.449 | -3.271 |
-| GrenadeDetonator | 76° | 3.245 | 10.268 | 8.364 |
-| PlayerPlasmaGun | 69° | 21.828 | 10.832 | -3.986 |
-| TitansFist | 82° | 47.549 | 18.999 | -39.040 |
-| SniperRifle | 84° | 22.037 | 11.449 | -33.615 |
-| VGAssaultRifle | 84° | 22.037 | 11.449 | -33.615 |
-| BoneSaw | 84° | 23.612 | 8.178 | -28.578 |
-| HealingTool | 84° | 23.612 | 8.178 | -35.774 |
+The launcher remembers the installation in %LOCALAPPDATA%\Pariah-Ultrawide\folder.txt. Controller overrides use the PariahLauncher.Controller section of Pariah.ini. Each save lists the files it will change. The launcher checks the originals, creates Pariah-backup-*/System with a Launcher.sha256 manifest, verifies replacements and attempts rollback if a write fails.
 
-## Configuration and scope
+Only launcher backups with a manifest appear under Profiles & backups. Restore the original backups in reverse chronological order to undo several saves. Each restoration creates a new backup. Copy campaign saves separately before moving an installation. Avoid sharing profile files, personal folder paths or backups in public reports.
 
-The tool edits existing INIs in place. It updates the six WinDrv.WindowsClient viewport values, StartupFullscreen, HudScale, the explosion workaround, VSync and 8× anisotropy. A wrapper may override filtering and sync. It updates existing DefaultFOV keys in DefUser.ini under Engine.PlayerController and in single-player profile sections under PariahSP.SinglePlayerController. It leaves debug settings, key bindings and save paths alone. No permanent launcher or registry change is involved.
+## Troubleshooting
 
-The optional dgVoodoo2 path sets General ScalingMode to stretched_ar, GeneralExt WindowedAttributes to borderless, fullscreensize and FullscreenAttributes to fake, and DirectX Resolution to desktop. The Glide renderer is unaffected.
+- **Incompatible package.** Restore the matching Windows 1.03 files. Report the edition, filename and SHA-256 without uploading game files.
+- **Unexpected resolution.** The game video menu can override viewport keys. Close the game, reload the installation and reapply the preset before choosing your resolution. The launcher updates windowed, fullscreen and menu viewports.
+- **A weapon feels too close.** Increase its FOV in small steps and check zoom in gameplay. Adjust height and depth independently.
+- **Duplicate controller actions.** Disable other remappers. Start through Save & play. Check the slot, raw mappings and the default PC bindings.
+- **Explosion flashes.** Try Flash fix in Graphics. It controls HasNVidiaTexM32Tex. For missing audio, try disabling EAX and 3D audio.
+- **Compatibility.** Native 5120 × 2160, multiplayer and other controller models were outside the confirmed gameplay test.
 
-## Validation
+## Build
 
-From a Windows command prompt in the project directory, build with `build.cmd`. Replace the example path with your installation.
-
-```bat
-bin\Pariah-Ultrawide.exe --check "D:\Games\Pariah"
-bin\Pariah-Ultrawide.exe --apply "D:\Games\Pariah"
-bin\Pariah-Ultrawide.exe --check "D:\Games\Pariah"
-```
-
-The check is read-only. Apply skips the interactive prompt and requires the game to be closed. Exit code 1 means an error. A second check after installation should show zero updates.
-
-| Check | Result |
-|---|---|
-| Reference backup → all five target hashes | Passed |
-| Already patched installation, read-only | Passed, zero pending updates |
-| Restore backup and compare original files | Passed |
-| Unsupported modified package | Refused before writing |
-| dgVoodoo preset and sample profile binding | Passed in a staging folder |
-| 3440 × 1440 campaign | Earlier HUD, weapon and pause revisions observed in play |
-| Final V6 spacing, every weapon animation, vehicle centre | Further visual checks needed |
-| Native 5120 × 2160, multiplayer, other localizations | Untested |
-
-## Revision history
-
-- **V6** · Shared list labels reduced from 0.60 to 0.55.
-- **V5** · Smaller headings, Back and objectives. Local message scale raised from 1.20 to 1.50.
-- **V4** · Added 9° to the previous model FOVs and increased forward offsets by 6%.
-- **V3** · Adjusted pause and controls labels, local messages and the vehicle health bar.
-- **V2 and base preset** · Ammo placement, 110° camera, per-model offsets and display settings.
-
-For context on the original campaign see [WorthPlaying’s PC review](https://worthplaying.com/article/2005/10/16/reviews/28242-pc-review-pariah/).
+Run build.cmd with the 64-bit Windows .NET Framework 4.8 compiler and WPF. The build embeds the campaign image, the unmodified [SDL 3.4.22 x64 runtime](https://github.com/libsdl-org/SDL/releases/tag/release-3.4.22) and its [license](SDL-LICENSE.txt). When needed the launcher extracts SDL and its license to %LOCALAPPDATA%\Pariah-Ultrawide\SDL-3.4.22 and checks them against the embedded copies. The compiler may produce different hashes on rebuild. SHA256SUMS.txt identifies the distributed binaries.
