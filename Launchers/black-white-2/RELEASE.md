@@ -12,7 +12,7 @@ Close the game and launcher. Extract the complete ZIP into your game folder. Kee
 
 [Setup and component credits](https://github.com/marcomartins20/game-toolkit-launchers/tree/main/Launchers/black-white-2#readme) · Toolkit Launcher by **SkyforgerPT**
 
-SHA-256 · `1b589d36a94b0038a531030a9625c500130fc1a8b5441ddddeb8db3d991d4322`
+SHA-256 · `2edccf39594f469465dfee028c99f194a0f8c574d9823e68ca844fd3502a32b1`
 
 ### Screenshots
 

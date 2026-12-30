@@ -19,7 +19,7 @@ Interface and startup checks used a separate local test installation. Full gamep
 
 The ZIP was repacked to correct screenshot links in the included README. Launcher files are unchanged.
 
-SHA-256 `5af84926ffa62010088071e18e566f73432f13c37232d506383de09e07f64ac7`
+SHA-256 `418e259df799846f4e6e1a1961444c3f9152c3c73450e3043037143577b80c10`
 
 ## Screenshots
 

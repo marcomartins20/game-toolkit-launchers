@@ -60,4 +60,4 @@ Profiles and backups remain local. The launcher creates snapshots before Play an
 
 Use the LauncherUI runtime folder from the release alongside this source tree. Run Build-Toolkit.ps1 with PowerShell 7, .NET SDK 8.0.428, the 8.0.34 reference pack and the Windows .NET Framework compiler. Adjust the SDK paths if needed. The build reuses the WinUI runtime in the ZIP.
 
-ZIP SHA-256 `82FC866D25114DD934926B477837BB0BA41A77753EC528FC958476389B3BEA37`
+ZIP SHA-256 `0f4a47ad4594d0244ef89364469c619bcac88a1fc6ceb8a6ef00bc556682ed85`

@@ -27,7 +27,7 @@ Select a screenshot to see the full gallery for that game.
 | --- | --- | --- | --- |
 | [![Need for Speed: Most Wanted (2005) · Black Edition](Launchers/nfsmw/docs/page0.png)](Launchers/nfsmw/#screenshots) | [![Pariah](Launchers/pariah/media/Display.png)](Launchers/pariah/#screenshots) | [![Psi-Ops: The Mindgate Conspiracy](Launchers/psi-ops/docs/images/display.png)](Launchers/psi-ops/#screenshots) | [![The Chronicles of Riddick](Launchers/riddick/media/Overview.png)](Launchers/riddick/#screenshots) |
 
-> **Moving from the original repositories?** The archived builds still check the old addresses. Download the first new build for your game manually when available. Subsequent builds will check this repository automatically.
+> **Moving from the original repositories?** Download the current ZIP for your game once, even if its version number matches your installation. Replace the old launcher files after backing up saves and settings. The rebuilt launcher checks this repository for future updates to that game.
 
 ## Installation
 

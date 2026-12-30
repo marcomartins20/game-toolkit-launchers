@@ -14,7 +14,7 @@ Tested in Solitary Confinement at 3440 × 1440. The sample profile uses 85% HUD 
 
 Widescreen Fix and Ultimate ASI Loader by ThirteenAG. DxWrapper by elishacloud. Optional dgVoodoo 2 by Dege and DSOAL by kcat.
 
-SHA-256 `c10027998f2390a4b8a0e5ecae1201707e1c889bee2e1283aadd479d88434e41`
+SHA-256 `3a50ff4507a3a5a51e001be45fb16489412c356f9a6ae1ff7a239b5f7902bb8a`
 
 ## Screenshots
 

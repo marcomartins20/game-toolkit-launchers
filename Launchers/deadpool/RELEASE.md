@@ -12,7 +12,7 @@ Close the game and launcher. Extract the complete ZIP into your game folder. Kee
 
 [Setup and component credits](https://github.com/marcomartins20/game-toolkit-launchers/tree/main/Launchers/deadpool#readme) · Toolkit Launcher by **SkyforgerPT**
 
-SHA-256 · `ccddc4ceace8f8a01b9b6a71467995ea490167b5825892905ea450ffff214011`
+SHA-256 · `4c9b995245c344b1b8f2ee11f802a29afa6bc19ac136885642da6d085676d238`
 
 ### Screenshots
 

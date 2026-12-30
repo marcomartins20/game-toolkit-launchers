@@ -19,7 +19,7 @@ Extract the complete ZIP into the game directory. Start **Driver SF Toolkit Laun
 
 Interface and startup checks used a separate local test installation. Full gameplay, wheel input and live update installation remain unverified.
 
-SHA-256 `5d6a15a77b84f15f7e74a5fb50310df50433fc05e28f6fe93ec547ac2d28dd59`
+SHA-256 `5ee1ceb100698ff9d8d6c9bd3d8156c7afd0d8bded3d456de90313c28859902f`
 
 ## Screenshots
 
