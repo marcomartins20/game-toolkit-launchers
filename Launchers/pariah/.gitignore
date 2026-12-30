@@ -1,0 +1,15 @@
+# Local game data and backups
+*.u
+*.ini
+*.dll
+*.log
+*.bmp
+*.zip
+*.conf
+*.sav
+*.exe
+!src/SDL3.dll
+System/
+Save/
+Saves/
+Pariah-backup-*/
