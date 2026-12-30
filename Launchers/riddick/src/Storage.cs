@@ -125,7 +125,7 @@ partial class R {
    if(Directory.Exists(local.link))CopyTree(local.link,cfg,false);
    profileName=null;Load();
  }
- static void Recover(){try{shortPath.Recover();}finally{try{local.Recover();}finally{roam.Recover();}}}
+ static void Recover(){try{shortPath.Recover();}finally{try{local.Recover();}finally{roam.Recover();}}EndCubeDesktop();}
  static void Attach(){Closed();try{roam.Attach();local.Attach();if(options.Get("Short","1")=="1")shortPath.Attach();}catch{Recover();throw;}}
  static Encoding enc=Encoding.GetEncoding(28591);
  class Settings {

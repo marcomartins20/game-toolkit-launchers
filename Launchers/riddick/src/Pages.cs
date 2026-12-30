@@ -85,11 +85,28 @@ partial class R {
    var actions=GridOf(0,0,0);actions.Margin=new Thickness(-3,6,-3,0);
    Put(actions,Btn("Run system check",()=>Go(8)),0);Put(actions,Btn("Manage fixes",()=>Go(3)),1);Put(actions,Btn("View backups",()=>Go(7)),2);rows.Children.Add(actions);
  }
+ static void ApplyProfile(int width,int height,int refresh){
+   var rates=Rates(width,height);
+   Check(rates.Count>0,"This display does not report that resolution.");
+   ModeSet(width,height,rates.Contains(refresh)?refresh:rates.Max);
+   video.Put("VID_PIXELASPECT","-1.000000");
+   options.Put("KeepMode","1");options.Put("DPI","1");
+ }
  static void Display(){
-   Note("Change resolution here with the game closed. Restart after changing monitor modes.");
+   Note("Use Fullscreen for exact resolutions. In-game changes can shift the image. Exit the game, choose a preset here and relaunch.");
    var m=Screen(-1);var a=Mode();
-   Pick(options,"Window","Display mode",new[]{"Fullscreen","Windowed desktop","Borderless desktop"},"Desktop modes use the current display. Try borderless for Alt+Tab crashes.",i=>{if(i!=0&&video.Get("VID_MODE")!="desktop")options.Put("Exclusive",String.Join(" ",Mode()));if(i==0)ModeSet(int.Parse(a[0]),int.Parse(a[1]),int.Parse(a[3]));});
+   Pick(options,"Window","Display mode",new[]{"Fullscreen","Windowed desktop","Borderless desktop"},"Desktop modes follow Windows. For 3440 × 1440 on a 5K2K desktop, select the UW fullscreen preset.",i=>{if(i!=0&&video.Get("VID_MODE")!="desktop")options.Put("Exclusive",String.Join(" ",Mode()));if(i==0)ModeSet(int.Parse(a[0]),int.Parse(a[1]),int.Parse(a[3]));});
+   var log=Path.Combine(data,"Display.log");
+   try{
+     if(File.Exists(log)&&new FileInfo(log).Length<512){
+       var result=System.Text.RegularExpressions.Regex.Match(File.ReadAllText(log),@"^(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d) (Matched|Unresolved|Failed) client (\d+x\d+) at (-?\d+,-?\d+) style [A-F0-9]+ target (\d+x\d+)");
+       if(result.Success)Note("Last window check ("+result.Groups[1].Value.Replace('T',' ')+")   •   "+result.Groups[3].Value+" at "+result.Groups[4].Value+"   /   target "+result.Groups[5].Value+(result.Groups[2].Value=="Matched"?"   •   Matched":"   •   Check size and position. Try Fullscreen."));
+     }
+   }catch(IOException){}catch(UnauthorizedAccessException){}
+   string[] profiles={"1080p  /  1920 × 1080","UW 1440p  /  3440 × 1440","4K  /  3840 × 2160","5K2K  /  5120 × 2160"};
+   Row("Fullscreen presets","Use the desktop refresh rate when available, otherwise the highest listed rate. Auto aspect. Graphics unchanged.",Drop("Choose preset",profiles,i=>ApplyProfile(new[]{1920,3440,3840,5120}[i],new[]{1080,1440,2160,2160}[i],m==null?60:m[2])));
    if(!Desktop){
+   Note("Keep Auto aspect. For 1080p or 4K on ultrawide, use aspect ratio scaling in your GPU settings. Side bars are expected. Alt+Tab may minimise the game.");
    string[] modes={"1280 × 720","1280 × 800","1280 × 1024","1366 × 768","1600 × 900","1680 × 1050","1920 × 1080","1920 × 1200","2560 × 1080","2560 × 1440","2560 × 1600","3440 × 1440","3840 × 1080","3840 × 1600","3840 × 2160","5120 × 1440","5120 × 2160","5120 × 2880"};
    modes=AllModes(modes);string[] names=modes.Select(x=>x=="5120 × 2160"?x+"   ·   5K2K":x).ToArray();
    Row("Desktop",m==null?"Primary display":m[0]+" × "+m[1]+"  •  "+m[2]+" Hz",Btn("Use desktop",()=>{Native();Render(false);}),"\uE7F4");
@@ -99,7 +116,7 @@ partial class R {
    Flag(options,"KeepMode","Keep launcher resolution","Reapply this fullscreen mode on launch after in-game changes.",true);
    string[] hz=rates.Select(x=>x+" Hz").ToArray();
    Row("Refresh rate","Windows modes for this resolution.",Drop(a[3]+" Hz",hz,i=>ModeSet(int.Parse(a[0]),int.Parse(a[1]),rates.ElementAt(i))));
-   }else Note("Desktop modes are experimental. The game may cap or adjust the rendering area.");
+   }else Note("Borderless is experimental. At 5120 × 2160 the game can leave 59 pixels uncovered or shift the image. Use Fullscreen if this happens.");
    Flag(options,"DPI","Application DPI scaling","Use physical pixels to avoid cropping on scaled desktops.",true);
    Flag(video,"VID_VSYNC","Vertical sync","Synchronize frames to the display refresh rate.");
    bool restore=options.Get("PerformanceBackup")=="1";
@@ -110,6 +127,10 @@ partial class R {
  }
  static void Graphics(){
    Note("Anti-aliasing and ambient occlusion are mutually exclusive in the game menu.");
+   Row("Graphics comparison","Choose one effect at a time. VSync stays unchanged.",Drop("Choose effect",new[]{"Both off","AA 2×","AA 4×","SSAO medium","SSAO high"},i=>{
+     video.Put("R_ANTIALIAS",i==1?"2":i==2?"4":"0");
+     video.Put("XR_SSAO",i==3?"2":i==4?"3":"0");
+   }));
    Pick(video,"XR_SSAO","Ambient occlusion",new[]{"Off","Low","Medium","High"},"SSAO",i=>{if(i>0)video.Put("R_ANTIALIAS","0");});
    var aa=new[]{"0","2","4","8","16"};Row("Anti-aliasing","OpenGL sample request. Availability depends on your driver.",Drop(video.Get("R_ANTIALIAS","0")=="0"?"Off":video.Get("R_ANTIALIAS")+"×",new[]{"Off","2×","4×","8×","16×"},i=>{video.Put("R_ANTIALIAS",aa[i]);if(i>0)video.Put("XR_SSAO","0");}));
    Level(video,"R_ANISOTROPY","Anisotropic filtering",1);

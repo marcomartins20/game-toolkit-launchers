@@ -19,7 +19,7 @@ partial class R {
    Check(Directory.Exists(At("Content"))&&Directory.Exists(At("Content_Eng")),"English game content is missing.");
    Closed();Recover();Save(true);
    try{
-     Attach();
+     Attach();BeginCubeDesktop();
      var path=options.Get("Short","1")=="1"?Path.Combine(shortPath.link,@"System\Win32_x86\DarkAthena.exe"):exe;
      var info=new ProcessStartInfo(path){WorkingDirectory=Path.GetDirectoryName(path),UseShellExecute=false};
      string mode=(options.Get("XP")=="1"?"WINXPSP3 ":"")+(options.Get("DPI","1")=="1"?"HIGHDPIAWARE":"");

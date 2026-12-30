@@ -50,6 +50,43 @@ partial class R {
    if(debug)s=s.Replace(dbg+"\"",direct+"\" // RDK debug");
    return s;
  }
+ const string OriginalCubeIni="A76F35B9D47A862817F884474104C721B768838ADBBF6BD424A163FFF27957C3";
+ static string CubeIni{get{return Path.Combine(bin,"Riddick-CUbe-UW-config.ini");}}
+ static string CubeHeld{get{return Path.Combine(data,"Borderless.original.ini");}}
+ static byte[] CubeDesktop(byte[] bytes,string width,string height){
+   string original=enc.GetString(bytes);
+   return enc.GetBytes(original.Replace("width=auto","width="+width).Replace("height=auto","height="+height).Replace("borderless=false","borderless=true").Replace("resfix2=false","resfix2=true"));
+ }
+ static bool cubeSession;
+ static void BeginCubeDesktop(){
+   cubeSession=false;
+   if(options.Get("Window")!="2"||!File.Exists(CubeIni)||!File.Exists(manifest))return;
+   var mod=Path.Combine(bin,"Riddick CUbe UW.asi");
+   if(!File.Exists(mod)||Hash(mod)!="9630C7D46CC02108E48F39538DDD46A3B1188174C1687FB464DCAD44B33CF5EA")return;
+   Plain(CubeIni);
+   byte[] original=File.ReadAllBytes(CubeIni);
+   if(Digest(original)!=OriginalCubeIni)return;
+   var display=Screen(-1);if(display==null)return;
+   File.Copy(CubeIni,CubeHeld,false);
+   Check(Hash(CubeHeld)==OriginalCubeIni,"CUbe settings changed during startup.");
+   Write(CubeIni,CubeDesktop(original,display[0].ToString(),display[1].ToString()));cubeSession=true;
+ }
+ static void EndCubeDesktop(){
+   cubeSession=false;
+   if(!File.Exists(CubeHeld))return;
+   Plain(CubeHeld);Plain(CubeIni);
+   var original=File.ReadAllBytes(CubeHeld);
+   Check(Digest(original)==OriginalCubeIni,"Review the CUbe backup before launching.");
+   string current=Hash(CubeIni);
+   var dims=System.Text.RegularExpressions.Regex.Match(enc.GetString(File.ReadAllBytes(CubeIni)),@"(?m)^width=(auto|[0-9]{3,5})\r?\nheight=(auto|[0-9]{3,5})\r?$");
+   if(dims.Success){
+     var expected=CubeDesktop(original,dims.Groups[1].Value,dims.Groups[2].Value);
+     var prior=enc.GetBytes(enc.GetString(expected).Replace("resfix2=true","resfix2=false"));
+     if(current==Digest(expected)||current==Digest(prior))Write(CubeIni,original);
+   }
+   Check(Hash(CubeIni)==OriginalCubeIni,"CUbe settings changed. Original retained in RiddickData.");
+   File.Delete(CubeHeld);
+ }
  static string manifest{get{return Path.Combine(data,"CubeUW.files");}}
  static bool LooksLikeCube(string name){
    var s=name.ToLowerInvariant().Replace(" ","").Replace("_","").Replace("-","");
