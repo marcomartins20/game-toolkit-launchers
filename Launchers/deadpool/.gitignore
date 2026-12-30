@@ -1,0 +1,12 @@
+LauncherUI/
+Components/
+Flawless Widescreen/
+Saves/
+Backups/
+Binaries/
+TransGame/
+LauncherUpdates/
+*.exe
+*.zip
+*.sav
+*.profile
