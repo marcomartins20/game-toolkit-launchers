@@ -9,10 +9,10 @@ using System.Runtime.InteropServices;
 using System.Diagnostics;
 using System.Collections.Generic;
 partial class R {
- static string[] Mode(){var a=(video.Get("VID_MODE")=="desktop"?options.Get("Exclusive","1920 1080 32 60"):video.Get("VID_MODE","1920 1080 32 60")).Split(new[]{' '},StringSplitOptions.RemoveEmptyEntries);return a.Length==4&&a.All(x=>Int(x,0)>0)?a:new[]{"1920","1080","32","60"};}
+ static string[] Mode(){var a=((video.Get("VID_MODE")=="desktop"||options.Get("KeepMode","1")=="1"&&options.Get("Exclusive")!="")?options.Get("Exclusive","1920 1080 32 60"):video.Get("VID_MODE","1920 1080 32 60")).Split(new[]{' '},StringSplitOptions.RemoveEmptyEntries);return a.Length==4&&a.All(x=>Int(x,0)>0)?a:new[]{"1920","1080","32","60"};}
  static string ModeText(){if(Desktop)return options.Get("Window")=="2"?"Borderless desktop":"Windowed desktop";var a=Mode();return a[0]+" × "+a[1]+"   /   "+a[3]+" Hz";}
  static void ModeSet(int w,int h,int hz){
-   options.Put("Window","0");video.Put("VID_MODE",w+" "+h+" 32 "+hz);
+   options.Put("Window","0");options.Put("Exclusive",w+" "+h+" 32 "+hz);video.Put("VID_MODE",w+" "+h+" 32 "+hz);
    video.Put("VID_DWIDTH",w.ToString());video.Put("VID_DHEIGHT",h.ToString());
  }
  [DllImport("user32.dll",CharSet=CharSet.Unicode)]static extern bool EnumDisplaySettings(string name,int i,IntPtr data);
@@ -22,6 +22,26 @@ partial class R {
    if(!EnumDisplaySettings(null,index,p))return null;
    return new[]{Marshal.ReadInt32(p,172),Marshal.ReadInt32(p,176),Marshal.ReadInt32(p,184)};
    }finally{Marshal.FreeHGlobal(p);}
+ }
+ static SortedSet<int> Rates(int w,int h){
+   var rates=new SortedSet<int>();
+   for(int i=0;i<4096;i++){var r=Screen(i);if(r==null)break;if(r[0]==w&&r[1]==h&&r[2]>1)rates.Add(r[2]);}
+   return rates;
+ }
+ static int Preferred(int w,int h,int hz){
+   var rates=Rates(w,h);
+   if(rates.Contains(hz))return hz;
+   var m=Screen(-1);
+   if(m!=null&&rates.Contains(m[2]))return m[2];
+   return rates.Count==0?60:rates.Max;
+ }
+ static void Performance(bool restore){
+   string[] keys={"R_ANTIALIAS","XR_SSAO","VID_VSYNC"};
+   foreach(string key in keys){
+     if(!restore)options.Put("Previous_"+key,video.Get(key,"0"));
+     video.Put(key,restore?options.Get("Previous_"+key,"0"):"0");
+   }
+   options.Put("PerformanceBackup",restore?"0":"1");
  }
  static void Native(){
    int[] m=Screen(-1);Check(m!=null,"Could not read the monitor mode.");ModeSet(m[0],m[1],m[2]);
@@ -66,21 +86,24 @@ partial class R {
    Put(actions,Btn("Run system check",()=>Go(8)),0);Put(actions,Btn("Manage fixes",()=>Go(3)),1);Put(actions,Btn("View backups",()=>Go(7)),2);rows.Children.Add(actions);
  }
  static void Display(){
-   Note("Choose a mode supported by your monitor. Higher ultrawide modes can fall back or show black bars.");
+   Note("Change resolution here with the game closed. Restart after changing monitor modes.");
    var m=Screen(-1);var a=Mode();
-   Pick(options,"Window","Display mode",new[]{"Fullscreen","Windowed desktop","Borderless desktop"},"Desktop modes use the current display. Try borderless for Alt+Tab crashes.",i=>{if(i!=0&&video.Get("VID_MODE")!="desktop")options.Put("Exclusive",String.Join(" ",Mode()));});
+   Pick(options,"Window","Display mode",new[]{"Fullscreen","Windowed desktop","Borderless desktop"},"Desktop modes use the current display. Try borderless for Alt+Tab crashes.",i=>{if(i!=0&&video.Get("VID_MODE")!="desktop")options.Put("Exclusive",String.Join(" ",Mode()));if(i==0)ModeSet(int.Parse(a[0]),int.Parse(a[1]),int.Parse(a[3]));});
    if(!Desktop){
    string[] modes={"1280 × 720","1280 × 800","1280 × 1024","1366 × 768","1600 × 900","1680 × 1050","1920 × 1080","1920 × 1200","2560 × 1080","2560 × 1440","2560 × 1600","3440 × 1440","3840 × 1080","3840 × 1600","3840 × 2160","5120 × 1440","5120 × 2160","5120 × 2880"};
    modes=AllModes(modes);string[] names=modes.Select(x=>x=="5120 × 2160"?x+"   ·   5K2K":x).ToArray();
    Row("Desktop",m==null?"Primary display":m[0]+" × "+m[1]+"  •  "+m[2]+" Hz",Btn("Use desktop",()=>{Native();Render(false);}),"\uE7F4");
-   Row("Resolution","5K2K and 32:9 are experimental.",Drop(a[0]+" × "+a[1],names,i=>{var xy=modes[i].Split('×');ModeSet(int.Parse(xy[0]),int.Parse(xy[1]),m!=null&&int.Parse(xy[0])==m[0]&&int.Parse(xy[1])==m[1]?m[2]:60);}));
-   var rates=new SortedSet<int>();
-   for(int i=0;i<2000;i++){var r=Screen(i);if(r==null)break;if(r[0]==int.Parse(a[0])&&r[1]==int.Parse(a[1])&&r[2]>1)rates.Add(r[2]);}
-   if(rates.Count==0)rates.Add(60);
+   Row("Resolution","5K2K and 32:9 are experimental.",Drop(a[0]+" × "+a[1]+(a[0]=="5120"&&a[1]=="2160"?"   ·   5K2K":""),names,i=>{var xy=modes[i].Split('×');ModeSet(int.Parse(xy[0]),int.Parse(xy[1]),Preferred(int.Parse(xy[0]),int.Parse(xy[1]),int.Parse(a[3])));}));
+   var rates=Rates(int.Parse(a[0]),int.Parse(a[1]));
+   if(rates.Count==0)Note("Experimental preset. Windows does not list this mode.");else if(!rates.Contains(int.Parse(a[3])))Note("Selected refresh unavailable. Choose a listed rate or use desktop.");
+   Flag(options,"KeepMode","Keep launcher resolution","Reapply this fullscreen mode on launch after in-game changes.",true);
    string[] hz=rates.Select(x=>x+" Hz").ToArray();
    Row("Refresh rate","Windows modes for this resolution.",Drop(a[3]+" Hz",hz,i=>ModeSet(int.Parse(a[0]),int.Parse(a[1]),rates.ElementAt(i))));
    }else Note("Desktop modes are experimental. The game may cap or adjust the rendering area.");
+   Flag(options,"DPI","Application DPI scaling","Use physical pixels to avoid cropping on scaled desktops.",true);
    Flag(video,"VID_VSYNC","Vertical sync","Synchronize frames to the display refresh rate.");
+   bool restore=options.Get("PerformanceBackup")=="1";
+   Row("Frame pacing test","AA "+video.Get("R_ANTIALIAS","0")+"×  /  SSAO "+video.Get("XR_SSAO","0")+"  /  VSync "+(video.Get("VID_VSYNC")=="1"?"on":"off")+(restore?". Restore previous values.":". Turn all three off. Tearing is possible."),Btn(restore?"Restore settings":"Try lower load",()=>{Performance(restore);Render(false);}));
    DriverPanel();
    Section("STARTUP PRESETS");
    Row("Safe video mode","1920 × 1080 at 60 Hz, VSync on, SSAO and AA off.",Btn("Use preset",()=>{ModeSet(1920,1080,60);video.Put("VID_VSYNC","1");video.Put("XR_SSAO","0");video.Put("R_ANTIALIAS","0");Render(false);}));

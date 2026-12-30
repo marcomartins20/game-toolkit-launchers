@@ -77,7 +77,7 @@ partial class R{
  static void DriverPanel(){
    try{
      using(var n=new Nv()){
-       n.Open();var rates=new[]{-1,0,30,40,45,50,60,72,75,90,100,120,144,165,175,180,200,240,360};
+       n.Open();var rates=new[]{-1,0,30,40,45,50,60,72,75,90,100,120,144,162,165,175,180,200,240,330,360};
        DriverPick(Nv.Fps,"Frame rate limit",rates,rates.Select(x=>x==-1?"Driver default":x==0?"Native / uncapped":x+" FPS").ToArray(),n.Value(Nv.Fps));
        DriverPick(Nv.Threaded,"Threaded optimization",new[]{-1,0,1,2},new[]{"Driver default","Auto","On","Off"},n.Value(Nv.Threaded));
      }

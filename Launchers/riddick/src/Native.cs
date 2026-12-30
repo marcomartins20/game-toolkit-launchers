@@ -13,7 +13,7 @@ using System.Globalization;
 using System.Web.Script.Serialization;
 partial class R {
 
- const string gameTitle="The Chronicles of Riddick", releaseName="1.0";
+ const string gameTitle="The Chronicles of Riddick", releaseName="1.2";
  static readonly string homeDir=AppDomain.CurrentDomain.BaseDirectory;
  static string uiDir=Path.Combine(homeDir,"LauncherUI");
  static string NativeApp{get{return Path.Combine(uiDir,"Hub.exe");}}
@@ -79,7 +79,7 @@ partial class R {
  static void Report(string name,bool ok,string note){Line(name,(ok?"Detected":"Check files")+"   •   "+note);}
  static void HealthPanel(){
    Line("System check","Refresh rescans local files. For missing runtimes, download from Microsoft, then choose Install and review the signed setup.");
-   Report("Windows App SDK",File.Exists(NativeApp),"WinUI 3   /   x64   /   self-contained");
+   Report("Launcher runtime",File.Exists(NativeApp)&&File.Exists(Path.Combine(uiDir,"Hub.dll")),"Windows x64");
    long release=Convert.ToInt64(Microsoft.Win32.Registry.GetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\NET Framework Setup\NDP\v4\Full","Release",0));
    var net=Line(".NET Framework",release>=528040?"Detected   •   4.8 or newer":"4.8 required");
    if(release<528040){Act(net,"Download",()=>Website("https://dotnet.microsoft.com/en-us/download/dotnet-framework/net48"));Act(net,"Install…",()=>Setup("ndp48"));}
@@ -158,7 +158,7 @@ partial class R {
    if(cmd=="save"){Save(false);Render(false);status.Text="Settings saved";return;}
    if(cmd.StartsWith("page ")){selected=int.Parse(cmd.Substring(5));if(selected<pages.Length){page=selected;Render();}}
    if(cmd.StartsWith("set ")){DoSet(cmd);if(selected<pages.Length)selected=page;}
-   if(cmd=="refresh")Render(false);
+   if(cmd=="refresh"){Scan();Render(false);}
  }
  static void Publish(string err){
    panelRows.Clear();commands.Clear();

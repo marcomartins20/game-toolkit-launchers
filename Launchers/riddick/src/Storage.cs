@@ -170,7 +170,14 @@ partial class R {
  static void Save(bool launching){
    Closed();video.Put("DEFAULTGAMEPATH","Content;Content_Eng");video.Put("VID_RENDER","OpenGL");
    if(Desktop){var screen=Screen(-1);if(screen!=null){video.Put("VID_DWIDTH",screen[0].ToString());video.Put("VID_DHEIGHT",screen[1].ToString());}video.Put("VID_MODE","desktop");}
-   else if(video.Get("VID_MODE")==""||video.Get("VID_MODE")=="desktop")video.Put("VID_MODE",options.Get("Exclusive","1920 1080 32 60"));
+   else {
+     var a=Mode();int w=int.Parse(a[0]),h=int.Parse(a[1]),hz=int.Parse(a[3]);
+     if(launching){
+       var rates=Rates(w,h);
+       Check(rates.Count==0||rates.Contains(hz),"Refresh rate unavailable. Select a current rate in Display.");
+     }
+     ModeSet(w,h,hz);
+   }
    if(profileName!=null)video.Put("GAME_LASTVALIDPROFILE",profileName);
    if(!Dirty&&!launching)return;
    video.Validate();user.Validate();options.Validate();Snapshot();

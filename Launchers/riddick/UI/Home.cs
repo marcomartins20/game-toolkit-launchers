@@ -59,6 +59,14 @@ public partial class Home:Window {
  main.Loaded+=async(_,_)=>{await Listen();};
  }
  [System.Runtime.InteropServices.DllImport("user32.dll")]static extern uint GetDpiForWindow(IntPtr hwnd);
+ int toggledId=-1;
+ bool ToggleOnly(State next){
+   if(toggledId<0||next.busy||next.error?.Length>0||last==null||last.page!=next.page||!last.enabled.SequenceEqual(next.enabled))return false;
+   var field=next.rows.SelectMany(row=>row).FirstOrDefault(f=>f.id==toggledId&&f.kind=="toggle");
+   if(field==null)return false;
+   var before=last.rows.Select(row=>row.Select(f=>f.id==toggledId&&f.kind=="toggle"&&f.val!=field.val?field:f));
+   return JsonSerializer.Serialize(before)==JsonSerializer.Serialize(next.rows);
+ }
  void Send(string cmd){
  if(waiting||painting||quit)return;
  waiting=true;output.WriteLine(cmd);bar.IsHitTestVisible=left.IsHitTestVisible=view.IsHitTestVisible=false;
@@ -80,7 +88,12 @@ public partial class Home:Window {
  if(state.pages[state.page]=="Dependencies")dependencies=state.rows;
  bool top=state.page!=last?.page||onUpdates!=refreshUpdates;
  onUpdates=refreshUpdates;refreshUpdates=false;
- painting=true;Draw(state,top);last=state;painting=false;waiting=false;
+ painting=true;
+ if(!top&&!onUpdates&&ToggleOnly(state)){
+   info.Text=Clean(state.status);
+   left.IsHitTestVisible=view.IsHitTestVisible=bar.IsHitTestVisible=true;
+ }else Draw(state,top);
+ toggledId=-1;last=state;painting=false;waiting=false;
  if(state.error?.Length>0)await new ContentDialog{Title="Launcher",Content=state.error,CloseButtonText="OK",XamlRoot=main.XamlRoot,RequestedTheme=ElementTheme.Dark}.ShowAsync();
  if(state.busy){await Task.Delay(900);if(!waiting)Send("poll");}
  else if(Environment.GetEnvironmentVariable("SKYFORGER_UI_TEST")=="1")await Capture();
@@ -172,7 +185,7 @@ public partial class Home:Window {
  void Set(string value="")=>Send("set "+f.id+" "+Convert.ToBase64String(Encoding.UTF8.GetBytes(value)));
  string N(double v)=>v.ToString(System.Globalization.CultureInfo.InvariantCulture);
  switch(f.kind){
- case "toggle":var sw=new ToggleSwitch{OnContent="",OffContent="",MinWidth=0,Width=48,IsOn=f.val!=0};sw.Toggled+=(_,_)=>Set();return sw;
+ case "toggle":var sw=new ToggleSwitch{OnContent="",OffContent="",MinWidth=0,Width=48,IsOn=f.val!=0};sw.Toggled+=(_,_)=>{if(!painting&&!waiting){toggledId=f.id;Set();}};return sw;
  case "drop":case "edit":
  var cb=new ComboBox{Width=244,ItemsSource=f.items?.Select(Clean).ToArray(),IsEditable=f.kind=="edit",SelectedIndex=(int)f.val,PlaceholderText=f.text};
  if(cb.IsEditable){cb.Text=f.text;cb.TextSubmitted+=(_,e)=>{e.Handled=true;Set(e.Text);};}

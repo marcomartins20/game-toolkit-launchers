@@ -17,7 +17,7 @@ partial class R{
      else Note("Custom GLSL include detected. Preserved as installed.");
    }else Note("Missing shader include. Restore it from your game installer.");
    Flag(options,"Short","Short launch path","Recommended for Solidshield module errors. Uses a temporary NTFS junction.",true);
-   Flag(options,"DPI","Application DPI scaling","Try this for a cropped image on scaled desktops.");
+   Flag(options,"DPI","Application DPI scaling","Use physical pixels on scaled desktops. Restart the game to apply.",true);
    Flag(options,"XP","XP SP3 compatibility","Optional startup fallback. Only applies to the game process.");
    Section("VISUALS");
    if(File.Exists(At(grain))){
