@@ -1,0 +1,10 @@
+LauncherUI/
+Components/
+Saves/
+Backups/
+Data/
+LauncherUpdates/
+*.exe
+*.zip
+*.sav
+*.profile
