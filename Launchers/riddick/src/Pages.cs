@@ -1,0 +1,165 @@
+﻿using System;
+using System.IO;
+using System.Linq;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+using System.Runtime.InteropServices;
+using System.Diagnostics;
+using System.Collections.Generic;
+partial class R {
+ static string[] Mode(){var a=(video.Get("VID_MODE")=="desktop"?options.Get("Exclusive","1920 1080 32 60"):video.Get("VID_MODE","1920 1080 32 60")).Split(new[]{' '},StringSplitOptions.RemoveEmptyEntries);return a.Length==4&&a.All(x=>Int(x,0)>0)?a:new[]{"1920","1080","32","60"};}
+ static string ModeText(){if(Desktop)return options.Get("Window")=="2"?"Borderless desktop":"Windowed desktop";var a=Mode();return a[0]+" × "+a[1]+"   /   "+a[3]+" Hz";}
+ static void ModeSet(int w,int h,int hz){
+   options.Put("Window","0");video.Put("VID_MODE",w+" "+h+" 32 "+hz);
+   video.Put("VID_DWIDTH",w.ToString());video.Put("VID_DHEIGHT",h.ToString());
+ }
+ [DllImport("user32.dll",CharSet=CharSet.Unicode)]static extern bool EnumDisplaySettings(string name,int i,IntPtr data);
+ static int[] Screen(int index){
+   var p=Marshal.AllocHGlobal(220);
+   try{Marshal.Copy(new byte[220],0,p,220);Marshal.WriteInt16(p,68,220);
+   if(!EnumDisplaySettings(null,index,p))return null;
+   return new[]{Marshal.ReadInt32(p,172),Marshal.ReadInt32(p,176),Marshal.ReadInt32(p,184)};
+   }finally{Marshal.FreeHGlobal(p);}
+ }
+ static void Native(){
+   int[] m=Screen(-1);Check(m!=null,"Could not read the monitor mode.");ModeSet(m[0],m[1],m[2]);
+ }
+ static Border Stat(string icon,string title,string hint,Action a){
+   var c=new StackPanel();c.Children.Add(Icon(icon,21,amber));
+   var t=T(title,15,text,true);t.Margin=new Thickness(0,12,0,3);c.Children.Add(t);c.Children.Add(T(hint,12,dim));
+   var b=Box(c,tile,11,16);b.Margin=new Thickness(0,0,9,0);
+   b.Cursor=System.Windows.Input.Cursors.Hand;b.MouseEnter+=(s,e)=>b.Background=B("#313138");b.MouseLeave+=(s,e)=>b.Background=B(tile);b.MouseLeftButtonUp+=(s,e)=>Try(a);
+   return b;
+ }
+ static void Go(int n){page=n;Render();}
+ static void Home(){
+   var art=At(@"LauncherContent\Background.png");
+   var hero=new Grid{Height=248};
+   if(File.Exists(art)){
+     var img=new BitmapImage();img.BeginInit();img.CacheOption=BitmapCacheOption.OnLoad;
+     using(var f=File.OpenRead(art)){img.StreamSource=f;img.EndInit();}
+     hero.Background=new ImageBrush(img){Stretch=Stretch.UniformToFill,AlignmentX=AlignmentX.Right};
+   }
+   hero.SizeChanged+=(s,e)=>hero.Clip=new RectangleGeometry(new Rect(0,0,hero.ActualWidth,hero.ActualHeight),14,14);
+   var fade=new LinearGradientBrush(new GradientStopCollection{new GradientStop(Color.FromArgb(0,10,9,12),.4),new GradientStop(Color.FromArgb(245,10,9,12),1)},90);
+   hero.Children.Add(new Border{Background=fade});
+   var header=new StackPanel{VerticalAlignment=VerticalAlignment.Bottom,Margin=new Thickness(22,0,12,19)};
+   header.Children.Add(T("THE CHRONICLES OF RIDDICK      /      2009",11,amber,true));
+   var headline=T("Escape from Butcher Bay  +  Dark Athena",24,text,true);headline.Margin=new Thickness(0,3,0,0);header.Children.Add(headline);
+   hero.Children.Add(header);rows.Children.Add(hero);
+   var stats=GridOf(0,0,0);stats.Margin=new Thickness(0,14,-9,2);
+   bool complete=known.Keys.All(n=>File.Exists(Path.Combine(bin,n)));
+   Put(stats,Stat("\uE9D9",complete?"Engine detected":"Check game files",options.Get("Short","1")=="1"?"Short path enabled":"Full path enabled",()=>Go(8)),0);
+   Put(stats,Stat("\uE7F4",ModeText(),video.Get("VID_VSYNC")=="1"?"OpenGL   •   VSync on":"OpenGL   •   VSync off",()=>Go(1)),1);
+   Put(stats,Stat("\uE74E","Portable saves",Profiles().Length+(Profiles().Length==1?" profile":" profiles")+"   •   "+Sets().Length+(Sets().Length==1?" backup":" backups"),()=>Go(7)),2);
+   rows.Children.Add(stats);
+   Section("CAMPAIGNS");
+   foreach(string key in new[]{"EFBB","AODA"}){
+     int count=profile==null?0:Directory.GetFiles(Path.GetDirectoryName(profile),key+"_*").Length;
+     var tag=T(user.Get("GAME_FINISHED_"+key)=="1"?"Completed":count>0?"In progress":"New game",12,mint,true);
+     Row(key=="EFBB"?"Escape from Butcher Bay":"Assault on Dark Athena",count+" chapter saves",tag,key=="EFBB"?"\uE72E":"\uE7C1");
+   }
+   Note("Choose your campaign in the game menu. Local progress is backed up before launch.");
+   var actions=GridOf(0,0,0);actions.Margin=new Thickness(-3,6,-3,0);
+   Put(actions,Btn("Run system check",()=>Go(8)),0);Put(actions,Btn("Manage fixes",()=>Go(3)),1);Put(actions,Btn("View backups",()=>Go(7)),2);rows.Children.Add(actions);
+ }
+ static void Display(){
+   Note("Choose a mode supported by your monitor. Higher ultrawide modes can fall back or show black bars.");
+   var m=Screen(-1);var a=Mode();
+   Pick(options,"Window","Display mode",new[]{"Fullscreen","Windowed desktop","Borderless desktop"},"Desktop modes use the current display. Try borderless for Alt+Tab crashes.",i=>{if(i!=0&&video.Get("VID_MODE")!="desktop")options.Put("Exclusive",String.Join(" ",Mode()));});
+   if(!Desktop){
+   string[] modes={"1280 × 720","1280 × 800","1280 × 1024","1366 × 768","1600 × 900","1680 × 1050","1920 × 1080","1920 × 1200","2560 × 1080","2560 × 1440","2560 × 1600","3440 × 1440","3840 × 1080","3840 × 1600","3840 × 2160","5120 × 1440","5120 × 2160","5120 × 2880"};
+   modes=AllModes(modes);string[] names=modes.Select(x=>x=="5120 × 2160"?x+"   ·   5K2K":x).ToArray();
+   Row("Desktop",m==null?"Primary display":m[0]+" × "+m[1]+"  •  "+m[2]+" Hz",Btn("Use desktop",()=>{Native();Render(false);}),"\uE7F4");
+   Row("Resolution","5K2K and 32:9 are experimental.",Drop(a[0]+" × "+a[1],names,i=>{var xy=modes[i].Split('×');ModeSet(int.Parse(xy[0]),int.Parse(xy[1]),m!=null&&int.Parse(xy[0])==m[0]&&int.Parse(xy[1])==m[1]?m[2]:60);}));
+   var rates=new SortedSet<int>();
+   for(int i=0;i<2000;i++){var r=Screen(i);if(r==null)break;if(r[0]==int.Parse(a[0])&&r[1]==int.Parse(a[1])&&r[2]>1)rates.Add(r[2]);}
+   if(rates.Count==0)rates.Add(60);
+   string[] hz=rates.Select(x=>x+" Hz").ToArray();
+   Row("Refresh rate","Windows modes for this resolution.",Drop(a[3]+" Hz",hz,i=>ModeSet(int.Parse(a[0]),int.Parse(a[1]),rates.ElementAt(i))));
+   }else Note("Desktop modes are experimental. The game may cap or adjust the rendering area.");
+   Flag(video,"VID_VSYNC","Vertical sync","Synchronize frames to the display refresh rate.");
+   DriverPanel();
+   Section("STARTUP PRESETS");
+   Row("Safe video mode","1920 × 1080 at 60 Hz, VSync on, SSAO and AA off.",Btn("Use preset",()=>{ModeSet(1920,1080,60);video.Put("VID_VSYNC","1");video.Put("XR_SSAO","0");video.Put("R_ANTIALIAS","0");Render(false);}));
+ }
+ static void Graphics(){
+   Note("Anti-aliasing and ambient occlusion are mutually exclusive in the game menu.");
+   Pick(video,"XR_SSAO","Ambient occlusion",new[]{"Off","Low","Medium","High"},"SSAO",i=>{if(i>0)video.Put("R_ANTIALIAS","0");});
+   var aa=new[]{"0","2","4","8","16"};Row("Anti-aliasing","OpenGL sample request. Availability depends on your driver.",Drop(video.Get("R_ANTIALIAS","0")=="0"?"Off":video.Get("R_ANTIALIAS")+"×",new[]{"Off","2×","4×","8×","16×"},i=>{video.Put("R_ANTIALIAS",aa[i]);if(i>0)video.Put("XR_SSAO","0");}));
+   Level(video,"R_ANISOTROPY","Anisotropic filtering",1);
+   Pick(video,"R_PICMIP0","Texture quality",new[]{"Highest","High","Medium","Low"},"Applies to all 16 texture groups.",i=>{for(int j=1;j<16;j++)video.Put("R_PICMIP"+j,i.ToString());});
+   Flag(video,"XR_MOTIONBLUR_DOF","Motion blur and depth of field","",true);
+   Flag(video,"XR_CHARSHADOWS","Character shadows","",true);
+   Section("CALIBRATION");Level(video,"VID_GAMMA","Gamma");Level(video,"VID_BRIGHTNESS","Brightness");Level(video,"VID_BLACKLEVEL","Black level");
+ }
+ static bool NeedsProfile(){
+   if(profile!=null)return false;Note("Create a profile in the game first. It will appear here after you exit.");return true;
+ }
+ static void Sound(){
+   if(NeedsProfile())return;
+   Section("AUDIO");
+   Level(user,"SND_VOLUMESFX","Effects",1);Level(user,"SND_VOLUMEMUSIC","Music",1);Level(user,"SND_VOLUMEDIALOGUE","Dialogue",1);
+   Level(user,"SND_LFEVOLUME","Bass channel",0);Level(user,"SND_LFECUTOFF","Bass cutoff",0);
+   Section("STORY");
+   Flag(user,"GAME_SHOWTUTORIALS","Tutorials","",true);Flag(user,"GAME_BLOOD","Blood","",true,true);
+   if(File.Exists(At(@"Content\Waves\VO_Commentaries_1.xwc"))&&user.Get("GAME_FINISHED_EFBB")=="1")Flag(user,"GAME_COMMENTARY","Developer commentary","Escape from Butcher Bay",false,true);
+   else Note("Commentary requires its audio files and a completed Butcher Bay campaign.");
+   Section("SUBTITLES");
+   foreach(var n in new[]{"Interactive","Cutscene","Casual","Fighting","Darkness"})Flag(user,"GAME_SUBTITLE_"+n.ToUpperInvariant(),n,"",true,true);
+ }
+ static void Keys(){
+   if(NeedsProfile())return;
+   Section("MOUSE");
+   Level(user,"CONTROLLER_SENSITIVTY_X","Horizontal sensitivity",.08);Level(user,"CONTROLLER_SENSITIVTY_Y","Vertical sensitivity",.08);
+   Flag(user,"CONTROLLER_INVERTYAXIS","Invert vertical look");
+   Section("KEY BINDINGS");
+   var codes=new List<int>{1,15,28,29,42,56,57,240,241,248,249};
+   var names=new List<string>{"Esc","Tab","Enter","Left Ctrl","Left Shift","Left Alt","Space","Left mouse","Right mouse","Wheel up","Wheel down"};
+   foreach(string row in new[]{"2:1234567890","16:QWERTYUIOP","30:ASDFGHJKL","44:ZXCVBNM"}){
+     string[] p=row.Split(':');for(int i=0;i<p[1].Length;i++){codes.Add(int.Parse(p[0])+i);names.Add(p[1][i].ToString());}
+   }
+   foreach(string n in new[]{"Move_forward","Move_backward","Move_left","Move_right","Jump","Crouch","Eyeshine","Weaponselect","Weaponflashlight","Leanmode","Walk","Sprint","Primaryfire","Secondaryfire","Weaponmelee","Use","Reload","Journal"}){
+     string k="ACTION_"+n.ToUpperInvariant();int current=Int(user.Get(k),-1);if(current<0)continue;
+     int selected=codes.IndexOf(current);
+     Row(n.Replace('_',' '),"",Drop(selected<0?"Code "+current:names[selected],names.ToArray(),i=>{
+       string match=user.raw.Split('\n').Where(x=>x.StartsWith("*ACTION_")).Select(x=>x.Substring(1).Split(' ')[0]).FirstOrDefault(x=>x!=k&&!x.EndsWith("2")&&user.Get(x)==codes[i].ToString());
+       if(match!=null){if(!Ask("Swap with "+match.Substring(7)+"?"))return;user.Put(match,current.ToString());}
+       user.Put(k,codes[i].ToString());
+     }));
+   }
+ }
+ static void Controller(){
+   live=T("Reading controller…",13,mint,true);rows.Children.Add(Box(live,panel,9,13));
+   string[] slots=devices.Select((x,i)=>(i+1)+"   "+Pad.Name(x)).ToArray();
+   Row("Device","Connect before launching the game.",Drop(pad.name,slots,i=>{options.Put("Slot",(i+1).ToString());Scan();},255));
+   Flag(options,"Bridge","Controller fallback","Translate SDL input to default PC keys and mouse only while this game has focus. Turn off other remappers to avoid double input.");
+   if(options.Get("Bridge")=="1"){
+     Level(options,"Dead","Stick dead zone",.2,.65,.01);Level(options,"Aim","Aim speed",17,48,1);Flag(options,"Reverse","Invert fallback aim");
+     Section("FALLBACK BUTTONS");
+     for(int i=0;i<labels.Length;i++){int j=i;if(i>=15&&i<=18&&pad.paddles<i-14)continue;
+       int idx=Array.IndexOf(keys,Int(options.Get("Bind"+i),defaultKeys[i]));
+       Row(labels[i],"",Drop(actions[Math.Max(0,idx)],actions,k=>options.Put("Bind"+j,keys[k].ToString())));}
+   }else if(!NeedsProfile()){
+     Section("NATIVE GAMEPAD");
+     Level(user,"CONTROLLER_SENSITIVTY","Sensitivity",.333);
+     Level(user,"CONTROLLER_AUTOAIM","Aim assist",.7);Level(user,"CONTROLLER_FREELOOK","Free look",.167);
+     Level(user,"CONTROLLER_ACCELERATIONMOD_X","Horizontal acceleration",.667);Level(user,"CONTROLLER_ACCELERATIONMOD_Y","Vertical acceleration",.5);
+     Flag(user,"CONTROLLER_INVERTYAXIS","Invert vertical look");Flag(user,"GAME_VIBRATION","Vibration preference","Requires game and hardware support.",true);
+   }
+ }
+ static void ProfilesPage(){
+   Note("Snapshots cover both campaigns, the game configuration and launcher settings. Mods have separate switches.");
+   var list=Profiles();
+   if(list.Length>0)Row("Active profile","Save to use this profile on the next launch.",Drop(profileName,list,i=>{if(!Dirty||Ask("Discard unsaved settings and switch profiles?")){profileName=list[i];Load();video.Put("GAME_LASTVALIDPROFILE",profileName);}}));
+   Row("Portable saves","Saves  /  SaveGames",Btn("Open folder",()=>{Folder(saves);Visit(saves);}),"\uE8B7");
+   if(Directory.Exists(roam.link)||Directory.Exists(local.link))Row("Import Windows profile","Copy missing files only. Existing portable saves take priority.",Btn("Import",()=>{if(Ask("Copy missing files from the Windows profile? Pending settings will be discarded.")){ImportHost();Render();}}));
+   Row("Campaign backup","A snapshot is also created before each launch.",Btn("Back up now",()=>{Snapshot();Render();}),"\uE74E");
+   var sets=Sets();Section("RESTORE   /   "+sets.Length+" SNAPSHOTS");
+   if(sets.Length==0)Note("Your first backup will appear here.");
+   foreach(var p in sets){string dir=p;Row(Path.GetFileName(dir),"",Btn("Restore",()=>{if(Ask("Restore matching files and discard pending edits? Current data will be backed up. Newer extra files will be kept.")){Restore(dir);Render();}}));}
+ }
+}
+

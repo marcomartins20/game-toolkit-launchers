@@ -1,0 +1,14 @@
+lab/
+comparison/
+test/
+package/
+RiddickData/
+*.exe
+*.zip
+*.ini
+*.cfg
+*.dll
+!src/SDL3.dll
+*.log
+check.cmd
+Background*.png
