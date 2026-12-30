@@ -1,10 +1,10 @@
-# Need for Speed Most Wanted (2005) • Black Edition Toolkit Launcher
+# Need for Speed: Most Wanted (2005) · Black Edition Toolkit Launcher
 
-**SkyforgerPT / 1.1.0 / Windows 11 x64**
+[Game Toolkit Launchers](../../README.md) · SkyforgerPT · Windows 11 x64 · [Latest release](https://github.com/marcomartins20/nfsmw-toolkit-launcher/releases/latest)
 
-[Download the portable ZIP](https://github.com/marcomartins20/nfsmw-toolkit-launcher/releases/download/v1.1.0/NFSMW-Toolkit-Launcher-1.1.0.zip) · [Release notes](https://github.com/marcomartins20/nfsmw-toolkit-launcher/releases/tag/v1.1.0) · [Screenshots](#screenshots)
+Adjust widescreen rendering and HD reflections, compare mods and back up your progress.
 
-Tune widescreen gameplay, skip the intro, adjust HD reflections and back up your progress in one portable launcher. Mod Finder checks selected authors' release feeds and lets you compare packages before installing them.
+Guide for **v1.1.0** · [Screenshots](#screenshots)
 
 ![Overview](docs/page0.png)
 

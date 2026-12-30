@@ -1,8 +1,10 @@
-# Pariah Toolkit Launcher 1.4
+# Pariah Toolkit Launcher
 
-**by SkyforgerPT** · Windows x64 · [Download Pariah-Toolkit-Launcher-1.4.zip](https://github.com/marcomartins20/pariah-toolkit-launcher/releases/download/v1.4.0/Pariah-Toolkit-Launcher-1.4.zip) · [Release notes](https://github.com/marcomartins20/pariah-toolkit-launcher/releases/tag/v1.4.0) · [Screenshots](#screenshots)
+[Game Toolkit Launchers](../../README.md) · SkyforgerPT · Windows x64 · [Latest release](https://github.com/marcomartins20/pariah-toolkit-launcher/releases/latest)
 
-Tune ultrawide camera and weapon FOV, HUD scaling, dgVoodoo and controller settings. Keep local profiles and progress under `Saves`.
+Adjust camera and weapon FOV independently, scale the HUD and configure dgVoodoo. Profiles and progress stay under `Saves`.
+
+Guide for **v1.4.0** · [Screenshots](#screenshots)
 
 ## Graphics and startup
 
@@ -163,4 +165,4 @@ Created by [SkyforgerPT](https://github.com/marcomartins20) for Digital Extremes
 
 ## Build the WinUI 3 interface
 
-Publish UI/Hub.csproj with .NET 8 and Windows App SDK, or run `Build-Toolkit.ps1` against the extracted release runtime. Keep ToolkitUpdate.exe under LauncherUI. The game adapter retains its original internal build identifier. The visible toolkit version is 1.3.
+Publish UI/Hub.csproj with .NET 8 and Windows App SDK, or run `Build-Toolkit.ps1` against the extracted release runtime. Keep ToolkitUpdate.exe under LauncherUI. The game adapter retains its original internal build identifier.

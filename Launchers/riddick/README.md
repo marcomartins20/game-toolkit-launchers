@@ -1,8 +1,10 @@
-# The Chronicles of Riddick Toolkit Launcher 1.1
+# The Chronicles of Riddick Toolkit Launcher
 
-**by SkyforgerPT** · Windows x64 · [Download Riddick-Toolkit-Launcher-1.1.zip](https://github.com/marcomartins20/riddick-toolkit-launcher/releases/download/v1.1.0/Riddick-Toolkit-Launcher-1.1.zip) · [Release notes](https://github.com/marcomartins20/riddick-toolkit-launcher/releases/tag/v1.1.0) · [Screenshots](#screenshots)
+[Game Toolkit Launchers](../../README.md) · SkyforgerPT · Windows x64 · [Latest release](https://github.com/marcomartins20/riddick-toolkit-launcher/releases/latest)
 
-Manage Escape from Butcher Bay and Assault on Dark Athena, ultrawide support, compatibility fixes and controller fallback. Keep local profiles and progress under `Saves`.
+Launch Escape from Butcher Bay or Assault on Dark Athena with ultrawide and controller options. Profiles and progress stay under `Saves`.
+
+Guide for **v1.1.0** · [Screenshots](#screenshots)
 
 ## Graphics and startup
 

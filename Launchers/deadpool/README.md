@@ -1,8 +1,10 @@
-# Deadpool Toolkit Launcher 1.1
+# Deadpool Toolkit Launcher
 
-**by SkyforgerPT** · Windows 11 x64 · [Download the Windows ZIP](https://github.com/marcomartins20/deadpool-toolkit-launcher/releases/download/v1.1.0/Deadpool-Toolkit-Launcher-1.1.zip) · [Release notes](https://github.com/marcomartins20/deadpool-toolkit-launcher/releases/tag/v1.1.0) · [Screenshots](#screenshots)
+[Game Toolkit Launchers](../../README.md) · SkyforgerPT · Windows 11 x64 · [Latest release](https://github.com/marcomartins20/deadpool-toolkit-launcher/releases/latest)
 
-Keep your campaign beside the game, choose a frame limit, set up ultrawide correction and launch Deadpool from a single window.
+Set a frame cap, correct ultrawide framing and keep campaign saves beside the game.
+
+Guide for **v1.1.0** · [Screenshots](#screenshots)
 
 | Display | Compatibility | Progress |
 | --- | --- | --- |

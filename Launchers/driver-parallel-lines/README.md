@@ -1,8 +1,10 @@
-# Driver Parallel Lines Toolkit Launcher 1.3
+# Driver: Parallel Lines Toolkit Launcher
 
-**by SkyforgerPT** · Windows x64 · [Download DPL-Toolkit-Launcher-1.3.zip](https://github.com/marcomartins20/driver-parallel-lines-toolkit-launcher/releases/download/v1.3.0/DPL-Toolkit-Launcher-1.3.zip) · [Release notes](https://github.com/marcomartins20/driver-parallel-lines-toolkit-launcher/releases/tag/v1.3.0) · [Screenshots](#screenshots)
+[Game Toolkit Launchers](../../README.md) · SkyforgerPT · Windows x64 · [Latest release](https://github.com/marcomartins20/driver-parallel-lines-toolkit-launcher/releases/latest)
 
-Adjust ultrawide resolution filtering, camera, wheel input, audio and bundled widescreen fixes. Keep local profiles and progress under `Saves`.
+Configure wheel input, camera behaviour, audio and widescreen fixes. Profiles and progress stay under `Saves`.
+
+Guide for **v1.3.0** · [Screenshots](#screenshots)
 
 ## Graphics and startup
 
@@ -124,4 +126,4 @@ Independent community project by **SkyforgerPT**. Driver: Parallel Lines and the
 
 ## Build the WinUI 3 interface
 
-Publish UI/Hub.csproj with .NET 8 and Windows App SDK, or run `Build-Toolkit.ps1` against the extracted release runtime. Keep ToolkitUpdate.exe under LauncherUI. The game adapter retains its original internal build identifier. The visible toolkit version is 1.3.
+Publish UI/Hub.csproj with .NET 8 and Windows App SDK, or run `Build-Toolkit.ps1` against the extracted release runtime. Keep ToolkitUpdate.exe under LauncherUI. The game adapter retains its original internal build identifier.

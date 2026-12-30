@@ -1,10 +1,10 @@
 # Psi-Ops: The Mindgate Conspiracy Toolkit Launcher
 
-**SkyforgerPT / 1.1 / Windows 11 x64**
+[Game Toolkit Launchers](../../README.md) · SkyforgerPT · Windows 11 x64 · [Latest release](https://github.com/marcomartins20/psi-ops-toolkit-launcher/releases/latest)
 
-[Download the portable ZIP](https://github.com/marcomartins20/psi-ops-toolkit-launcher/releases/download/v1.1.0/PsiOps-Toolkit-Launcher-1.1.zip) · [Release notes](https://github.com/marcomartins20/psi-ops-toolkit-launcher/releases/tag/v1.1.0) · [Controller layout](#controller) · [All ten screens](#screenshots)
+Configure widescreen play, camera settings and Direct3D compatibility. The package includes the widescreen patch and ASI loader.
 
-Set up widescreen play, tune the camera and keep campaign progress with your game. The launcher includes the widescreen patch, ASI loader and a Direct3D compatibility option. You need your own Windows copy of Psi-Ops.
+Guide for **v1.1.0** · [Controller layout](#controller) · [All ten screens](#screenshots)
 
 ## Graphics and startup
 

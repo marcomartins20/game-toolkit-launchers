@@ -1,7 +1,10 @@
-# Black & White 2 Toolkit Launcher by SkyforgerPT
+# Black & White 2 Toolkit Launcher
 
-**[Download 1.1](https://github.com/marcomartins20/black-white-2-toolkit-launcher/releases/download/v1.1.0/BW2-Toolkit-Launcher-1.1.zip)** · Windows 11 x64 · [Release notes](https://github.com/marcomartins20/black-white-2-toolkit-launcher/releases/tag/v1.1.0) · [Controller layout](#controller-layout) · [Screenshots](#screenshots)  
-Launch Black & White 2 and Battle of the Gods from one window. Both campaigns use local saves, a shared display configuration and separate compatibility switches.
+[Game Toolkit Launchers](../../README.md) · SkyforgerPT · Windows 11 x64 · [Latest release](https://github.com/marcomartins20/black-white-2-toolkit-launcher/releases/latest)
+
+Switch between the base game and Battle of the Gods, with shared display settings and separate compatibility options.
+
+Guide for **v1.1.0** · [Controller layout](#controller-layout) · [Screenshots](#screenshots)
 
 ## Graphics and startup
 

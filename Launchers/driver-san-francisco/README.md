@@ -1,8 +1,10 @@
-# Driver San Francisco Toolkit Launcher 1.4.1
+# Driver: San Francisco Toolkit Launcher
 
-**by SkyforgerPT** · Windows x64 · [Download DSF-Toolkit-Launcher-1.4.1.zip](https://github.com/marcomartins20/driver-san-francisco-toolkit-launcher/releases/download/v1.4.1/DSF-Toolkit-Launcher-1.4.1.zip) · [Release notes](https://github.com/marcomartins20/driver-san-francisco-toolkit-launcher/releases/tag/v1.4.1) · [Screenshots](#screenshots)
+[Game Toolkit Launchers](../../README.md) · SkyforgerPT · Windows x64 · [Latest release](https://github.com/marcomartins20/driver-san-francisco-toolkit-launcher/releases/latest)
 
-Manage ultrawide settings, frame limits, controller tuning and five verified mod imports. Keep local profiles and progress under `Saves`.
+Tune steering, set frame limits and manage five supported mod imports. Profiles and progress stay under `Saves`.
+
+Guide for **v1.4.1** · [Screenshots](#screenshots)
 
 ## Graphics and startup
 
