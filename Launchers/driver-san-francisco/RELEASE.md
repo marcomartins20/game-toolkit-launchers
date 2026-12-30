@@ -1,6 +1,6 @@
 # Driver San Francisco Toolkit Launcher 1.4.1 by SkyforgerPT
 
-[Download the Windows ZIP](https://github.com/marcomartins20/driver-san-francisco-toolkit-launcher/releases/download/v1.4.1/DSF-Toolkit-Launcher-1.4.1.zip) · [Setup and controls](https://github.com/marcomartins20/driver-san-francisco-toolkit-launcher#windows-11-interface) · [Screenshots](https://github.com/marcomartins20/driver-san-francisco-toolkit-launcher#screenshots)
+[Download the Windows ZIP](https://github.com/marcomartins20/game-toolkit-launchers/releases/download/driver-san-francisco-v1.4.1/DSF-Toolkit-Launcher-1.4.1.zip) · [Setup and controls](https://github.com/marcomartins20/game-toolkit-launchers/tree/main/Launchers/driver-san-francisco#windows-11-interface) · [Screenshots](https://github.com/marcomartins20/game-toolkit-launchers/tree/main/Launchers/driver-san-francisco#screenshots)
 
 Manage ultrawide settings, frame limits, controller tuning and five verified mod imports. Keep local profiles and progress under `Saves`.
 
@@ -25,28 +25,28 @@ SHA-256 `5d6a15a77b84f15f7e74a5fb50310df50433fc05e28f6fe93ec547ac2d28dd59`
 
 ### Display
 
-![Display](https://raw.githubusercontent.com/marcomartins20/driver-san-francisco-toolkit-launcher/v1.4.1/docs/images/display.png)
+![Display](https://raw.githubusercontent.com/marcomartins20/game-toolkit-launchers/tree/main/Launchers/driver-san-francisco/v1.4.1/docs/images/display.png)
 
 ### Mods
 
-![Mods](https://raw.githubusercontent.com/marcomartins20/driver-san-francisco-toolkit-launcher/v1.4.1/docs/images/mods.png)
+![Mods](https://raw.githubusercontent.com/marcomartins20/game-toolkit-launchers/tree/main/Launchers/driver-san-francisco/v1.4.1/docs/images/mods.png)
 
 ### Controller
 
-![Controller](https://raw.githubusercontent.com/marcomartins20/driver-san-francisco-toolkit-launcher/v1.4.1/docs/images/controller.png)
+![Controller](https://raw.githubusercontent.com/marcomartins20/game-toolkit-launchers/tree/main/Launchers/driver-san-francisco/v1.4.1/docs/images/controller.png)
 
 ### Wheel
 
-![Wheel](https://raw.githubusercontent.com/marcomartins20/driver-san-francisco-toolkit-launcher/v1.4.1/docs/images/wheel.png)
+![Wheel](https://raw.githubusercontent.com/marcomartins20/game-toolkit-launchers/tree/main/Launchers/driver-san-francisco/v1.4.1/docs/images/wheel.png)
 
 ### Saves
 
-![Saves](https://raw.githubusercontent.com/marcomartins20/driver-san-francisco-toolkit-launcher/v1.4.1/docs/images/saves.png)
+![Saves](https://raw.githubusercontent.com/marcomartins20/game-toolkit-launchers/tree/main/Launchers/driver-san-francisco/v1.4.1/docs/images/saves.png)
 
 ### Dependencies
 
-![Dependencies](https://raw.githubusercontent.com/marcomartins20/driver-san-francisco-toolkit-launcher/v1.4.1/docs/images/dependencies.png)
+![Dependencies](https://raw.githubusercontent.com/marcomartins20/game-toolkit-launchers/tree/main/Launchers/driver-san-francisco/v1.4.1/docs/images/dependencies.png)
 
 ### Updates
 
-![Updates](https://raw.githubusercontent.com/marcomartins20/driver-san-francisco-toolkit-launcher/v1.4.1/docs/images/updates.png)
+![Updates](https://raw.githubusercontent.com/marcomartins20/game-toolkit-launchers/tree/main/Launchers/driver-san-francisco/v1.4.1/docs/images/updates.png)

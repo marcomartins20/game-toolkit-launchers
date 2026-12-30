@@ -12,6 +12,11 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 namespace Hub;
 public partial class Home{
+ static async System.Threading.Tasks.Task<string> ChannelTag(){
+ var version=(await net.GetStringAsync("https://raw.githubusercontent.com/marcomartins20/game-toolkit-launchers/main/Launchers/riddick/version.txt")).Trim();
+ if(!Regex.IsMatch(version,@"^[0-9]+\.[0-9]+\.[0-9]+$"))throw new System.FormatException("Invalid launcher version");
+ return "riddick-v"+version;
+ }
  string current,repo,prefix,host;int game;
  bool onUpdates,refreshUpdates,checking,installing;
  List<List<Field>> dependencies;
@@ -19,7 +24,7 @@ public partial class Home{
  void Configure(string name){
  game=name.Contains("Parallel")?0:name.Contains("Francisco")?1:name=="Pariah"?2:3;
  current=new[]{"1.3","1.4","1.3","1.1"}[game];
- repo="marcomartins20/"+new[]{"driver-parallel-lines","driver-san-francisco","pariah","riddick"}[game]+"-toolkit-launcher";
+ repo="marcomartins20/game-toolkit-launchers";
  prefix=new[]{"DPL","DSF","Pariah","Riddick"}[game]+"-Toolkit-Launcher-";
  host=new[]{"Driver PL","Driver SF","Pariah","Riddick"}[game]+" Toolkit Launcher.exe";
  }
@@ -132,12 +137,15 @@ public partial class Home{
  var html=await net.GetStringAsync(d.url);var m=Regex.Match(html,@"(?i)""(?:softwareVersion|version)""\s*:\s*""v?(\d+(?:\.\d+){1,3})""");if(!m.Success)return "Unavailable";remote=m.Groups[1].Value;
  }else{
  string feed=d.feed.Replace("/tags/","/releases/tags/");if(feed==d.feed)feed+="/releases/latest";
+ string channel=d.feed==repo?await ChannelTag():null;
+ if(channel!=null)feed=repo+"/releases/tags/"+channel;
  using var j=JsonDocument.Parse(await net.GetStringAsync("https://api.github.com/repos/"+feed));
  var root=j.RootElement;remote=root.GetProperty("tag_name").GetString();
+ if(channel!=null){if(remote!=channel||root.GetProperty("draft").GetBoolean()||root.GetProperty("prerelease").GetBoolean())return "Unavailable";remote=channel.Substring("riddick-".Length);}
  if(d.feed==repo&&Parse(remote)>Parse(current)){
  foreach(var a in root.GetProperty("assets").EnumerateArray()){
  string url=a.GetProperty("browser_download_url").GetString(),hash=a.GetProperty("digest").GetString()??"";
- if(url.StartsWith(GH+repo+"/releases/download/"+remote+"/"+prefix,StringComparison.Ordinal)&&url.EndsWith(".zip")&&Regex.IsMatch(hash,"^sha256:[a-f0-9]{64}$")){asset=url;digest=hash.Substring(7);break;}}}
+ if(url.StartsWith(GH+repo+"/releases/download/"+channel+"/"+prefix,StringComparison.Ordinal)&&url.EndsWith(".zip")&&Regex.IsMatch(hash,"^sha256:[a-f0-9]{64}$")){asset=url;digest=hash.Substring(7);break;}}}
  }
  var v=Parse(remote);if(v==null)return "Unavailable";
  var old=Parse(d.version);return (old==null?"Published ":v>old?"Update ":v==old?"Current / ":"Local newer / ")+Regex.Match(remote,@"\d+\.\d+(?:\.\d+){0,2}").Value;

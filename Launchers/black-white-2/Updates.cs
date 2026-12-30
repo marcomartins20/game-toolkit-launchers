@@ -12,7 +12,12 @@ using System.Collections.Generic;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 partial class Program{
- const string Project="https://github.com/marcomartins20/black-white-2-toolkit-launcher/releases",FixUrl="https://community.pcgamingwiki.com/files/file/3983-black-white-2-fixer/",DxUrl="https://github.com/elishacloud/dxwrapper/releases/latest",BW="https://www.bwgame.net/downloads/",VC="https://aka.ms/vs/17/release/vc_redist.x86.exe",AL="https://www.openal.org/downloads/",DX="https://www.microsoft.com/en-us/download/details.aspx?id=35";
+ static async System.Threading.Tasks.Task<string> ChannelTag(){
+ var version=(await net.GetStringAsync("https://raw.githubusercontent.com/marcomartins20/game-toolkit-launchers/main/Launchers/black-white-2/version.txt")).Trim();
+ if(!Regex.IsMatch(version,@"^[0-9]+\.[0-9]+\.[0-9]+$"))throw new System.FormatException("Invalid launcher version");
+ return "black-white-2-v"+version;
+ }
+ const string Project="https://github.com/marcomartins20/game-toolkit-launchers/releases",FixUrl="https://community.pcgamingwiki.com/files/file/3983-black-white-2-fixer/",DxUrl="https://github.com/elishacloud/dxwrapper/releases/latest",BW="https://www.bwgame.net/downloads/",VC="https://aka.ms/vs/17/release/vc_redist.x86.exe",AL="https://www.openal.org/downloads/",DX="https://www.microsoft.com/en-us/download/details.aspx?id=35";
  const string toolkit="BW2 Toolkit Launcher.exe";
  static readonly HttpClient net=new(){Timeout=TimeSpan.FromSeconds(15),MaxResponseContentBufferSize=32*1024*1024};
  static Program(){net.DefaultRequestHeaders.UserAgent.ParseAdd("BW2-Toolkit-Launcher/1.1");}
@@ -82,15 +87,17 @@ partial class Program{
 
  static Version ReleaseVersion(string s){var v=V(s);var m=Regex.Match(s,@"(?i)beta[. -]*(\d+)");return new Version(v.Major,v.Minor,v.Build,m.Success?int.Parse(m.Groups[1].Value):99999);}
  async Task SelfCheck(){
- const string repo="black-white-2-toolkit-launcher";
- links[0]="https://github.com/marcomartins20/"+repo+"/releases";using var json=JsonDocument.Parse(await net.GetStringAsync("https://api.github.com/repos/marcomartins20/"+repo+"/releases?per_page=30"));
- var rel=json.RootElement.EnumerateArray().Where(o=>!o.GetProperty("draft").GetBoolean()&&!o.GetProperty("prerelease").GetBoolean()&&Regex.IsMatch(o.GetProperty("tag_name").GetString(),@"(?i)^v?\d+\.\d+(\.\d+)?([. -]*beta[. -]*\d+)?$")).OrderByDescending(o=>ReleaseVersion(o.GetProperty("tag_name").GetString())).FirstOrDefault();
- if(rel.ValueKind==JsonValueKind.Undefined){info[0]="No published release";return;}
- tag=rel.GetProperty("tag_name").GetString();if(ReleaseVersion(tag)<=ReleaseVersion(installed[0])){info[0]="Up to date / "+tag;return;}
+ const string repo="game-toolkit-launchers";
+ string channel=await ChannelTag();
+ links[0]=Project+"/tag/"+channel;
+ using var json=JsonDocument.Parse(await net.GetStringAsync("https://api.github.com/repos/marcomartins20/"+repo+"/releases/tags/"+channel));
+ var rel=json.RootElement;
+ if(rel.GetProperty("tag_name").GetString()!=channel||rel.GetProperty("draft").GetBoolean()||rel.GetProperty("prerelease").GetBoolean())throw new System.FormatException();
+ tag=channel.Substring("black-white-2-".Length);if(ReleaseVersion(tag)<=ReleaseVersion(installed[0])){info[0]="Up to date / "+tag;return;}
  info[0]="New release "+tag;
  foreach(var x in rel.GetProperty("assets").EnumerateArray()){
  string name=x.GetProperty("name").GetString();if(!Regex.IsMatch(name,@"^BW2-Toolkit-Launcher-[\w.-]+\.zip$",RegexOptions.IgnoreCase)||!x.TryGetProperty("digest",out var hash))continue;
- string url=x.GetProperty("browser_download_url").GetString();if(!url.StartsWith(links[0]+"/download/",StringComparison.Ordinal)||!Regex.IsMatch(hash.GetString()??"","^sha256:[0-9a-f]{64}$"))continue;
+ string url=x.GetProperty("browser_download_url").GetString();if(!url.StartsWith(Project+"/download/"+channel+"/",StringComparison.Ordinal)||!Regex.IsMatch(hash.GetString()??"","^sha256:[0-9a-f]{64}$"))continue;
  digest=hash.GetString().Substring(7).ToUpperInvariant();asset=url;break;}}
  static async Task<string> VendorVersion(){using var response=await net.GetAsync(VC);response.EnsureSuccessStatusCode();var uri=response.RequestMessage.RequestUri;Check(uri.Scheme=="https"&&(uri.Host=="aka.ms"||uri.Host.EndsWith(".microsoft.com")||uri.Host.EndsWith(".visualstudio.com")),"Unexpected Microsoft host");string tmp=Path.Combine(Path.GetTempPath(),Guid.NewGuid()+".tmp");try{await File.WriteAllBytesAsync(tmp,await response.Content.ReadAsByteArrayAsync());var version=Local(tmp);Check(version.StartsWith("14."),"Unrecognized redistributable.");return version;}finally{File.Delete(tmp);}}
  async Task CheckOne(int i,Func<Task> task){try{await task();}catch(Exception e){info[i]="Could not verify";Log("Update "+i+" "+e.GetType().Name);}}

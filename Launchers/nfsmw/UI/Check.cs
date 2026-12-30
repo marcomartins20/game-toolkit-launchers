@@ -81,6 +81,7 @@ public partial class Home{
  if(!cache.TryGetValue(m.Repo,out var old)||old.when<DateTime.UtcNow.AddMinutes(-4))cache[m.Repo]=(DateTime.UtcNow,FetchLive(m));
  return cache[m.Repo].task;}
  static async Task<Release> FetchLive(Mod m){
+ if(m==self)return await ApiRelease(m);
  try{var r=await ApiRelease(m);if(!string.IsNullOrEmpty(r.Url))return WithDigest(m,r);if(r.Tag!="Unavailable")return r;}
  catch{}return await PublicRelease(m);}
  static bool Blocked(Mod m,Release rel)=>m==mods[1]&&(rel?.Tag=="2026-09-12"||rel?.Hash.Equals("7BE912197AC19134D5A64DFE61225E4EF85D612C4F64B96045727C3BF6735DF4",StringComparison.OrdinalIgnoreCase)==true);
@@ -107,14 +108,21 @@ public partial class Home{
  int i=0;defaults=pattern.Replace(defaults,a=>a.Groups[1].Value+old[i++].Groups[2].Value);}
  data[X]=enc.GetBytes(cfg);data[XDefault]=enc.GetBytes(defaults);}
 
+ static async System.Threading.Tasks.Task<string> ChannelTag(){
+ var version=(await net.GetStringAsync("https://raw.githubusercontent.com/marcomartins20/game-toolkit-launchers/main/Launchers/nfsmw/version.txt")).Trim();
+ if(!Regex.IsMatch(version,@"^[0-9]+\.[0-9]+\.[0-9]+$"))throw new System.FormatException("Invalid launcher version");
+ return "nfsmw-v"+version;
+ }
  static async Task<Release> ApiRelease(Mod m){
  try{
- using var doc=JsonDocument.Parse(await net.GetStringAsync("https://api.github.com/repos/"+m.Repo+"/releases/"+(m.Match.StartsWith("@")?"tags/nfsmw":"latest")));
+ string channel=m==self?await ChannelTag():null;
+ using var doc=JsonDocument.Parse(await net.GetStringAsync("https://api.github.com/repos/"+m.Repo+"/releases/"+(channel!=null?"tags/"+channel:m.Match.StartsWith("@")?"tags/nfsmw":"latest")));
  var root=doc.RootElement;var tag=root.GetProperty("tag_name").GetString();
+ if(channel!=null){if(tag!=channel||root.GetProperty("draft").GetBoolean()||root.GetProperty("prerelease").GetBoolean())throw new IOException();tag=channel.Substring("nfsmw-".Length);}
  var assets=root.GetProperty("assets").EnumerateArray().Where(a=>Regex.IsMatch(a.GetProperty("name").GetString(),m.Match.TrimStart('@'),RegexOptions.IgnoreCase)).ToArray();
  if(assets.Length!=1)return new(tag,Note:"Choose package at source");
  var asset=assets[0];var url=asset.GetProperty("browser_download_url").GetString();
- if(!url.StartsWith(GH+m.Repo+"/releases/download/",StringComparison.OrdinalIgnoreCase))throw new IOException();
+ if(!url.StartsWith(GH+m.Repo+"/releases/download/"+(channel==null?"":channel+"/"),StringComparison.OrdinalIgnoreCase))throw new IOException();
  var hash=asset.TryGetProperty("digest",out var h)?h.GetString()??"":"";
  if(m.Match.StartsWith("@"))tag=asset.GetProperty("updated_at").GetDateTime().ToString("yyyy-MM-dd");
  return new(tag,url,Regex.IsMatch(hash,"^sha256:[0-9a-f]{64}$")?hash[7..]:"",asset.GetProperty("name").GetString(),root.TryGetProperty("body",out var body)?body.GetString()??"":"");
@@ -199,7 +207,7 @@ public partial class Home{
  foreach(var g in guides.Where(g=>Has(g.name+" "+g.note)))Card(list,g.name,g.note,Btn("Author guide",()=>Open(g.link)));
  if(list.Children.Count==0)list.Children.Add(T("No matching fixes. Try HUD, rain or camera.",14));}
  Filter();search.TextChanged+=(_,_)=>{query=search.Text;Filter();};}
- static readonly Mod self=new("NFSMW Toolkit Launcher","NFSMW Toolkit Launcher.exe","marcomartins20/nfsmw-toolkit-launcher",@"^NFSMW-Toolkit-Launcher-[\d.]+\.zip$","Launcher");
+ static readonly Mod self=new("NFSMW Toolkit Launcher","NFSMW Toolkit Launcher.exe","marcomartins20/game-toolkit-launchers",@"^NFSMW-Toolkit-Launcher-[\d.]+\.zip$","Launcher");
  void Updates(){ToolkitRow();foreach(var m in mods.OrderByDescending(m=>Inspect(m).Title=="Update available").ThenByDescending(m=>m.Active)){var r=results.GetValueOrDefault(m);var buttons=new List<Button>();if(File.Exists(m.Path+".off")||m.Repo!=""&&m!=mods[9])buttons.Add(DirectButton(m,r));else buttons.Add(Btn("Import ZIP",()=>Work(()=>InstallMod(m,null))));Component(content,m,!m.Active?m.Note:"",buttons.ToArray());}} async Task UpdateSelf(Release r){
  RequireClean();if(!await Confirm("Update toolkit?",r.Tag+" • The toolkit will restart.","Continue"))return;
  var bytes=await net.GetByteArrayAsync(r.Url);if(!Convert.ToHexString(SHA256.HashData(bytes)).Equals(r.Hash,StringComparison.OrdinalIgnoreCase))throw new IOException("Invalid package.");

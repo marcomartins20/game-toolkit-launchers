@@ -1,6 +1,6 @@
 # The Chronicles of Riddick Toolkit Launcher
 
-[Game Toolkit Launchers](../../README.md) · SkyforgerPT · Windows x64 · [Latest release](https://github.com/marcomartins20/riddick-toolkit-launcher/releases/latest)
+[Game Toolkit Launchers](../../README.md) · SkyforgerPT · Windows x64 · [Latest release](https://github.com/marcomartins20/game-toolkit-launchers/releases/tag/riddick-v1.1.0)
 
 Launch Escape from Butcher Bay or Assault on Dark Athena with ultrawide and controller options. Profiles and progress stay under `Saves`.
 

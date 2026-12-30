@@ -1,6 +1,6 @@
 # Deadpool Toolkit Launcher
 
-[Game Toolkit Launchers](../../README.md) · SkyforgerPT · Windows 11 x64 · [Latest release](https://github.com/marcomartins20/deadpool-toolkit-launcher/releases/latest)
+[Game Toolkit Launchers](../../README.md) · SkyforgerPT · Windows 11 x64 · [Latest release](https://github.com/marcomartins20/game-toolkit-launchers/releases/tag/deadpool-v1.1.0)
 
 Set a frame cap, correct ultrawide framing and keep campaign saves beside the game.
 

@@ -1,6 +1,6 @@
 # Black & White 2 Toolkit Launcher
 
-[Game Toolkit Launchers](../../README.md) · SkyforgerPT · Windows 11 x64 · [Latest release](https://github.com/marcomartins20/black-white-2-toolkit-launcher/releases/latest)
+[Game Toolkit Launchers](../../README.md) · SkyforgerPT · Windows 11 x64 · [Latest release](https://github.com/marcomartins20/game-toolkit-launchers/releases/tag/black-white-2-v1.1.0)
 
 Switch between the base game and Battle of the Gods, with shared display settings and separate compatibility options.
 

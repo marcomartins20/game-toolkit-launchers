@@ -10,7 +10,7 @@ Close the game and launcher. Extract the complete ZIP into your game folder. Kee
 
 **Checks** / Captured every launcher tab with a demo profile. Gameplay, startup timing and performance still need confirmation.
 
-[Setup and component credits](https://github.com/marcomartins20/black-white-2-toolkit-launcher#readme) · Toolkit Launcher by **SkyforgerPT**
+[Setup and component credits](https://github.com/marcomartins20/game-toolkit-launchers/tree/main/Launchers/black-white-2#readme) · Toolkit Launcher by **SkyforgerPT**
 
 SHA-256 · `1b589d36a94b0038a531030a9625c500130fc1a8b5441ddddeb8db3d991d4322`
 
@@ -18,32 +18,32 @@ SHA-256 · `1b589d36a94b0038a531030a9625c500130fc1a8b5441ddddeb8db3d991d4322`
 
 **Display & interface**
 
-![Display & interface](https://raw.githubusercontent.com/marcomartins20/black-white-2-toolkit-launcher/main/media/0.png)
+![Display & interface](https://raw.githubusercontent.com/marcomartins20/game-toolkit-launchers/main/Launchers/black-white-2/media/0.png)
 
 **Campaigns**
 
-![Campaigns](https://raw.githubusercontent.com/marcomartins20/black-white-2-toolkit-launcher/main/media/1.png)
+![Campaigns](https://raw.githubusercontent.com/marcomartins20/game-toolkit-launchers/main/Launchers/black-white-2/media/1.png)
 
 **Components**
 
-![Components](https://raw.githubusercontent.com/marcomartins20/black-white-2-toolkit-launcher/main/media/2.png)
+![Components](https://raw.githubusercontent.com/marcomartins20/game-toolkit-launchers/main/Launchers/black-white-2/media/2.png)
 
 **Profiles & backups**
 
-![Profiles & backups](https://raw.githubusercontent.com/marcomartins20/black-white-2-toolkit-launcher/main/media/3.png)
+![Profiles & backups](https://raw.githubusercontent.com/marcomartins20/game-toolkit-launchers/main/Launchers/black-white-2/media/3.png)
 
 **Controller**
 
-![Controller](https://raw.githubusercontent.com/marcomartins20/black-white-2-toolkit-launcher/main/media/4.png)
+![Controller](https://raw.githubusercontent.com/marcomartins20/game-toolkit-launchers/main/Launchers/black-white-2/media/4.png)
 
 **Dependencies**
 
-![Dependencies](https://raw.githubusercontent.com/marcomartins20/black-white-2-toolkit-launcher/main/media/5.png)
+![Dependencies](https://raw.githubusercontent.com/marcomartins20/game-toolkit-launchers/main/Launchers/black-white-2/media/5.png)
 
 **Updates**
 
-![Updates](https://raw.githubusercontent.com/marcomartins20/black-white-2-toolkit-launcher/main/media/6.png)
+![Updates](https://raw.githubusercontent.com/marcomartins20/game-toolkit-launchers/main/Launchers/black-white-2/media/6.png)
 
 **Mod history**
 
-![Mod history](https://raw.githubusercontent.com/marcomartins20/black-white-2-toolkit-launcher/main/media/7.png)
+![Mod history](https://raw.githubusercontent.com/marcomartins20/game-toolkit-launchers/main/Launchers/black-white-2/media/7.png)

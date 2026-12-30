@@ -1,6 +1,6 @@
 # The Chronicles of Riddick Toolkit Launcher 1.1 by SkyforgerPT
 
-[Download the Windows ZIP](https://github.com/marcomartins20/riddick-toolkit-launcher/releases/download/v1.1.0/Riddick-Toolkit-Launcher-1.1.zip) · [Setup and controls](https://github.com/marcomartins20/riddick-toolkit-launcher#windows-11-interface) · [Screenshots](https://github.com/marcomartins20/riddick-toolkit-launcher#screenshots)
+[Download the Windows ZIP](https://github.com/marcomartins20/game-toolkit-launchers/releases/download/riddick-v1.1.0/Riddick-Toolkit-Launcher-1.1.zip) · [Setup and controls](https://github.com/marcomartins20/game-toolkit-launchers/tree/main/Launchers/riddick#windows-11-interface) · [Screenshots](https://github.com/marcomartins20/game-toolkit-launchers/tree/main/Launchers/riddick#screenshots)
 
 Manage Escape from Butcher Bay and Assault on Dark Athena, ultrawide support, compatibility fixes and controller fallback. Keep local profiles and progress under `Saves`.
 
@@ -25,44 +25,44 @@ SHA-256 `5af84926ffa62010088071e18e566f73432f13c37232d506383de09e07f64ac7`
 
 ### Overview
 
-![Overview](https://raw.githubusercontent.com/marcomartins20/riddick-toolkit-launcher/v1.1.0/media/Overview.png)
+![Overview](https://raw.githubusercontent.com/marcomartins20/game-toolkit-launchers/tree/main/Launchers/riddick/v1.1.0/media/Overview.png)
 
 ### Display
 
-![Display](https://raw.githubusercontent.com/marcomartins20/riddick-toolkit-launcher/v1.1.0/media/Display.png)
+![Display](https://raw.githubusercontent.com/marcomartins20/game-toolkit-launchers/tree/main/Launchers/riddick/v1.1.0/media/Display.png)
 
 ### Graphics
 
-![Graphics](https://raw.githubusercontent.com/marcomartins20/riddick-toolkit-launcher/v1.1.0/media/Graphics.png)
+![Graphics](https://raw.githubusercontent.com/marcomartins20/game-toolkit-launchers/tree/main/Launchers/riddick/v1.1.0/media/Graphics.png)
 
 ### Mods & fixes
 
-![Mods & fixes](https://raw.githubusercontent.com/marcomartins20/riddick-toolkit-launcher/v1.1.0/media/Mods.png)
+![Mods & fixes](https://raw.githubusercontent.com/marcomartins20/game-toolkit-launchers/tree/main/Launchers/riddick/v1.1.0/media/Mods.png)
 
 ### Mouse & keys
 
-![Mouse & keys](https://raw.githubusercontent.com/marcomartins20/riddick-toolkit-launcher/v1.1.0/media/Mouse.png)
+![Mouse & keys](https://raw.githubusercontent.com/marcomartins20/game-toolkit-launchers/tree/main/Launchers/riddick/v1.1.0/media/Mouse.png)
 
 ### Controller
 
-![Controller](https://raw.githubusercontent.com/marcomartins20/riddick-toolkit-launcher/v1.1.0/media/Controller.png)
+![Controller](https://raw.githubusercontent.com/marcomartins20/game-toolkit-launchers/tree/main/Launchers/riddick/v1.1.0/media/Controller.png)
 
 ### Audio & story
 
-![Audio & story](https://raw.githubusercontent.com/marcomartins20/riddick-toolkit-launcher/v1.1.0/media/Audio.png)
+![Audio & story](https://raw.githubusercontent.com/marcomartins20/game-toolkit-launchers/tree/main/Launchers/riddick/v1.1.0/media/Audio.png)
 
 ### Saves & profiles
 
-![Saves & profiles](https://raw.githubusercontent.com/marcomartins20/riddick-toolkit-launcher/v1.1.0/media/Profiles.png)
+![Saves & profiles](https://raw.githubusercontent.com/marcomartins20/game-toolkit-launchers/tree/main/Launchers/riddick/v1.1.0/media/Profiles.png)
 
 ### System check
 
-![System check](https://raw.githubusercontent.com/marcomartins20/riddick-toolkit-launcher/v1.1.0/media/System.png)
+![System check](https://raw.githubusercontent.com/marcomartins20/game-toolkit-launchers/tree/main/Launchers/riddick/v1.1.0/media/System.png)
 
 ### Dependencies
 
-![Dependencies](https://raw.githubusercontent.com/marcomartins20/riddick-toolkit-launcher/v1.1.0/media/Dependencies.png)
+![Dependencies](https://raw.githubusercontent.com/marcomartins20/game-toolkit-launchers/tree/main/Launchers/riddick/v1.1.0/media/Dependencies.png)
 
 ### Updates
 
-![Updates](https://raw.githubusercontent.com/marcomartins20/riddick-toolkit-launcher/v1.1.0/media/Updates.png)
+![Updates](https://raw.githubusercontent.com/marcomartins20/game-toolkit-launchers/tree/main/Launchers/riddick/v1.1.0/media/Updates.png)

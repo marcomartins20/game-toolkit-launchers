@@ -1,6 +1,6 @@
 # Pariah Toolkit Launcher
 
-[Game Toolkit Launchers](../../README.md) · SkyforgerPT · Windows x64 · [Latest release](https://github.com/marcomartins20/pariah-toolkit-launcher/releases/latest)
+[Game Toolkit Launchers](../../README.md) · SkyforgerPT · Windows x64 · [Latest release](https://github.com/marcomartins20/game-toolkit-launchers/releases/tag/pariah-v1.4.0)
 
 Adjust camera and weapon FOV independently, scale the HUD and configure dgVoodoo. Profiles and progress stay under `Saves`.
 

@@ -10,7 +10,7 @@ Download **PsiOps-Toolkit-Launcher-1.1.zip** below. Close the game and toolkit, 
 
 Tested in Solitary Confinement at 3440 × 1440. The sample profile uses 85% HUD width, 16× filtering, 4× MSAA, 2× scaling on each axis and a 60 FPS cap. Actual frame pacing and 5K2K output remain unverified.
 
-[Installation](https://github.com/marcomartins20/psi-ops-toolkit-launcher#installation) · [Graphics](https://github.com/marcomartins20/psi-ops-toolkit-launcher#graphics) · [Controller](https://github.com/marcomartins20/psi-ops-toolkit-launcher#controller) · [Third-party credits](https://github.com/marcomartins20/psi-ops-toolkit-launcher#components-and-credits)
+[Installation](https://github.com/marcomartins20/game-toolkit-launchers/tree/main/Launchers/psi-ops#installation) · [Graphics](https://github.com/marcomartins20/game-toolkit-launchers/tree/main/Launchers/psi-ops#graphics) · [Controller](https://github.com/marcomartins20/game-toolkit-launchers/tree/main/Launchers/psi-ops#controller) · [Third-party credits](https://github.com/marcomartins20/game-toolkit-launchers/tree/main/Launchers/psi-ops#components-and-credits)
 
 Widescreen Fix and Ultimate ASI Loader by ThirteenAG. DxWrapper by elishacloud. Optional dgVoodoo 2 by Dege and DSOAL by kcat.
 
@@ -20,40 +20,40 @@ SHA-256 `c10027998f2390a4b8a0e5ecae1201707e1c889bee2e1283aadd479d88434e41`
 
 ### Display
 
-![Display](https://raw.githubusercontent.com/marcomartins20/psi-ops-toolkit-launcher/main/docs/images/display.png)
+![Display](https://raw.githubusercontent.com/marcomartins20/game-toolkit-launchers/main/Launchers/psi-ops/docs/images/display.png)
 
 ### Gameplay
 
-![Gameplay](https://raw.githubusercontent.com/marcomartins20/psi-ops-toolkit-launcher/main/docs/images/gameplay.png)
+![Gameplay](https://raw.githubusercontent.com/marcomartins20/game-toolkit-launchers/main/Launchers/psi-ops/docs/images/gameplay.png)
 
 ### Controller
 
-![Controller](https://raw.githubusercontent.com/marcomartins20/psi-ops-toolkit-launcher/main/docs/images/controller.png)
+![Controller](https://raw.githubusercontent.com/marcomartins20/game-toolkit-launchers/main/Launchers/psi-ops/docs/images/controller.png)
 
 ### Audio
 
-![Audio](https://raw.githubusercontent.com/marcomartins20/psi-ops-toolkit-launcher/main/docs/images/audio.png)
+![Audio](https://raw.githubusercontent.com/marcomartins20/game-toolkit-launchers/main/Launchers/psi-ops/docs/images/audio.png)
 
 ### Graphics
 
-![Graphics](https://raw.githubusercontent.com/marcomartins20/psi-ops-toolkit-launcher/main/docs/images/graphics.png)
+![Graphics](https://raw.githubusercontent.com/marcomartins20/game-toolkit-launchers/main/Launchers/psi-ops/docs/images/graphics.png)
 
 ### Mods
 
-![Mods](https://raw.githubusercontent.com/marcomartins20/psi-ops-toolkit-launcher/main/docs/images/mods.png)
+![Mods](https://raw.githubusercontent.com/marcomartins20/game-toolkit-launchers/main/Launchers/psi-ops/docs/images/mods.png)
 
 ### Saves
 
-![Saves](https://raw.githubusercontent.com/marcomartins20/psi-ops-toolkit-launcher/main/docs/images/saves.png)
+![Saves](https://raw.githubusercontent.com/marcomartins20/game-toolkit-launchers/main/Launchers/psi-ops/docs/images/saves.png)
 
 ### Dependencies
 
-![Dependencies](https://raw.githubusercontent.com/marcomartins20/psi-ops-toolkit-launcher/main/docs/images/dependencies.png)
+![Dependencies](https://raw.githubusercontent.com/marcomartins20/game-toolkit-launchers/main/Launchers/psi-ops/docs/images/dependencies.png)
 
 ### History
 
-![History](https://raw.githubusercontent.com/marcomartins20/psi-ops-toolkit-launcher/main/docs/images/history.png)
+![History](https://raw.githubusercontent.com/marcomartins20/game-toolkit-launchers/main/Launchers/psi-ops/docs/images/history.png)
 
 ### Updates
 
-![Updates](https://raw.githubusercontent.com/marcomartins20/psi-ops-toolkit-launcher/main/docs/images/updates.png)
+![Updates](https://raw.githubusercontent.com/marcomartins20/game-toolkit-launchers/main/Launchers/psi-ops/docs/images/updates.png)

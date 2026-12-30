@@ -1,6 +1,6 @@
 # Driver: San Francisco Toolkit Launcher
 
-[Game Toolkit Launchers](../../README.md) · SkyforgerPT · Windows x64 · [Latest release](https://github.com/marcomartins20/driver-san-francisco-toolkit-launcher/releases/latest)
+[Game Toolkit Launchers](../../README.md) · SkyforgerPT · Windows x64 · [Latest release](https://github.com/marcomartins20/game-toolkit-launchers/releases/tag/driver-san-francisco-v1.4.1)
 
 Tune steering, set frame limits and manage five supported mod imports. Profiles and progress stay under `Saves`.
 

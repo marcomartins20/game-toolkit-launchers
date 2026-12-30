@@ -1,6 +1,6 @@
 # Driver: Parallel Lines Toolkit Launcher
 
-[Game Toolkit Launchers](../../README.md) · SkyforgerPT · Windows x64 · [Latest release](https://github.com/marcomartins20/driver-parallel-lines-toolkit-launcher/releases/latest)
+[Game Toolkit Launchers](../../README.md) · SkyforgerPT · Windows x64 · [Latest release](https://github.com/marcomartins20/game-toolkit-launchers/releases/tag/driver-parallel-lines-v1.3.0)
 
 Configure wheel input, camera behaviour, audio and widescreen fixes. Profiles and progress stay under `Saves`.
 

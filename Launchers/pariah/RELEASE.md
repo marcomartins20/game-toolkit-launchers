@@ -10,7 +10,7 @@ Close the game and launcher. Extract the complete ZIP into your game folder. Kee
 
 **Checks** / Captured every launcher tab with a demo profile. Gameplay, startup timing and performance still need confirmation.
 
-[Setup and component credits](https://github.com/marcomartins20/pariah-toolkit-launcher#readme) · Toolkit Launcher by **SkyforgerPT**
+[Setup and component credits](https://github.com/marcomartins20/game-toolkit-launchers/tree/main/Launchers/pariah#readme) · Toolkit Launcher by **SkyforgerPT**
 
 SHA-256 · `0e07265beef6c243bac244a2643dfad0b6171925f3df33bd01b2e99e63bdac42`
 
@@ -18,44 +18,44 @@ SHA-256 · `0e07265beef6c243bac244a2643dfad0b6171925f3df33bd01b2e99e63bdac42`
 
 **Display & camera**
 
-![Display & camera](https://raw.githubusercontent.com/marcomartins20/pariah-toolkit-launcher/main/media/Display.png)
+![Display & camera](https://raw.githubusercontent.com/marcomartins20/game-toolkit-launchers/main/Launchers/pariah/media/Display.png)
 
 **Graphics**
 
-![Graphics](https://raw.githubusercontent.com/marcomartins20/pariah-toolkit-launcher/main/media/Graphics.png)
+![Graphics](https://raw.githubusercontent.com/marcomartins20/game-toolkit-launchers/main/Launchers/pariah/media/Graphics.png)
 
 **Weapons**
 
-![Weapons](https://raw.githubusercontent.com/marcomartins20/pariah-toolkit-launcher/main/media/Weapons.png)
+![Weapons](https://raw.githubusercontent.com/marcomartins20/game-toolkit-launchers/main/Launchers/pariah/media/Weapons.png)
 
 **HUD & text**
 
-![HUD & text](https://raw.githubusercontent.com/marcomartins20/pariah-toolkit-launcher/main/media/HUD.png)
+![HUD & text](https://raw.githubusercontent.com/marcomartins20/game-toolkit-launchers/main/Launchers/pariah/media/HUD.png)
 
 **Audio**
 
-![Audio](https://raw.githubusercontent.com/marcomartins20/pariah-toolkit-launcher/main/media/Audio.png)
+![Audio](https://raw.githubusercontent.com/marcomartins20/game-toolkit-launchers/main/Launchers/pariah/media/Audio.png)
 
 **Mouse & input**
 
-![Mouse & input](https://raw.githubusercontent.com/marcomartins20/pariah-toolkit-launcher/main/media/Mouse.png)
+![Mouse & input](https://raw.githubusercontent.com/marcomartins20/game-toolkit-launchers/main/Launchers/pariah/media/Mouse.png)
 
 **dgVoodoo 2**
 
-![dgVoodoo 2](https://raw.githubusercontent.com/marcomartins20/pariah-toolkit-launcher/main/media/Wrapper.png)
+![dgVoodoo 2](https://raw.githubusercontent.com/marcomartins20/game-toolkit-launchers/main/Launchers/pariah/media/Wrapper.png)
 
 **Profiles & backups**
 
-![Profiles & backups](https://raw.githubusercontent.com/marcomartins20/pariah-toolkit-launcher/main/media/Profiles.png)
+![Profiles & backups](https://raw.githubusercontent.com/marcomartins20/game-toolkit-launchers/main/Launchers/pariah/media/Profiles.png)
 
 **Controller**
 
-![Controller](https://raw.githubusercontent.com/marcomartins20/pariah-toolkit-launcher/main/media/Controller.png)
+![Controller](https://raw.githubusercontent.com/marcomartins20/game-toolkit-launchers/main/Launchers/pariah/media/Controller.png)
 
 **Dependencies**
 
-![Dependencies](https://raw.githubusercontent.com/marcomartins20/pariah-toolkit-launcher/main/media/Dependencies.png)
+![Dependencies](https://raw.githubusercontent.com/marcomartins20/game-toolkit-launchers/main/Launchers/pariah/media/Dependencies.png)
 
 **Updates**
 
-![Updates](https://raw.githubusercontent.com/marcomartins20/pariah-toolkit-launcher/main/media/Updates.png)
+![Updates](https://raw.githubusercontent.com/marcomartins20/game-toolkit-launchers/main/Launchers/pariah/media/Updates.png)

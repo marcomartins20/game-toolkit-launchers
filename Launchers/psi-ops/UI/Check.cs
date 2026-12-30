@@ -12,12 +12,17 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 namespace Hub;
 public partial class Home{
+ static async System.Threading.Tasks.Task<string> ChannelTag(){
+ var version=(await net.GetStringAsync("https://raw.githubusercontent.com/marcomartins20/game-toolkit-launchers/main/Launchers/psi-ops/version.txt")).Trim();
+ if(!Regex.IsMatch(version,@"^[0-9]+\.[0-9]+\.[0-9]+$"))throw new System.FormatException("Invalid launcher version");
+ return "psi-ops-v"+version;
+ }
  string current,repo,prefix,host;
  bool onUpdates,refreshUpdates,checking,installing;
  
  static string Clean(string s)=>Regex.Replace(Regex.Replace(s??"","[ ]+/[ ]+"," / "),"[ ]{2,}"," ").Trim();
  void Configure(string name){
- current="1.1.0";repo="marcomartins20/psi-ops-toolkit-launcher";prefix="PsiOps-Toolkit-Launcher-";host="PsiOps Toolkit Launcher.exe";
+ current="1.1.0";repo="marcomartins20/game-toolkit-launchers";prefix="PsiOps-Toolkit-Launcher-";host="PsiOps Toolkit Launcher.exe";
  }
  void OpenUpdates(){if(waiting||installing)return;refreshUpdates=true;Send("page "+Array.IndexOf(last.pages,"Dependencies"));}
  const string GH="https://github.com/",DX="https://www.microsoft.com/en-us/download/details.aspx?id=35",VC="https://www.microsoft.com/en-us/download/details.aspx?id=26999";
@@ -90,12 +95,15 @@ public partial class Home{
  if(d.feed=="wfp"){using var doc=JsonDocument.Parse(await net.GetStringAsync("https://api.github.com/repos/ThirteenAG/WidescreenFixesPack/releases/tags/psiops"));var item=doc.RootElement.GetProperty("assets").EnumerateArray().First(a=>a.GetProperty("name").GetString()==stem+".zip");var date=item.GetProperty("updated_at").GetDateTime();return "ZIP / "+date.ToString("dd MMM yyyy",System.Globalization.CultureInfo.InvariantCulture);
  }else{
  string feed=d.feed.Replace("/tags/","/releases/tags/");if(feed==d.feed)feed+="/releases/latest";
+ string channel=d.feed==repo?await ChannelTag():null;
+ if(channel!=null)feed=repo+"/releases/tags/"+channel;
  using var j=JsonDocument.Parse(await net.GetStringAsync("https://api.github.com/repos/"+feed));
  var root=j.RootElement;remote=root.GetProperty("tag_name").GetString();
+ if(channel!=null){if(remote!=channel||root.GetProperty("draft").GetBoolean()||root.GetProperty("prerelease").GetBoolean())return "Unavailable";remote=channel.Substring("psi-ops-".Length);}
  if(d.feed==repo&&Parse(remote)>Parse(current)){
  foreach(var a in root.GetProperty("assets").EnumerateArray()){
  string url=a.GetProperty("browser_download_url").GetString(),hash=a.GetProperty("digest").GetString()??"";
- if(url.StartsWith(GH+repo+"/releases/download/"+remote+"/"+prefix,StringComparison.Ordinal)&&url.EndsWith(".zip")&&Regex.IsMatch(hash,"^sha256:[a-f0-9]{64}$")){asset=url;digest=hash.Substring(7);break;}}}
+ if(url.StartsWith(GH+repo+"/releases/download/"+channel+"/"+prefix,StringComparison.Ordinal)&&url.EndsWith(".zip")&&Regex.IsMatch(hash,"^sha256:[a-f0-9]{64}$")){asset=url;digest=hash.Substring(7);break;}}}
  }
  var v=Parse(remote);if(v==null)return "Unavailable";
  var old=Parse(d.version);return (old==null?"Published ":v>old?"Update ":v==old?"Current / ":"Local newer / ")+Regex.Match(remote,@"\d+\.\d+(?:\.\d+){0,2}").Value;

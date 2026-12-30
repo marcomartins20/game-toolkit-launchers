@@ -10,7 +10,7 @@ Close the game and launcher. Extract the complete ZIP into your game folder. Kee
 
 **Checks** / Captured every launcher tab with a demo profile. Gameplay, startup timing and performance still need confirmation.
 
-[Setup and component credits](https://github.com/marcomartins20/deadpool-toolkit-launcher#readme) · Toolkit Launcher by **SkyforgerPT**
+[Setup and component credits](https://github.com/marcomartins20/game-toolkit-launchers/tree/main/Launchers/deadpool#readme) · Toolkit Launcher by **SkyforgerPT**
 
 SHA-256 · `ccddc4ceace8f8a01b9b6a71467995ea490167b5825892905ea450ffff214011`
 
@@ -18,28 +18,28 @@ SHA-256 · `ccddc4ceace8f8a01b9b6a71467995ea490167b5825892905ea450ffff214011`
 
 **Display**
 
-![Display](https://raw.githubusercontent.com/marcomartins20/deadpool-toolkit-launcher/main/docs/images/display.png)
+![Display](https://raw.githubusercontent.com/marcomartins20/game-toolkit-launchers/main/Launchers/deadpool/docs/images/display.png)
 
 **Mods**
 
-![Mods](https://raw.githubusercontent.com/marcomartins20/deadpool-toolkit-launcher/main/docs/images/mods.png)
+![Mods](https://raw.githubusercontent.com/marcomartins20/game-toolkit-launchers/main/Launchers/deadpool/docs/images/mods.png)
 
 **Controller**
 
-![Controller](https://raw.githubusercontent.com/marcomartins20/deadpool-toolkit-launcher/main/docs/images/controller.png)
+![Controller](https://raw.githubusercontent.com/marcomartins20/game-toolkit-launchers/main/Launchers/deadpool/docs/images/controller.png)
 
 **Saves**
 
-![Saves](https://raw.githubusercontent.com/marcomartins20/deadpool-toolkit-launcher/main/docs/images/saves.png)
+![Saves](https://raw.githubusercontent.com/marcomartins20/game-toolkit-launchers/main/Launchers/deadpool/docs/images/saves.png)
 
 **Dependencies**
 
-![Dependencies](https://raw.githubusercontent.com/marcomartins20/deadpool-toolkit-launcher/main/docs/images/dependencies.png)
+![Dependencies](https://raw.githubusercontent.com/marcomartins20/game-toolkit-launchers/main/Launchers/deadpool/docs/images/dependencies.png)
 
 **History**
 
-![History](https://raw.githubusercontent.com/marcomartins20/deadpool-toolkit-launcher/main/docs/images/history.png)
+![History](https://raw.githubusercontent.com/marcomartins20/game-toolkit-launchers/main/Launchers/deadpool/docs/images/history.png)
 
 **Updates**
 
-![Updates](https://raw.githubusercontent.com/marcomartins20/deadpool-toolkit-launcher/main/docs/images/updates.png)
+![Updates](https://raw.githubusercontent.com/marcomartins20/game-toolkit-launchers/main/Launchers/deadpool/docs/images/updates.png)
