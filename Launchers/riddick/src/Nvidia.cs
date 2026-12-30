@@ -66,7 +66,7 @@ partial class R{
  }
  static void DriverPick(uint key,string title,int[] values,string[] labels,int current){
    int i=Array.IndexOf(values,current);
-   Row(title,"NVIDIA game profile   •   applies immediately",Drop(i<0?"Custom ("+current+")":labels[i],labels,j=>{
+   Row(title,key==Nv.Fps?"Saved immediately in the NVIDIA game profile across presets. If audio crackles, try 60 FPS. Driver default removes the override.":"NVIDIA game profile   •   applies immediately",Drop(i<0?"Custom ("+current+")":labels[i],labels,j=>{
      if(values[j]==current)return;
      using(var n=new Nv()){
        n.Open();Check(n.Value(key)==current,"Driver settings changed. Reload first.");

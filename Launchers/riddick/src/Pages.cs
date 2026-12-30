@@ -115,10 +115,10 @@ partial class R {
    if(rates.Count==0)Note("Experimental preset. Windows does not list this mode.");else if(!rates.Contains(int.Parse(a[3])))Note("Selected refresh unavailable. Choose a listed rate or use desktop.");
    Flag(options,"KeepMode","Keep launcher resolution","Reapply this fullscreen mode on launch after in-game changes.",true);
    string[] hz=rates.Select(x=>x+" Hz").ToArray();
-   Row("Refresh rate","Windows modes for this resolution.",Drop(a[3]+" Hz",hz,i=>ModeSet(int.Parse(a[0]),int.Parse(a[1]),rates.ElementAt(i))));
+   Row("Refresh rate","Sets fullscreen Hz. To limit FPS without lowering refresh rate, use Frame rate limit.",Drop(a[3]+" Hz",hz,i=>ModeSet(int.Parse(a[0]),int.Parse(a[1]),rates.ElementAt(i))));
    }else Note("Borderless is experimental. At 5120 × 2160 the game can leave 59 pixels uncovered or shift the image. Use Fullscreen if this happens.");
    Flag(options,"DPI","Application DPI scaling","Use physical pixels to avoid cropping on scaled desktops.",true);
-   Flag(video,"VID_VSYNC","Vertical sync","Synchronize frames to the display refresh rate.");
+   Flag(video,"VID_VSYNC","Vertical sync","Can add mouse delay, especially at 60 Hz. Turning it off can cause tearing.");
    bool restore=options.Get("PerformanceBackup")=="1";
    Row("Frame pacing test","AA "+video.Get("R_ANTIALIAS","0")+"×  /  SSAO "+video.Get("XR_SSAO","0")+"  /  VSync "+(video.Get("VID_VSYNC")=="1"?"on":"off")+(restore?". Restore previous values.":". Turn all three off. Tearing is possible."),Btn(restore?"Restore settings":"Try lower load",()=>{Performance(restore);Render(false);}));
    DriverPanel();
@@ -135,7 +135,7 @@ partial class R {
    var aa=new[]{"0","2","4","8","16"};Row("Anti-aliasing","OpenGL sample request. Availability depends on your driver.",Drop(video.Get("R_ANTIALIAS","0")=="0"?"Off":video.Get("R_ANTIALIAS")+"×",new[]{"Off","2×","4×","8×","16×"},i=>{video.Put("R_ANTIALIAS",aa[i]);if(i>0)video.Put("XR_SSAO","0");}));
    Level(video,"R_ANISOTROPY","Anisotropic filtering",1);
    Pick(video,"R_PICMIP0","Texture quality",new[]{"Highest","High","Medium","Low"},"Applies to all 16 texture groups.",i=>{for(int j=1;j<16;j++)video.Put("R_PICMIP"+j,i.ToString());});
-   Flag(video,"XR_MOTIONBLUR_DOF","Motion blur and depth of field","",true);
+   Flag(video,"XR_MOTIONBLUR_DOF","Motion blur and depth of field","One switch controls both effects. Turn it off for a clearer view while turning.",true);
    Flag(video,"XR_CHARSHADOWS","Character shadows","",true);
    Section("CALIBRATION");Level(video,"VID_GAMMA","Gamma");Level(video,"VID_BRIGHTNESS","Brightness");Level(video,"VID_BLACKLEVEL","Black level");
  }
@@ -157,6 +157,7 @@ partial class R {
  static void Keys(){
    if(NeedsProfile())return;
    Section("MOUSE");
+   Note("If aiming feels delayed, check refresh rate, VSync and frame pacing before changing sensitivity. Windows pointer settings are unchanged.");
    Level(user,"CONTROLLER_SENSITIVTY_X","Horizontal sensitivity",.08);Level(user,"CONTROLLER_SENSITIVTY_Y","Vertical sensitivity",.08);
    Flag(user,"CONTROLLER_INVERTYAXIS","Invert vertical look");
    Section("KEY BINDINGS");
