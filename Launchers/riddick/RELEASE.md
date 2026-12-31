@@ -1,23 +1,30 @@
-# The Chronicles of Riddick Toolkit Launcher 1.2 — SkyforgerPT
+# The Chronicles of Riddick Toolkit Launcher 1.2.0 — SkyforgerPT
 
-Local build / [Setup and controls](README.md) / [Screenshots](#screenshots)
+[Setup and controls](README.md) · [Display guide](README.md#display-and-performance) · [Screenshots](#screenshots)
 
-Manage both campaigns, portable profiles under `Saves`, ultrawide settings, graphics, Skip studio logos and controller fallback.
+Play **Escape from Butcher Bay** and **Assault on Dark Athena** from the 2009 collection. Version 1.2.0 gives you one fullscreen resolution list and a general preset that adapts to your display. Both campaigns keep their profiles and progress in the portable `Saves` folder.
+
+**Getting started** — Close the game and launcher, back up your settings and extract the complete ZIP beside the game's `System` folder. Keep `LauncherUI` together with **Riddick Toolkit Launcher.exe**. The game is required and sold separately.
+
+**Upgrading in the launcher from 1.1** — After the first restart, open **Updates → Check for updates → Finish update** to install the new executable. The full ZIP does both steps in one go.
 
 ## Changes
 
-- Added **Vulkan / OpenGL present method** in **Display → NVIDIA Game Profile**. Enable **Unlock risky settings** to select Driver default, Auto, Prefer native or Layered DXGI. Resolution changes preserve this choice. Pending edits show the saved value.
-- Added a **General preset** that keeps the selected resolution, uses the supported desktop refresh rate and matches the NVIDIA game limit to it. Presentation and threading return to Driver default. Textures stay at Highest and character shadows stay on. VSync, AA, ambient occlusion, motion blur and depth of field are off.
-- Added warnings for audio dropouts, frame pacing, mouse latency, cropping, aspect ratio and borderless windows. **Unlock risky settings** enables advanced edits until Save or Play.
-- Combined the two resolution selectors in **Display → Fullscreen resolution**. Each size reported by Windows appears once. Only 3440 × 1440 and 5120 × 2160 carry the **Tested** label when available. Exit before changing modes. Borderless remains experimental and can leave a 59 px gap at 5K2K.
-- NVIDIA game profile changes wait for Save or Play. Use **Off / no cap** to disable the game cap. **Driver default** inherits global settings. Portable snapshots exclude the driver profile.
-- Paused repeated interface draws while the game runs and skipped in-game device scans when controller fallback is off.
+- **Display** lists every resolution Windows reports for the primary display once. **Tested** marks 3440 × 1440 and 5120 × 2160 when available. Choose your resolution before starting the game.
+- **General preset** keeps that resolution and selects a supported refresh rate. On NVIDIA, the game’s FPS cap follows that rate. Threaded optimization and Vulkan / OpenGL presentation use the driver defaults.
+- **Graphics** keeps high texture quality, filtering and character shadows. The preset turns off VSync, anti-aliasing, ambient occlusion, motion blur and depth of field. **Unlock risky settings** lets you change advanced options until Save or Play.
+- **NVIDIA game profile** adds a presentation selector. Changes apply on Save or Play and stay outside portable backups. The launcher pauses repeated interface updates during gameplay.
+- **Updates** now backs up and replaces the game-specific executable together with the interface and updater.
 
-## Installation and testing
+## Graphics and optional fixes
 
-Close the game and launcher. Keep the existing interface, saves, configuration and game files beside **Riddick Toolkit Launcher.exe**. See the [display guide](README.md#display-and-performance) before changing settings.
+Adjust anisotropic filtering and choose anti-aliasing or ambient occlusion. Try the reversible **Skip studio logos** option on compatible installations. Controller fallback uses [SDL](https://github.com/libsdl-org/SDL/releases/tag/release-3.4.22). The optional [CUbe UW by mvico](https://www.nexusmods.com/chroniclesofriddickassaultondarkathena/mods/7) requires a separate download.
 
-Launcher checks covered all 27 sizes reported on the reference display and simulated other mode lists. Earlier play tests covered fullscreen size at 1920 × 1080, 3440 × 1440, 3840 × 2160 and 5120 × 2160. Stutters remained at 5K2K. The new interface and temporary locks were checked separately. All four presentation choices were verified in an unsaved driver session. The background workload change was tested with a simulated game exit and still needs gameplay measurements.
+## Known issues and testing
+
+**Fullscreen is recommended.** Exit the game before changing resolution or aspect ratio. In-game changes can shift or stretch the image. Experimental borderless mode left a 59 px gap at 5K2K. Some stutter remained in play tests. If the audio breaks up, try a 60 FPS cap while keeping your usual refresh rate. VSync at 60 Hz can add mouse delay.
+
+Launcher checks covered all 27 sizes reported on the reference display and simulated other mode lists. Earlier play tests covered fullscreen size at 1920 × 1080, 3440 × 1440, 3840 × 2160 and 5120 × 2160. The new interface and temporary locks were checked separately. All four presentation choices were verified in an unsaved driver session. The background workload change was tested with a simulated game exit and still needs gameplay measurements.
 
 ## Screenshots
 

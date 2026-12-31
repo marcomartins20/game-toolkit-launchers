@@ -14,10 +14,10 @@ using System.Windows.Interop;
 using System.Windows.Threading;
 using System.Diagnostics;
 using System.Reflection;
-[assembly:AssemblyTitle("Riddick Launcher")]
+[assembly:AssemblyTitle("The Chronicles of Riddick Toolkit Launcher")]
 [assembly:AssemblyCompany("SkyforgerPT")]
-[assembly:AssemblyVersion("1.0.0.0")]
-[assembly:AssemblyInformationalVersion("1.0")]
+[assembly:AssemblyVersion("1.2.0.0")]
+[assembly:AssemblyInformationalVersion("1.2.0")]
 partial class R{
  static Window win;static Grid shell;static StackPanel rows,nav;static ScrollViewer scroll;
  static TextBlock status,foot;static Button play,apply;static int page;static Process running;

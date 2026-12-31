@@ -12,7 +12,7 @@ using System.Globalization;
 using System.Web.Script.Serialization;
 partial class R {
 
- const string gameTitle="The Chronicles of Riddick", releaseName="1.2";
+ const string gameTitle="The Chronicles of Riddick", releaseName="1.2.0";
  static readonly string homeDir=AppDomain.CurrentDomain.BaseDirectory;
  static string uiDir=Path.Combine(homeDir,"LauncherUI");
  static string NativeApp{get{return Path.Combine(uiDir,"Hub.exe");}}

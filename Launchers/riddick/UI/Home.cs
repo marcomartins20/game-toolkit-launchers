@@ -116,7 +116,7 @@ public partial class Home:Window {
  main.Background=Brush(138,(byte)(c.R/8),(byte)(c.G/8),(byte)(c.B/8));
  foreach(string k in new[]{"AccentFillColorDefaultBrush","AccentFillColorSecondaryBrush","AccentFillColorTertiaryBrush","AccentTextFillColorPrimaryBrush","SliderTrackValueFill","ToggleSwitchFillOn"})main.Resources[k]=accent;
  play.Background=accent;play.Foreground=Brush(255,12,14,17);
- Configure(s.game);Title=s.game+" Toolkit Launcher by SkyforgerPT";try{var exe=Directory.GetFiles(Environment.CurrentDirectory,"* Toolkit Launcher.exe").FirstOrDefault();if(exe!=null)AppWindow.SetIcon(exe);}catch{}brand.Text=Title;version.Text="TOOLKIT LAUNCHER "+current;
+ Configure(s.game,s.version);Title=s.game+" Toolkit Launcher by SkyforgerPT";try{var exe=Directory.GetFiles(Environment.CurrentDirectory,"* Toolkit Launcher.exe").FirstOrDefault();if(exe!=null)AppWindow.SetIcon(exe);}catch{}brand.Text=Title;version.Text=partialInstall?"UPDATE INCOMPLETE":"TOOLKIT LAUNCHER "+current;
  }
  if(art!=s.art){art=s.art;if(!string.IsNullOrEmpty(art)&&File.Exists(art))image.Source=new BitmapImage(new Uri(art));}
  left.Children.Clear();var hero=new Grid{Height=154,CornerRadius=new CornerRadius(10),Margin=new Thickness(0,0,0,12),Background=Brush(90,50,53,60)};
@@ -138,6 +138,7 @@ public partial class Home:Window {
  left.IsHitTestVisible=view.IsHitTestVisible=bar.IsHitTestVisible=!s.busy;
  play.IsEnabled=save.IsEnabled=view.IsEnabled=!s.busy;
  content.Children.Clear();if(onUpdates)Updates();else {
+ if(partialInstall&&s.page==0)content.Children.Add(T("The launcher executable is out of date. Open Updates, check for updates and select Finish update.",14,accent,true));
  if(title.Text=="Controller"){
  var tip=game<2?"Connect your controller before Play. Use the live input readings to check steering and triggers. Disable duplicate mappings in Steam Input.":game==2?"Select a controller slot, enable Controller fix and press Save. Keep the launcher open during play.":"Select the device, enable Controller fallback and save. Use one remapping tool at a time.";
  content.Children.Add(T(tip,13,muted));}

@@ -21,9 +21,12 @@ public partial class Home{
  bool onUpdates,refreshUpdates,checking,installing;
  List<List<Field>> dependencies;
  static string Clean(string s)=>Regex.Replace(Regex.Replace(s??"","[ ]+/[ ]+"," / "),"[ ]{2,}"," ").Trim();
- void Configure(string name){
+ bool partialInstall;
+ void Configure(string name,string adapter){
  game=name.Contains("Parallel")?0:name.Contains("Francisco")?1:name=="Pariah"?2:3;
- current=new[]{"1.3","1.4","1.3","1.2"}[game];
+ current=new[]{"1.3","1.4","1.3","1.2.0"}[game];
+ // The 1.1 updater could replace the interface but left the original game adapter in place.
+ partialInstall=game==3&&Parse(adapter)<Parse(current);
  repo="marcomartins20/game-toolkit-launchers";
  prefix=new[]{"DPL","DSF","Pariah","Riddick"}[game]+"-Toolkit-Launcher-";
  host=new[]{"Driver PL","Driver SF","Pariah","Riddick"}[game]+" Toolkit Launcher.exe";
@@ -48,7 +51,7 @@ public partial class Home{
  }
  static Version Parse(string v){var m=Regex.Match(v??"",@"\d+\.\d+(?:\.\d+){0,2}");return Version.TryParse(m.Value,out var x)?new Version(x.Major,x.Minor,Math.Max(0,x.Build),Math.Max(0,x.Revision)):null;}
  List<Item> Inventory(){
- var l=new List<Item>{new("Toolkit Launcher","Installed",current,"Portable",GH+repo+"/releases",repo)};
+ var l=new List<Item>{new("Toolkit Launcher",partialInstall?"Incomplete":"Installed",partialInstall?"Earlier build":current,"Portable",GH+repo+"/releases",repo)};
  if(game==0){
  l.Add(Files("Widescreen Fix",@"scripts\DriverParallelLines.WidescreenFix.asi",GH+"ThirteenAG/WidescreenFixesPack/releases/tag/driverpl","ThirteenAG/WidescreenFixesPack/tags/driverpl",true));
  l.Add(Files("ASI Loader","dinput8.dll",GH+"ThirteenAG/Ultimate-ASI-Loader/releases","ThirteenAG/Ultimate-ASI-Loader",true));
@@ -105,6 +108,7 @@ public partial class Home{
  StackPanel Pair(string a,string b)=>new(){Spacing=1,VerticalAlignment=VerticalAlignment.Center,Children={T(a,14,null,true),T(b,12,muted)}};
  void Tile(Grid grid)=>content.Children.Add(new Border{Background=Brush(19,250,250,255),CornerRadius=new CornerRadius(8),Padding=new Thickness(13,5,12,5),Child=grid});
  void Updates(){
+ if(partialInstall)content.Children.Add(T("Check for updates and select Finish update to replace the older executable. You can also extract the full Riddick ZIP with the launcher closed.",13,accent));
  var head=GridOf(0,-1);Put(head,T(checkedAt,12,muted));var check=Btn(checking?"Checking...":"Check for updates",RunCheck);check.Width=156;check.IsEnabled=!checking;Put(head,check,1);content.Children.Add(head);
  string group="";
  foreach(var d in Inventory()){
@@ -112,8 +116,8 @@ public partial class Home{
  if(next!=group){content.Children.Add(T(next,12,accent,true));group=next;}
  var line=GridOf(0,142,154,156);line.ColumnSpacing=7;
  var remote=results.GetValueOrDefault(d.name,d.feed==""?"Local check only":"Not checked");
- bool missing=d.state!="Installed",update=remote.StartsWith("Update "),self=d.feed==repo;
- var act=Btn(d.state=="Unverified"?"Check files":missing?(game==1&&d.mod?"View download":"Download"):update?(self&&asset!=null?"Install update":"View update"):"Installed",()=>{if(self&&asset!=null)Install();else if(missing&&(d.name=="dgVoodoo 2"||d.name=="Creative ALchemy"||d.name=="CUbe UW"))Send("page "+(d.name=="CUbe UW"?3:d.name=="dgVoodoo 2"?6:4));else Browse(d.url);});
+ bool self=d.feed==repo,missing=!self&&d.state!="Installed",update=remote.StartsWith("Update ");
+ var act=Btn(d.state=="Unverified"?"Check files":missing?(game==1&&d.mod?"View download":"Download"):update?(self&&asset!=null?(partialInstall?"Finish update":"Install update"):"View update"):self&&partialInstall?"Incomplete":"Installed",()=>{if(self&&asset!=null)Install();else if(missing&&(d.name=="dgVoodoo 2"||d.name=="Creative ALchemy"||d.name=="CUbe UW"))Send("page "+(d.name=="CUbe UW"?3:d.name=="dgVoodoo 2"?6:4));else Browse(d.url);});
  act.Width=156;act.IsEnabled=d.state!="Unverified"&&!checking&&(missing||update)&&d.url!="";
  Put(line,Pair(d.name,d.source));Put(line,Pair(d.state,d.version),1);
  Put(line,T(checking&&d.feed!=""?"Checking...":remote,12,update?accent:muted),2);Put(line,act,3);Tile(line);
@@ -142,12 +146,13 @@ public partial class Home{
  using var j=JsonDocument.Parse(await net.GetStringAsync("https://api.github.com/repos/"+feed));
  var root=j.RootElement;remote=root.GetProperty("tag_name").GetString();
  if(channel!=null){if(remote!=channel||root.GetProperty("draft").GetBoolean()||root.GetProperty("prerelease").GetBoolean())return "Unavailable";remote=channel.Substring("riddick-".Length);}
- if(d.feed==repo&&Parse(remote)>Parse(current)){
+ if(d.feed==repo&&(Parse(remote)>Parse(current)||partialInstall&&Parse(remote)==Parse(current))){
  foreach(var a in root.GetProperty("assets").EnumerateArray()){
  string url=a.GetProperty("browser_download_url").GetString(),hash=a.GetProperty("digest").GetString()??"";
  if(url.StartsWith(GH+repo+"/releases/download/"+channel+"/"+prefix,StringComparison.Ordinal)&&url.EndsWith(".zip")&&Regex.IsMatch(hash,"^sha256:[a-f0-9]{64}$")){asset=url;digest=hash.Substring(7);break;}}}
  }
  var v=Parse(remote);if(v==null)return "Unavailable";
+ if(d.feed==repo&&partialInstall)return asset!=null?"Update "+v.ToString(3):"Full ZIP required";
  var old=Parse(d.version);return (old==null?"Published ":v>old?"Update ":v==old?"Current / ":"Local newer / ")+Regex.Match(remote,@"\d+\.\d+(?:\.\d+){0,2}").Value;
  }catch{return "Unavailable";}}
  async void Install(){
@@ -155,13 +160,15 @@ public partial class Home{
  installing=true;main.IsHitTestVisible=false;
  try{
  info.Text="Downloading and verifying toolkit...";
- var data=await net.GetByteArrayAsync(asset);
+ using var packageClient=new HttpClient{Timeout=TimeSpan.FromMinutes(5),MaxResponseContentBufferSize=350000000};
+ packageClient.DefaultRequestHeaders.UserAgent.ParseAdd("SkyforgerPT-Toolkit/1.2.0");
+ var data=await packageClient.GetByteArrayAsync(asset);
  if(!Convert.ToHexString(SHA256.HashData(data)).Equals(digest,StringComparison.OrdinalIgnoreCase))throw new IOException("Package integrity check failed.");
  var stage=Path.GetFullPath(Path.Combine("LauncherUpdates",Guid.NewGuid().ToString("N")));Directory.CreateDirectory(stage);
  using(var z=new System.IO.Compression.ZipArchive(new MemoryStream(data))){
- foreach(string file in new[]{"Hub.dll","ToolkitUpdate.exe"}){
- var entry=z.GetEntry("LauncherUI/"+file)??throw new IOException("Manual update required.");
- if(entry.Length>40000000)throw new IOException("Unexpected file size.");using var source=entry.Open();using var target=File.Create(Path.Combine(stage,file));await source.CopyToAsync(target);}}
+ foreach(string file in new[]{"Hub.dll","ToolkitUpdate.exe",host}){
+ var entry=z.GetEntry(file==host?file:"LauncherUI/"+file)??throw new IOException("Manual update required.");
+ if(entry.Length==0||entry.Length>40000000)throw new IOException("Unexpected file size.");using var source=entry.Open();using var target=File.Create(Path.Combine(stage,file));await source.CopyToAsync(target);}}
  File.Copy(@"LauncherUI\ToolkitUpdate.exe",Path.Combine(stage,"Apply.exe"));
  var start=new ProcessStartInfo(Path.Combine(stage,"Apply.exe")){UseShellExecute=false,WorkingDirectory=stage};
  start.ArgumentList.Add(Environment.ProcessId.ToString());start.ArgumentList.Add(host);

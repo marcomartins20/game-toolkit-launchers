@@ -37,7 +37,7 @@ partial class R {
  }
  static void Build(){
    Styles();
-   win=new Window{Title="Riddick Launcher   •   SkyforgerPT",Width=Math.Min(1136,SystemParameters.WorkArea.Width),Height=Math.Min(818,SystemParameters.WorkArea.Height),MinWidth=860,MinHeight=590,WindowStartupLocation=WindowStartupLocation.CenterScreen,Background=B(bg),FontFamily=new FontFamily("Segoe UI Variable Text, Segoe UI"),UseLayoutRounding=true};
+   win=new Window{Title="The Chronicles of Riddick Toolkit Launcher by SkyforgerPT",Width=Math.Min(1136,SystemParameters.WorkArea.Width),Height=Math.Min(818,SystemParameters.WorkArea.Height),MinWidth=860,MinHeight=590,WindowStartupLocation=WindowStartupLocation.CenterScreen,Background=B(bg),FontFamily=new FontFamily("Segoe UI Variable Text, Segoe UI"),UseLayoutRounding=true};
    win.SourceInitialized+=(s,e)=>{int darkMode=1,round=2;IntPtr h=new WindowInteropHelper(win).Handle;DwmSetWindowAttribute(h,20,ref darkMode,4);DwmSetWindowAttribute(h,33,ref round,4);};
    try{using(var icon=System.Drawing.Icon.ExtractAssociatedIcon(System.Reflection.Assembly.GetExecutingAssembly().Location)){win.Icon=Imaging.CreateBitmapSourceFromHIcon(icon.Handle,Int32Rect.Empty,BitmapSizeOptions.FromEmptyOptions());}}catch{}
    shell=GridOf(226,0);shell.Background=B(bg);win.Content=shell;
@@ -47,7 +47,7 @@ partial class R {
    var brandRow=GridOf(38,0);
    var shape=new System.Windows.Shapes.Path{Data=Geometry.Parse("M1,29 L12,3 18,3 7,29 Z M11,29 L22,3 28,3 17,29 Z M21,29 L28,13 31,20 27,29 Z"),Fill=B(amber)};
    Put(brandRow,shape,0);Put(brandRow,T("R I D D I C K",20,text,true),1);brand.Children.Add(brandRow);
-   var version=T("LAUNCHER     /     1.2",10.5,dim,true);version.Margin=new Thickness(1,8,0,0);brand.Children.Add(version);
+   var version=T("TOOLKIT LAUNCHER "+releaseName,10.5,dim,true);version.Margin=new Thickness(1,8,0,0);brand.Children.Add(version);
    DockPanel.SetDock(brand,Dock.Top);rail.Children.Add(brand);
    var bottom=new StackPanel{Margin=new Thickness(12,10,5,0)};
    foot=T("",12,dim);bottom.Children.Add(foot);var author=T("By SkyforgerPT",13,amber,true);author.Margin=new Thickness(0,7,0,0);bottom.Children.Add(author);
@@ -90,7 +90,7 @@ partial class R {
      if(!first){MessageBox.Show("Riddick Launcher is already open.");return;}
      try{
        var app=new Application();
-       root=root.TrimEnd('\\');Check(File.Exists(exe),"Place Riddick Launcher.exe next to the System and Content folders of the 2009 game.");
+       root=root.TrimEnd('\\');Check(File.Exists(exe),"Place Riddick Toolkit Launcher.exe next to the System and Content folders of the 2009 game.");
        InitPaths();Load();Build();
        if(!File.Exists(env)&&(Directory.Exists(roam.link)||Directory.Exists(local.link))&&Ask("Import missing Windows saves and settings into this portable copy? Existing portable files take priority.")){ImportHost();Render();}
        timer=new DispatcherTimer{Interval=TimeSpan.FromMilliseconds(400)};timer.Tick+=(s,e)=>Tick();timer.Start();NativeStart();win.Closed+=(sender,args2)=>ExitUI();app.Run(win);

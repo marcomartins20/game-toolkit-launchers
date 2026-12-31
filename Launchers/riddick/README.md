@@ -2,13 +2,13 @@
 
 [Game Toolkit Launchers](../../README.md) · SkyforgerPT · Windows x64 · [Latest release](https://github.com/marcomartins20/game-toolkit-launchers/releases/tag/riddick-v1.1.0)
 
-Launch Escape from Butcher Bay or Assault on Dark Athena with ultrawide and controller options. Profiles and progress stay under `Saves`.
+Play **Escape from Butcher Bay** and **Assault on Dark Athena** from the 2009 collection. Choose a fullscreen resolution from your display’s own list, apply the general preset and keep both campaigns’ profiles and progress under `Saves`. The launcher also manages graphics, startup logos, controller fallback, backups and optional fixes.
 
-Local build **1.2** · [Screenshots](#screenshots)
+**New in 1.2.0** · [Display and performance](#display-and-performance) · [Upgrade from 1.1](#updates) · [Screenshots](#screenshots)
 
 ## Graphics and startup
 
-**Skip studio logos** shortens startup. Adjust anisotropic filtering to sharpen distant surfaces. Choose anti-aliasing or ambient occlusion, as the game does not support both at once.
+The experimental **Skip studio logos** option sends compatible installations to the main menu. You can restore the original startup sequence in **Mods & fixes**. Adjust anisotropic filtering to sharpen distant surfaces. Choose anti-aliasing or ambient occlusion, as the game does not support both at once.
 
 ## Windows 11 interface
 
@@ -18,7 +18,9 @@ Extract the complete ZIP into the game folder. Keep **Riddick Toolkit Launcher.e
 
 Open **Dependencies** to check local components and **Updates → Check for updates** to contact publishers. Installed buttons are disabled when no installation is needed. A local file without readable version metadata shows **Version unknown**. Online checks can be unavailable while local play remains accessible. Newer upstream mods may require compatibility testing. Grouped libraries show the lowest detected version.
 
-The toolkit checks stable GitHub releases and verifies the ZIP digest before updating the interface and updater. A recovery copy stays in LauncherUpdates. A new game-specific executable or a runtime change requires a complete ZIP upgrade. For controller setup, connect the device and open Controller before starting the game.
+**Upgrading from 1.1** — The simplest upgrade is to close the game and launcher, back up your data and extract the complete ZIP over the launcher files. Keep `Saves`, `! Portable Config` and `RiddickData`. The old updater only installs the interface and updater. If the launcher says **Update incomplete** after restarting, go to **Updates → Check for updates → Finish update**. The second download installs the game-specific executable too. If your copy uses the original repository, use the ZIP.
+
+**From 1.2.0 onwards** — The launcher checks the stable Riddick release and verifies its ZIP against the SHA-256 digest on GitHub. It backs up the executable, interface and updater in `LauncherUpdates` before replacing them. Use the complete ZIP when a new runtime is required.
 
 ## Setup
 
@@ -26,7 +28,7 @@ The toolkit checks stable GitHub releases and verifies the ZIP digest before upd
 2. Extract **Riddick Toolkit Launcher.exe** next to **System**, **LauncherContent** and **Content**. Keep the SDL license. Windows needs .NET Framework 4.8 or later and an OpenGL-capable driver. Use a short parent directory such as a Games folder near the drive root.
 3. Open **System check**. If the Windows profile already contains progress, import the missing files when prompted or use **Saves & profiles**. Otherwise, create a profile in the game and return to the launcher.
 4. Keep **Short launch path** enabled. If the game reports a GLSL error, enable **Modern OpenGL fix** under **Mods & fixes**. Open **Display**, choose a **Fullscreen resolution** and apply the **General preset**. Click **Play** and leave the launcher running. The game language is set to English.
-5. On exit, the launcher restores the original Windows folders. Exit both applications before moving or renaming the game. To update the launcher, replace its executable and keep the data folders.
+5. On exit, the launcher restores the original Windows folders. Exit both applications before moving or renaming the game. For upgrades, follow the [update instructions](#updates).
 
 ## Screenshots
 
@@ -165,4 +167,4 @@ Launcher by **SkyforgerPT**. Original game by Starbreeze Studios. Game images an
 
 ## Build the WinUI 3 interface
 
-Publish UI/Hub.csproj with .NET 8 and Windows App SDK, or run `Build-Toolkit.ps1` against the extracted release runtime. Keep ToolkitUpdate.exe under LauncherUI. The game adapter retains its original internal build identifier. The local toolkit version is 1.2.
+Publish UI/Hub.csproj with .NET 8 and Windows App SDK, or run `Build-Toolkit.ps1` against the extracted release runtime. Keep ToolkitUpdate.exe under LauncherUI. Run `build.cmd` to compile the matching `Riddick Toolkit Launcher.exe`. Check that the application and interface both report 1.2.0.
