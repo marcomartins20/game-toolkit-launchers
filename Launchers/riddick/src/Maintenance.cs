@@ -17,7 +17,7 @@ partial class R{
      else Note("Custom GLSL include detected. Preserved as installed.");
    }else Note("Missing shader include. Restore it from your game installer.");
    Flag(options,"Short","Short launch path","Recommended for Solidshield module errors. Uses a temporary NTFS junction.",true);
-   Flag(options,"DPI","Application DPI scaling","Use physical pixels on scaled desktops. Restart the game to apply.",true);
+   Row("Application DPI scaling","Keep this on to prevent cropping. Unlock advanced changes in Display.",Btn("Open Display",()=>Go(1)));
    Flag(options,"XP","XP SP3 compatibility","Optional startup fallback. Only applies to the game process.");
    Section("VISUALS");
    if(File.Exists(At(grain))){
@@ -76,7 +76,7 @@ partial class R{
      if(!File.Exists(p))State(kv.Key,"Restore from your original installation.",false);
      else State(kv.Key,"System  /  Win32_x86",Hash(p)==kv.Value,"Matches","Other build");
    }
-   Note("For a Solidshield module error, enable Short launch path and check dvm.dll. If the error persists, repair the installation from your library. For a GLSL error, enable Modern OpenGL fix. On NVIDIA, try disabling Threaded optimization for DarkAthena.exe only.");
+   Note("For a Solidshield module error, enable Short launch path and check dvm.dll. If the error persists, repair the installation from your library. For a GLSL error, enable Modern OpenGL fix. For NVIDIA stutters, keep Threaded optimization at Driver default.");
    Row("Troubleshooting","Open the community guide in your browser.",Btn("PCGamingWiki",()=>Visit("https://www.pcgamingwiki.com/wiki/The_Chronicles_of_Riddick%3A_Assault_on_Dark_Athena")));
  }
 }

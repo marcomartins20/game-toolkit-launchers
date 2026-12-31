@@ -50,7 +50,7 @@ partial class R {
    return line;
  }
  static void Field(List<object> row,string kind,string text,Action<string> action,bool enabled=true,double val=0,string[] items=null,double min=0,double max=0,double step=1){
-   int id=commands.Count;commands.Add(action);row.Add(new{id,kind,text,items,enabled,min,max,step,val});
+   int id=commands.Count;commands.Add(enabled?action:null);row.Add(new{id,kind,text,items,enabled,min,max,step,val});
  }
  static void Act(List<object> row,string name,Action a,bool enabled=true){Field(row,"button",name,v=>a(),enabled);}
  static bool Present(string file){
@@ -88,7 +88,13 @@ partial class R {
  static Process client;
  static int selected;
  static string artFile="";
- static bool exiting;
+ static bool exiting,exitReplyPending;
+ // The hub requests a new page after 900 ms. Hold this request until exit so it stays idle while playing.
+ static void ResumeUI(){
+   if(!exitReplyPending||GameBusy)return;
+   exitReplyPending=false;
+   if(client!=null&&!exiting)Publish("");
+ }
  static void StartUI(Action<Action> post,Action<string> handle,Func<bool> busy,Action fallback){
    if(client!=null)return;
    try{
@@ -96,7 +102,10 @@ partial class R {
    client.OutputDataReceived+=(o,e)=>post(()=>{
      if(exiting)return;if(e.Data=="live"){LiveStatus(HasPad,false,live==null?"":live.Text);return;}
      if(e.Data==null){client=null;fallback();return;}
-     if(busy()&&e.Data!="poll"){Publish("Wait for the game to close.");return;}
+     if(busy()){
+       if(e.Data=="poll"){exitReplyPending=true;return;}
+       Publish("Wait for the game to close.");return;
+     }
      try{handle(e.Data);if(!exiting)Publish("");}catch(Exception err){Publish(err.GetBaseException().Message);}
    });
    client.BeginOutputReadLine();Publish("");
@@ -108,7 +117,8 @@ partial class R {
    if(client!=null)try{client.StandardInput.WriteLine("exit");client.StandardInput.Flush();}catch(IOException){}
  }
  static void DoSet(string cmd){
-   string[] p=cmd.Split(' ');commands[int.Parse(p[1])](Encoding.UTF8.GetString(Convert.FromBase64String(p[2])));
+   string[] p=cmd.Split(' ');var apply=commands[int.Parse(p[1])];
+   if(apply!=null)apply(Encoding.UTF8.GetString(Convert.FromBase64String(p[2])));
  }
  static void WriteState(string[] pages,bool[] enabled,string status,bool busy,string error){
    if(client==null||client.HasExited)return;

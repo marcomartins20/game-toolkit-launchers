@@ -46,7 +46,21 @@ partial class R{
  static void Visit(string url){Process.Start(new ProcessStartInfo(url){UseShellExecute=true});}
  static void Note(string s){var t=T(s,13,dim);t.Margin=new Thickness(1,7,0,10);t.TextWrapping=TextWrapping.Wrap;rows.Children.Add(t);}
  static void Section(string s){var t=T(s,13,amber,true);t.Margin=new Thickness(1,15,0,8);rows.Children.Add(t);}
- static void Row(string title,string hint,FrameworkElement control,string icon=null){
+ static bool advancedUnlocked;
+ static void Protection(){
+   Row("Unlock risky settings",advancedUnlocked?
+     "Warnings still apply. Save or Play locks these controls again. Locking keeps pending edits.":
+     "Locked controls prevent accidental edits in this launcher. Unlock to experiment until Save or Play. Locking keeps your changes.",
+     Toggle("Unlock risky settings",advancedUnlocked,v=>advancedUnlocked=v));
+ }
+ static void RiskRow(string title,string hint,FrameworkElement control){
+   Row(title,hint,control,risky:true);
+ }
+ static void Row(string title,string hint,FrameworkElement control,string icon=null,bool risky=false){
+   if(risky){
+     control.IsEnabled=advancedUnlocked;
+     hint=(advancedUnlocked?"⚠ Warning / ":"🔒 Locked / ⚠ ")+hint;
+   }
    var row=GridOf(icon==null?1:36,0,-1);
    if(icon!=null)Put(row,Icon(icon,18),0);
    var col=new StackPanel{VerticalAlignment=VerticalAlignment.Center,Margin=new Thickness(0,0,12,0)};
@@ -62,8 +76,8 @@ partial class R{
    var track=Box(knob,on?amber:"#575760",12);track.Height=22;Put(c,track,1);b.Content=c;
    System.Windows.Automation.AutomationProperties.SetName(b,name+(on?" on":" off"));return b;
  }
- static void Flag(Settings s,string key,string title,string hint="",bool fallback=false,bool floating=false){
-   Row(title,hint,Toggle(title,Num(s.Get(key),fallback?1:0)>0,v=>s.Put(key,v?(floating?"1.000000":"1"):(floating?"0.000000":"0"))));
+ static void Flag(Settings s,string key,string title,string hint="",bool fallback=false,bool floating=false,bool risky=false){
+   Row(title,hint,Toggle(title,Num(s.Get(key),fallback?1:0)>0,v=>s.Put(key,v?(floating?"1.000000":"1"):(floating?"0.000000":"0"))),risky:risky);
  }
  static Button Drop(string value,string[] list,Action<int> change,double width=200){
    Button b=null;b=Btn("",()=>{
@@ -77,9 +91,9 @@ partial class R{
    b.Width=width;b.Padding=new Thickness(13,0,13,0);var content=GridOf(0,16);Put(content,T(value,13,text,true),0);Put(content,Icon("\uE70D",11),1);
    b.Tag=new Choice{list=list,index=Array.IndexOf(list,value),set=j=>{change(j);Render(false);}};b.HorizontalContentAlignment=HorizontalAlignment.Stretch;b.Content=content;return b;
  }
- static void Pick(Settings s,string key,string title,string[] choices,string hint="",Action<int> related=null){
+ static void Pick(Settings s,string key,string title,string[] choices,string hint="",Action<int> related=null,bool risky=false){
    int v=Int(s.Get(key),0);
-   Row(title,hint,Drop(v>=0&&v<choices.Length?choices[v]:"Custom ("+v+")",choices,i=>{s.Put(key,i.ToString());if(related!=null)related(i);}));
+   Row(title,hint,Drop(v>=0&&v<choices.Length?choices[v]:"Custom ("+v+")",choices,i=>{s.Put(key,i.ToString());if(related!=null)related(i);}),risky:risky);
  }
  static int Int(string s,int fallback){int v;return int.TryParse(s,out v)?v:fallback;}
  static double Num(string s,double fallback){double v;return double.TryParse(s,NumberStyles.Float,CultureInfo.InvariantCulture,out v)&&!Double.IsNaN(v)&&!Double.IsInfinity(v)?v:fallback;}
@@ -106,8 +120,8 @@ partial class R{
    <Track.IncreaseRepeatButton><RepeatButton Command='Slider.IncreaseLarge' Opacity='0'/></Track.IncreaseRepeatButton></Track></Grid>");
  }
  static void Update(){
-   int changes=video.edits.Count+options.edits.Count+user.edits.Count;
-   status.Text=changes>0?changes+" pending  •  Save to apply":"Local saves   •   "+ModeText();
+   int changes=PendingCount;
+   status.Text=changes>0?changes+(driverEdits.Count>0?" pending including NVIDIA / Save to apply":" pending / Save to apply"):"Local saves   •   "+ModeText();
    status.Foreground=B(Dirty?amber:dim);apply.IsEnabled=Dirty;
    foot.Text=HasPad?pad.name:"No controller connected";
  }

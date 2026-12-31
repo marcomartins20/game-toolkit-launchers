@@ -24,7 +24,7 @@ partial class R {
      var info=new ProcessStartInfo(path){WorkingDirectory=Path.GetDirectoryName(path),UseShellExecute=false};
      string mode=(options.Get("XP")=="1"?"WINXPSP3 ":"")+(options.Get("DPI","1")=="1"?"HIGHDPIAWARE":"");
      if(mode.Length>0)info.EnvironmentVariables["__COMPAT_LAYER"]=mode.Trim();
-     solid=false;lastWindow=IntPtr.Zero;retryFit=DateTime.MinValue;WindowStateInfo="";
+     solid=false;lastWindow=IntPtr.Zero;retryFit=nextFit=DateTime.MinValue;WindowStateInfo="";
      running=Process.Start(info);
      win.IsEnabled=false;win.WindowState=WindowState.Minimized;
    }catch{if(running==null)Recover();throw;}
@@ -70,14 +70,18 @@ partial class R {
  static DateTime nextFit;
  static void Tick(){
    if(running!=null){
-     if(running.HasExited){if(Process.GetProcessesByName("DarkAthena").Length==0)Try(EndGame);return;}
+     if(running.HasExited){
+       if(Process.GetProcessesByName("DarkAthena").Length==0)Try(()=>{try{EndGame();}finally{ResumeUI();}});
+       return;
+     }
      if(DateTime.UtcNow>=nextFit){nextFit=DateTime.UtcNow.AddMilliseconds(600);
        try{FitWindow(running);}catch{}
-       if(!solid&&RefreshTitle().StartsWith("Solidshield",StringComparison.OrdinalIgnoreCase))solid=true;
+       if(lastWindow==IntPtr.Zero&&!solid&&RefreshTitle().StartsWith("Solidshield",StringComparison.OrdinalIgnoreCase))solid=true;
      }
    }
-   Poll();
-   int speed=running!=null&&options.Get("Bridge")=="1"?12:page==5?50:450;
+   bool bridge=running!=null&&options.Get("Bridge")=="1";
+   if(running==null||bridge)Poll();
+   int speed=bridge?12:running==null&&page==5?50:450;
    if(timer.Interval.TotalMilliseconds!=speed)timer.Interval=TimeSpan.FromMilliseconds(speed);
  }
  [STAThread]static void Main(){

@@ -3,6 +3,7 @@ using System.IO;
 using System.Text;
 using System.Runtime.InteropServices;
 using System.Linq;
+using System.Collections.Generic;
 partial class R{
  // NVIDIA driver settings API. Profile handles are resolved from the game executable only.
  sealed class Nv : IDisposable {
@@ -47,7 +48,7 @@ partial class R{
      if(Marshal.ReadInt32(buffer,4108)!=0||Marshal.ReadInt32(buffer,4112)==1)return -1;
      return Marshal.ReadInt32(buffer,8220);
    }
-   public void Apply(uint key,int value){
+   void SetValue(uint key,int value){
      Closed();
      if(profile==IntPtr.Zero){
        if(value<0)return;
@@ -60,27 +61,53 @@ partial class R{
        Blank(12320);Marshal.WriteInt32(buffer,4100,(int)key);Marshal.WriteInt32(buffer,8220,value);
        Ok(Api<Set>(0x577dd202)(session,profile,buffer));
      }
+   }
+   public void Apply(Dictionary<uint,int> changes){
+     foreach(var item in changes)SetValue(item.Key,item.Value);
      Ok(Api<Session>(0xfcbc7e14)(session));
    }
    public void Dispose(){if(buffer!=IntPtr.Zero)Marshal.FreeHGlobal(buffer);if(session!=IntPtr.Zero)Api<Session>(0xdad9cff8)(session);}
  }
- static void DriverPick(uint key,string title,int[] values,string[] labels,int current){
-   int i=Array.IndexOf(values,current);
-   Row(title,key==Nv.Fps?"Saved immediately in the NVIDIA game profile across presets. If audio crackles, try 60 FPS. Driver default removes the override.":"NVIDIA game profile   •   applies immediately",Drop(i<0?"Custom ("+current+")":labels[i],labels,j=>{
-     if(values[j]==current)return;
-     using(var n=new Nv()){
-       n.Open();Check(n.Value(key)==current,"Driver settings changed. Reload first.");
-       if(Ask("Set "+title+" to "+labels[j]+" for the NVIDIA profile "+n.Name+"?\nThis driver setting stays on this PC."))n.Apply(key,values[j]);
-     }
-   }));
+ // Stage driver edits until Save or Play, like the video settings.
+ static readonly Dictionary<uint,int> driverBefore=new Dictionary<uint,int>();
+ static readonly Dictionary<uint,int> driverEdits=new Dictionary<uint,int>();
+ static void ClearDriverEdits(){driverBefore.Clear();driverEdits.Clear();}
+ static int DriverValue(uint key,int current){
+   int pending;return driverEdits.TryGetValue(key,out pending)?pending:current;
  }
- static void DriverPanel(){
-   try{
-     using(var n=new Nv()){
-       n.Open();var rates=new[]{-1,0,30,40,45,50,60,72,75,90,100,120,144,162,165,175,180,200,240,330,360};
-       DriverPick(Nv.Fps,"Frame rate limit",rates,rates.Select(x=>x==-1?"Driver default":x==0?"Native / uncapped":x+" FPS").ToArray(),n.Value(Nv.Fps));
-       DriverPick(Nv.Threaded,"Threaded optimization",new[]{-1,0,1,2},new[]{"Driver default","Auto","On","Off"},n.Value(Nv.Threaded));
-     }
-   }catch(Exception){Note("NVIDIA profile controls unavailable. Use VSync or a per-game cap in your GPU control panel.");}
+ static void StageDriver(uint key,int current,int value){
+   if(current==value){driverEdits.Remove(key);driverBefore.Remove(key);return;}
+   driverBefore[key]=current;driverEdits[key]=value;
+ }
+ static bool ReadDriver(out int fps,out int threaded){
+   fps=threaded=-1;
+   try{using(var n=new Nv()){
+     n.Open();fps=n.Value(Nv.Fps);threaded=n.Value(Nv.Threaded);return true;
+   }}catch(Exception){return false;}
+ }
+ static void WriteDriver(Dictionary<uint,int> expected,Dictionary<uint,int> changes){
+   if(changes.Count==0)return;
+   using(var n=new Nv()){
+     n.Open();
+     foreach(var old in expected)Check(n.Value(old.Key)==old.Value,"NVIDIA settings changed. Refresh Display and select the settings again.");
+     n.Apply(changes);
+   }
+   using(var check=new Nv()){
+     check.Open();
+     foreach(var item in changes)Check(check.Value(item.Key)==item.Value,"Cannot verify NVIDIA changes. Check the Riddick profile before playing.");
+   }
+ }
+ static void DriverPick(uint key,string title,int[] values,string[] labels,int current){
+   int value=DriverValue(key,current),i=Array.IndexOf(values,value);
+   RiskRow(title,key==Nv.Fps?"Keep 60 FPS for audio stability. Above 60, gravity can break in the Gravity Generator section. Off disables this cap.":"Keep Driver default. Off had more long frames in the 5K2K test.",Drop(i<0?"Custom ("+value+")":labels[i],labels,j=>StageDriver(key,current,values[j])));
+ }
+ static void DriverPanel(int fps,int threaded){
+   Section("NVIDIA GAME PROFILE");
+   Note("Save or Play writes only to the Riddick profile on this PC. Backups exclude driver settings. Driver default inherits global settings. Use just one FPS limiter.");
+   var rates=new[]{-1,0,30,40,45,50,60,72,75,90,100,120,144,162,165,175,180,200,240,330,360};
+   DriverPick(Nv.Fps,"Frame rate limit",rates,rates.Select(x=>x==-1?"Driver default":x==0?"Off / no cap":x+" FPS").ToArray(),fps);
+   DriverPick(Nv.Threaded,"Threaded optimization",new[]{-1,0,1,2},new[]{"Driver default","Auto","On","Off"},threaded);
+   Note("PCGamingWiki recommends Auto or Prefer native for the Vulkan/OpenGL present method. Forcing layered DXGI can cause stutter. This launcher leaves that setting unchanged.");
+   if(driverEdits.Count!=0)Row("Pending NVIDIA changes","Keep the settings currently stored in the driver.",Btn("Discard changes",()=>{ClearDriverEdits();Render(false);}));
  }
 }

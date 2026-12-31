@@ -143,7 +143,7 @@ partial class R {
      var line=raw.Split('\n').LastOrDefault(l=>l.StartsWith(prefix,StringComparison.OrdinalIgnoreCase));
      return line==null?alt:line.Substring(prefix.Length).Trim();
    }
-   public void Put(string key,string value){if(Get(key)!=value)edits[key]=value;}
+   public void Put(string key,string value){edits.Remove(key);if(Get(key)!=value)edits[key]=value;}
    public void Validate(){if(path!=null&&edits.Count>0)Check((File.Exists(path)?Hash(path):null)==digest,"File changed. Reload before saving: "+Path.GetFileName(path));}
    public void Commit(){
      if(edits.Count==0||path==null)return;Validate();
@@ -159,6 +159,7 @@ partial class R {
  static Settings video,user,options;
  static string[] Profiles(){var p=Path.Combine(saves,"SaveGames");if(!Directory.Exists(p))return new string[0];Plain(p);return Directory.GetDirectories(p).Where(x=>File.Exists(Path.Combine(x,"_profile"))).Select(x=>Path.GetFileName(x)).OrderBy(x=>x).ToArray();}
  static void Load(){
+   advancedUnlocked=false;ClearDriverEdits();
    video=new Settings(env);options=new Settings(prefs);
    var list=Profiles();if(!list.Contains(profileName))profileName=video.Get("GAME_LASTVALIDPROFILE");
    if(!list.Contains(profileName))profileName=list.FirstOrDefault();
@@ -166,7 +167,8 @@ partial class R {
    if(profile!=null)Plain(Path.GetDirectoryName(profile));
    user=new Settings(profile,true);
  }
- static bool Dirty{get{return video.edits.Count+options.edits.Count+user.edits.Count>0;}}
+ static int PendingCount{get{return video.edits.Count+options.edits.Count+user.edits.Count+driverEdits.Count;}}
+ static bool Dirty{get{return PendingCount>0;}}
  static void Save(bool launching){
    Closed();video.Put("DEFAULTGAMEPATH","Content;Content_Eng");video.Put("VID_RENDER","OpenGL");
    if(Desktop){var screen=Screen(-1);if(screen!=null){video.Put("VID_DWIDTH",screen[0].ToString());video.Put("VID_DHEIGHT",screen[1].ToString());}video.Put("VID_MODE","desktop");}
@@ -179,9 +181,15 @@ partial class R {
      ModeSet(w,h,hz);
    }
    if(profileName!=null)video.Put("GAME_LASTVALIDPROFILE",profileName);
-   if(!Dirty&&!launching)return;
+   if(!Dirty&&!launching){advancedUnlocked=false;return;}
    video.Validate();user.Validate();options.Validate();Snapshot();
-   video.Commit();user.Commit();options.Commit();Load();
+   WriteDriver(driverBefore,driverEdits);
+   try{video.Commit();user.Commit();options.Commit();}
+   catch{
+     WriteDriver(driverEdits,driverBefore);
+     throw;
+   }
+   Load();
  }
 }
 

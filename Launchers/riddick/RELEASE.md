@@ -1,68 +1,65 @@
-# The Chronicles of Riddick Toolkit Launcher 1.1 by SkyforgerPT
+# The Chronicles of Riddick Toolkit Launcher 1.2 — SkyforgerPT
 
-[Download the Windows ZIP](https://github.com/marcomartins20/game-toolkit-launchers/releases/download/riddick-v1.1.0/Riddick-Toolkit-Launcher-1.1.zip) · [Setup and controls](https://github.com/marcomartins20/game-toolkit-launchers/tree/main/Launchers/riddick#windows-11-interface) · [Screenshots](https://github.com/marcomartins20/game-toolkit-launchers/tree/main/Launchers/riddick#screenshots)
+Local build / [Setup and controls](README.md) / [Screenshots](#screenshots)
 
-Manage Escape from Butcher Bay and Assault on Dark Athena, ultrawide support, compatibility fixes and controller fallback. Keep local profiles and progress under `Saves`.
+Manage both campaigns, portable profiles under `Saves`, ultrawide settings, graphics, Skip studio logos and controller fallback.
 
 ## Changes
 
-- Updates shows the current toolkit, mods and dependencies. Select Check for updates for publisher versions. Installed files remain visible when a remote check is unavailable.
-- The interface displays local versions and installation sources. Installed buttons are disabled until an update is available.
-- Synchronized sliders and numeric fields, explicit On and Off labels, aligned buttons and compact credits.
-- Controller setup is available on the Controller page when a compatible device is connected.
+- Added a recommended 5120 × 2160 fullscreen preset at 165 Hz with a 60 FPS target. It keeps textures and shadows high and disables VSync, AA, ambient occlusion, motion blur and depth of field.
+- Added warnings for audio dropouts, frame pacing, mouse latency, cropping, aspect ratio and borderless windows. **Unlock risky settings** enables advanced edits until Save or Play.
+- Added four fullscreen presets and a last window check. Exit before changing modes. Borderless remains experimental and can leave a 59 px gap at 5K2K.
+- NVIDIA game profile changes wait for Save or Play. Use **Off / no cap** to disable the game cap. **Driver default** inherits global settings. Portable snapshots exclude the driver profile.
+- Paused repeated interface draws while the game runs and skipped in-game device scans when controller fallback is off.
 
-## Installation
+## Installation and testing
 
-Extract the complete ZIP into the game directory. Start **Riddick Toolkit Launcher.exe** and keep LauncherUI beside it. Preserve Saves and all game settings. 
+Close the game and launcher. Keep the existing interface, saves, configuration and game files beside **Riddick Toolkit Launcher.exe**. See the [display guide](README.md#display-and-performance) before changing settings.
 
-Interface and startup checks used a separate local test installation. Full gameplay, wheel input and live update installation remain unverified.
-
-The ZIP was repacked to correct screenshot links in the included README. Launcher files are unchanged.
-
-SHA-256 `418e259df799846f4e6e1a1961444c3f9152c3c73450e3043037143577b80c10`
+Earlier play tests covered fullscreen size at all four resolutions. Stutters remained at 5K2K. The new interface and temporary locks were checked separately. The background workload change was tested with a simulated game exit and still needs gameplay measurements.
 
 ## Screenshots
 
 ### Overview
 
-![Overview](https://raw.githubusercontent.com/marcomartins20/game-toolkit-launchers/tree/main/Launchers/riddick/v1.1.0/media/Overview.png)
+![Overview](media/Overview.png)
 
 ### Display
 
-![Display](https://raw.githubusercontent.com/marcomartins20/game-toolkit-launchers/tree/main/Launchers/riddick/v1.1.0/media/Display.png)
+![Display](media/Display.png)
 
 ### Graphics
 
-![Graphics](https://raw.githubusercontent.com/marcomartins20/game-toolkit-launchers/tree/main/Launchers/riddick/v1.1.0/media/Graphics.png)
+![Graphics](media/Graphics.png)
 
 ### Mods & fixes
 
-![Mods & fixes](https://raw.githubusercontent.com/marcomartins20/game-toolkit-launchers/tree/main/Launchers/riddick/v1.1.0/media/Mods.png)
+![Mods & fixes](media/Mods.png)
 
 ### Mouse & keys
 
-![Mouse & keys](https://raw.githubusercontent.com/marcomartins20/game-toolkit-launchers/tree/main/Launchers/riddick/v1.1.0/media/Mouse.png)
+![Mouse & keys](media/Mouse.png)
 
 ### Controller
 
-![Controller](https://raw.githubusercontent.com/marcomartins20/game-toolkit-launchers/tree/main/Launchers/riddick/v1.1.0/media/Controller.png)
+![Controller](media/Controller.png)
 
 ### Audio & story
 
-![Audio & story](https://raw.githubusercontent.com/marcomartins20/game-toolkit-launchers/tree/main/Launchers/riddick/v1.1.0/media/Audio.png)
+![Audio & story](media/Audio.png)
 
 ### Saves & profiles
 
-![Saves & profiles](https://raw.githubusercontent.com/marcomartins20/game-toolkit-launchers/tree/main/Launchers/riddick/v1.1.0/media/Profiles.png)
+![Saves & profiles](media/Profiles.png)
 
 ### System check
 
-![System check](https://raw.githubusercontent.com/marcomartins20/game-toolkit-launchers/tree/main/Launchers/riddick/v1.1.0/media/System.png)
+![System check](media/System.png)
 
 ### Dependencies
 
-![Dependencies](https://raw.githubusercontent.com/marcomartins20/game-toolkit-launchers/tree/main/Launchers/riddick/v1.1.0/media/Dependencies.png)
+![Dependencies](media/Dependencies.png)
 
 ### Updates
 
-![Updates](https://raw.githubusercontent.com/marcomartins20/game-toolkit-launchers/tree/main/Launchers/riddick/v1.1.0/media/Updates.png)
+![Updates](media/Updates.png)
