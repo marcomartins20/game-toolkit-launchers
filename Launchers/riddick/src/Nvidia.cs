@@ -125,13 +125,14 @@ partial class R{
    Section("NVIDIA GAME PROFILE");
    const string title="Vulkan / OpenGL present method";
    if(present.HasValue){
-     DriverPick(Nv.PresentMethod,title,"Try Prefer native or Auto. Layered DXGI may cause stutter. Presets keep this choice.",
+     DriverPick(Nv.PresentMethod,title,"The general preset uses Driver default. Layered DXGI may cause stutter.",
        new[]{-1,Nv.AutoPresent,Nv.NativePresent,Nv.LayeredPresent},new[]{"Driver default","Auto","Prefer native","Layered DXGI"},present.Value);
    }else{
      var unavailable=Btn("Unavailable",()=>{});unavailable.IsEnabled=false;
      Row(title,"This NVIDIA driver did not report a supported presentation setting.",unavailable);
    }
-   var rates=new[]{-1,0,30,40,45,50,60,72,75,90,100,120,144,162,165,175,180,200,240,330,360};
+   var rates=new[]{-1,0,30,40,45,50,60,72,75,90,100,120,144,162,165,175,180,200,240,330,360}
+     .Concat(new[]{fps,DriverValue(Nv.Fps,fps)}.Where(v=>v>0&&v<=1023)).Distinct().OrderBy(v=>v).ToArray();
    DriverPick(Nv.Fps,"Frame rate limit","Try 60 FPS for audio dropouts. Higher rates can affect gravity in the Gravity Generator section.",
      rates,rates.Select(x=>x==-1?"Driver default":x==0?"Off / no cap":x+" FPS").ToArray(),fps);
    DriverPick(Nv.Threaded,"Threaded optimization","Keep Driver default. Off had more long frames in the 5K2K test.",

@@ -25,7 +25,7 @@ The toolkit checks stable GitHub releases and verifies the ZIP digest before upd
 1. Start with a working, legally installed copy of the 2009 collection in a writable local NTFS folder. Keep the original game binaries. The separate 2004 Butcher Bay release uses a different engine layout.
 2. Extract **Riddick Toolkit Launcher.exe** next to **System**, **LauncherContent** and **Content**. Keep the SDL license. Windows needs .NET Framework 4.8 or later and an OpenGL-capable driver. Use a short parent directory such as a Games folder near the drive root.
 3. Open **System check**. If the Windows profile already contains progress, import the missing files when prompted or use **Saves & profiles**. Otherwise, create a profile in the game and return to the launcher.
-4. Keep **Short launch path** enabled. If the game reports a GLSL error, enable **Modern OpenGL fix** under **Mods & fixes**. Choose **Display → Fullscreen presets** or the recommended 5K2K preset. Click **Play** and leave the launcher running. The game language is set to English.
+4. Keep **Short launch path** enabled. If the game reports a GLSL error, enable **Modern OpenGL fix** under **Mods & fixes**. Open **Display**, choose a **Fullscreen resolution** and apply the **General preset**. Click **Play** and leave the launcher running. The game language is set to English.
 5. On exit, the launcher restores the original Windows folders. Exit both applications before moving or renaming the game. To update the launcher, replace its executable and keep the data folders.
 
 ## Screenshots
@@ -76,22 +76,24 @@ The toolkit checks stable GitHub releases and verifies the ZIP digest before upd
 
 ## Display and performance
 
-Select **Display → Recommended 5K2K preset → Use preset**, then **Save** or **Play**. **Active** means the video settings, frame limit and threading choice match the preset. The preset preserves your presentation method. **Selected** means the settings match with edits pending. The preset requires 5120 × 2160 at 165 Hz in Windows' display mode list. If the NVIDIA profile is unavailable, **Use video only** applies the graphics choices. Set the 60 FPS limit separately.
+In **Display**, choose **Fullscreen resolution** and select **General preset → Use preset**, then **Save** or **Play**. The general preset keeps the chosen resolution. Switching from a desktop window uses the current desktop size unless you select another resolution first. **Active** means the stored settings match. **Selected** indicates pending edits. If the NVIDIA profile is unavailable, **Use video only** applies the graphics choices.
+
+The preset uses the Windows desktop refresh rate when the selected resolution supports it. Otherwise it chooses the highest listed rate below it, or the lowest available rate if every option is higher. The NVIDIA frame limit follows that rate. A 165 Hz desktop gives a 165 FPS cap and a 120 Hz desktop gives a 120 FPS cap when those modes are available. The limit sets a ceiling. Actual frame rates can be lower. The launcher leaves the desktop mode unchanged.
 
 | Setting | Recommended choice and reason |
 | --- | --- |
-| Display | Fullscreen, 165 Hz, automatic aspect, application DPI scaling and **Keep launcher resolution** on. Changing resolution or aspect during play can shift, stretch or crop the image. Exit first and relaunch after choosing a preset. |
-| Frame rate | One 60 FPS limit in the Riddick NVIDIA profile. A short play test had clear audio and responsive aiming. Higher rates can affect gravity in the Gravity Generator section of Dark Athena. If sound crackles, check the limit before changing volume. |
+| Display | Fullscreen, supported refresh rate, automatic aspect, application DPI scaling and **Keep launcher resolution** on. Changing resolution or aspect during play can shift, stretch or crop the image. Exit first and relaunch after choosing a preset. |
+| Frame rate | The Riddick NVIDIA limit matches the selected refresh in the general preset. If audio drops out or gravity feels wrong in the Gravity Generator section, try 60 FPS while keeping the display at its usual refresh rate. |
 | Threaded optimization | Keep **Driver default**. Forcing Off produced more long frames in a short comparison. |
-| Vulkan / OpenGL present method | Choose **Prefer native** or **Auto**. [PCGamingWiki](https://www.pcgamingwiki.com/wiki/The_Chronicles_of_Riddick%3A_Assault_on_Dark_Athena) also reports stuttering with layered DXGI presentation. |
+| Vulkan / OpenGL present method | The general preset uses **Driver default**. Forcing Prefer native produced no clear improvement in the local comparison. [PCGamingWiki](https://www.pcgamingwiki.com/wiki/The_Chronicles_of_Riddick%3A_Assault_on_Dark_Athena) also reports stuttering with layered DXGI presentation. |
 | Vertical sync | Off. VSync at 60 Hz can add mouse delay. Tearing is possible with VSync off. |
 | Graphics | Highest textures, full game filtering and character shadows on. AA and SSAO are both off to reduce load. Blur and depth of field share one switch and are off for clarity. |
 
-**Limits of the preset.** Stutters were still visible. No setting guarantees smooth play. **Unlock risky settings** in Display or Graphics temporarily enables grayed controls on both pages. The padlock prevents accidental launcher changes. It cannot block in-game menus. Locking again keeps pending changes. Save, Play and reloading settings restore the lock. Reapply the preset to return to the tested choices.
+**Limits of the preset.** Stutters were still visible. No setting guarantees smooth play. **Unlock risky settings** in Display or Graphics temporarily enables grayed controls on both pages. The padlock prevents accidental launcher changes. It cannot block in-game menus. Locking again keeps pending changes. Save, Play and reloading settings restore the lock. Reapplying the preset restores its graphics, frame limit and driver defaults at your chosen resolution.
 
 ### NVIDIA game profile
 
-Open **Display**, enable **Unlock risky settings**, and choose **Vulkan / OpenGL present method** under **NVIDIA GAME PROFILE**. Use **Save** or **Play** to apply the choice for DarkAthena.exe. This option is independent of the frame limit, refresh rate and resolution presets.
+Open **Display**, enable **Unlock risky settings**, and choose **Vulkan / OpenGL present method** under **NVIDIA GAME PROFILE**. Use **Save** or **Play** to apply the choice for DarkAthena.exe. Manual resolution changes preserve your presentation choice. Applying the general preset explicitly removes the game overrides for presentation and threaded optimization.
 
 | Choice | Effect |
 | --- | --- |
@@ -106,7 +108,7 @@ Use **Frame rate limit → Off / no cap** to disable this NVIDIA cap, or **Drive
 
 ### Other resolutions
 
-Fullscreen presets cover 1920 × 1080, 3440 × 1440, 3840 × 2160 and 5120 × 2160. They preserve graphics and driver settings and prefer desktop Hz when supported. Select UW 1440p to play at 3440 × 1440 without changing the Windows desktop. For 16:9 on an ultrawide panel, use aspect ratio scaling in the GPU control panel and expect side bars. Manual modes outside the supported list may fail. Desktop modes use the current Windows resolution. Borderless is experimental. A 5K2K test returned a 5120 × 2101 client area, 59 pixels short.
+**Fullscreen resolution** offers 1920 × 1080, 3440 × 1440, 3840 × 2160 and 5120 × 2160. These choices preserve graphics. If the general preset matches, the NVIDIA cap follows the supported rate for the new resolution. A custom cap stays unchanged. Unlock **Resolution** for additional modes. Select UW 1440p to play at 3440 × 1440 without changing the Windows desktop. For 16:9 on an ultrawide panel, use aspect ratio scaling in the GPU control panel and expect side bars. Manual modes outside the supported list may fail. Desktop modes use the current Windows resolution. Borderless is experimental. A 5K2K test returned a 5120 × 2101 client area, 59 pixels short.
 
 - The system check compares six engine files to one reference GOG installation. A different build can still work. Never replace a game executable simply because the hash differs.
 
@@ -147,9 +149,9 @@ During play, the two dedicated Atari game folders in Local and Roaming AppData p
 
 On the reference Windows PC, the original long path produced a Solidshield module error even with elevation. Using the short alias reached gameplay without elevation. A fullscreen desktop switch was reported to crash. A 100-second borderless test at 3440 × 1440 registered background and foreground states and exited with code 0. This does not establish long-session stability.
 
-Earlier gameplay checks matched the fullscreen client size at all four presets. A 20-second 5K2K sample at 165 Hz with a 60 FPS cap, VSync off, AA off and default threading averaged 59.6 FPS with a 30.95 ms 99th percentile frame time. Three displayed intervals exceeded 33.33 ms, compared with 24 with threading forced off. Scenes differed. These observations cannot isolate a single cause. The launcher now suspends repeated page draws during play and scans for controllers during play only when fallback is enabled. An isolated test verified the hub resumes after simulated exit. Gameplay timings predate this change.
+Launcher checks covered all four resolutions at 165 Hz with a 165 FPS cap and both driver overrides removed. Simulated desktop rates covered 60, 75, 120, 144, 165 and 240 Hz, including fallback to supported timings. Earlier gameplay checks matched the fullscreen client size at all four resolutions. A 20-second 5K2K sample at 165 Hz with a 60 FPS cap, VSync off, AA off and default threading averaged 59.6 FPS with a 30.95 ms 99th percentile frame time. Three displayed intervals exceeded 33.33 ms, compared with 24 with threading forced off. Scenes differed. These observations cannot isolate a single cause. The launcher now suspends repeated page draws during play and scans for controllers during play only when fallback is enabled. An isolated test verified the hub resumes after simulated exit. Gameplay timings predate this change.
 
-Local tests covered config and profile restoration, junction cleanup, shader and menu round trips, controller translation with simulated input, and reading the NVIDIA profile. Isolated tests verified all four presentation choices in an unsaved NVIDIA session, the unsupported state, staging, cancellation and retention across preset changes. Physical gamepads, additional ultrawide modes, all mod combinations in live gameplay and third-party installers remain unverified.
+Local tests covered config and profile restoration, junction cleanup, shader and menu round trips, controller translation with simulated input, and reading the NVIDIA profile. Isolated tests verified all four presentation choices in an unsaved NVIDIA session, the unsupported state, staging, cancellation, retention across resolution changes and restoration of driver defaults by the general preset. Physical gamepads, additional ultrawide modes, all mod combinations in live gameplay and third-party installers remain unverified.
 
 ## Build and credits
 

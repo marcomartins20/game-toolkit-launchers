@@ -43,9 +43,6 @@ partial class R {
    }
    options.Put("PerformanceBackup",restore?"0":"1");
  }
- static void Native(){
-   int[] m=Screen(-1);Check(m!=null,"Could not read the monitor mode.");ModeSet(m[0],m[1],m[2]);
- }
  static Border Stat(string icon,string title,string hint,Action a){
    var c=new StackPanel();c.Children.Add(Icon(icon,21,amber));
    var t=T(title,15,text,true);t.Margin=new Thickness(0,12,0,3);c.Children.Add(t);c.Children.Add(T(hint,12,dim));
@@ -75,7 +72,7 @@ partial class R {
    Put(stats,Stat("\uE7F4",ModeText(),video.Get("VID_VSYNC")=="1"?"OpenGL   •   VSync on":"OpenGL   •   VSync off",()=>Go(1)),1);
    Put(stats,Stat("\uE74E","Portable saves",Profiles().Length+(Profiles().Length==1?" profile":" profiles")+"   •   "+Sets().Length+(Sets().Length==1?" backup":" backups"),()=>Go(7)),2);
    rows.Children.Add(stats);
-   Row("Recommended 5K2K preset","Fullscreen at 165 Hz with a 60 FPS target. Review the settings and known issues before applying.",Btn("Open Display",()=>Go(1)));
+   Row("General preset","Match fullscreen refresh and the NVIDIA frame limit. Choose your resolution separately.",Btn("Open Display",()=>Go(1)));
    Section("CAMPAIGNS");
    foreach(string key in new[]{"EFBB","AODA"}){
      int count=profile==null?0:Directory.GetFiles(Path.GetDirectoryName(profile),key+"_*").Length;
@@ -86,50 +83,99 @@ partial class R {
    var actions=GridOf(0,0,0);actions.Margin=new Thickness(-3,6,-3,0);
    Put(actions,Btn("Run system check",()=>Go(8)),0);Put(actions,Btn("Manage fixes",()=>Go(3)),1);Put(actions,Btn("View backups",()=>Go(7)),2);rows.Children.Add(actions);
  }
- static void ApplyProfile(int width,int height,int refresh){
-   var rates=Rates(width,height);
-   Check(rates.Count>0,"This display does not report that resolution.");
-   ModeSet(width,height,rates.Contains(refresh)?refresh:rates.Max);
+ // Resolution is independent. Use desktop timing when possible and never invent a display mode.
+ static int ProfileRate(SortedSet<int> rates,int desktopHz){
+   if(rates.Count==0)return 0;
+   if(desktopHz<=1)return rates.Max;
+   int hz=rates.Where(rate=>rate<=desktopHz).LastOrDefault();
+   return hz>0?hz:rates.Min;
+ }
+ static int ApplyProfile(int width,int height,int refresh){
+   int hz=ProfileRate(Rates(width,height),refresh);
+   Check(hz>0,"This display does not report that resolution.");
+   ModeSet(width,height,hz);
    video.Put("VID_PIXELASPECT","-1.000000");
    options.Put("KeepMode","1");options.Put("DPI","1");
+   return hz;
  }
- static Dictionary<string,string> RecommendedVideo(){
+ static Dictionary<string,string> GeneralVideo(){
    var values=new Dictionary<string,string>{
-     {"VID_MODE","5120 2160 32 165"},{"VID_DWIDTH","5120"},{"VID_DHEIGHT","2160"},{"VID_PIXELASPECT","-1.000000"},
-     {"VID_VSYNC","0"},{"R_ANTIALIAS","0"},{"XR_SSAO","0"},{"XR_MOTIONBLUR_DOF","0"},{"XR_CHARSHADOWS","1"},{"R_ANISOTROPY","1.000000"}
+     {"VID_PIXELASPECT","-1.000000"},{"VID_VSYNC","0"},{"R_ANTIALIAS","0"},{"XR_SSAO","0"},
+     {"XR_MOTIONBLUR_DOF","0"},{"XR_CHARSHADOWS","1"},{"R_ANISOTROPY","1.000000"}
    };
    for(int i=0;i<16;i++)values.Add("R_PICMIP"+i,"0");
    return values;
  }
- static bool RecommendedSelected(bool nv,int fps,int threaded){
-   return !Desktop&&options.Get("KeepMode","1")=="1"&&options.Get("DPI","1")=="1"&&options.Get("Exclusive")=="5120 2160 32 165"
-     &&RecommendedVideo().All(pair=>video.Get(pair.Key)==pair.Value)
-     &&(!nv||(DriverValue(Nv.Fps,fps)==60&&DriverValue(Nv.Threaded,threaded)==-1));
- }
- static void UseRecommended(bool nv,int fps,int threaded){
-   Closed();
-   Check(Rates(5120,2160).Contains(165),"This display does not offer 5120 × 2160 at 165 Hz. Choose a listed fullscreen mode.");
-   if(nv){
-     StageDriver(Nv.Fps,fps,60);
-     StageDriver(Nv.Threaded,threaded,-1);
+ sealed class GeneralPreset {
+   public readonly int width,height,hz,desktopHz,fps,threaded;
+   public readonly int? present;
+   public readonly bool nv;
+   public GeneralPreset(int[] screen,string[] mode,bool available,int cap,int threads,int? method){
+     nv=available;fps=cap;threaded=threads;present=method;
+     width=Desktop&&screen!=null?screen[0]:int.Parse(mode[0]);
+     height=Desktop&&screen!=null?screen[1]:int.Parse(mode[1]);
+     desktopHz=screen==null?0:screen[2];
+     hz=ProfileRate(Rates(width,height),desktopHz);
    }
-   ApplyProfile(5120,2160,165);
-   foreach(var pair in RecommendedVideo())video.Put(pair.Key,pair.Value);
-   advancedUnlocked=false;
+   public bool Matches(){
+     if(hz==0||Desktop||options.Get("KeepMode","1")!="1"||options.Get("DPI","1")!="1")return false;
+     string mode=width+" "+height+" 32 "+hz;
+     if(options.Get("Exclusive")!=mode||video.Get("VID_MODE")!=mode||video.Get("VID_DWIDTH")!=width.ToString()||video.Get("VID_DHEIGHT")!=height.ToString())return false;
+     if(!GeneralVideo().All(pair=>video.Get(pair.Key)==pair.Value))return false;
+     return !nv||(DriverValue(Nv.Fps,fps)==hz&&DriverValue(Nv.Threaded,threaded)==-1
+       &&(!present.HasValue||DriverValue(Nv.PresentMethod,present.Value)==-1));
+   }
+   public void Apply(){
+     Closed();
+     Check(hz>0&&Rates(width,height).Contains(hz),"Display modes changed. Refresh Display and choose a supported resolution.");
+     ApplyProfile(width,height,hz);
+     foreach(var pair in GeneralVideo())video.Put(pair.Key,pair.Value);
+     if(nv){
+       StageDriver(Nv.Fps,fps,hz);
+       StageDriver(Nv.Threaded,threaded,-1);
+       if(present.HasValue)StageDriver(Nv.PresentMethod,present.Value,-1);
+     }
+     advancedUnlocked=false;
+   }
+   public void ChangeResolution(int w,int h,bool quick){
+     // Keep a custom configuration independent. Only a matching general preset follows a new refresh rate.
+     bool follow=Matches();
+     if(quick||(follow&&Rates(w,h).Count>0)){
+       int target=ApplyProfile(w,h,desktopHz);
+       if(follow&&nv)StageDriver(Nv.Fps,fps,target);
+     }else ModeSet(w,h,Preferred(w,h,int.Parse(Mode()[3])));
+   }
  }
- static void RecommendedRow(bool nv,int fps,int threaded,bool supported){
-   bool matches=supported&&RecommendedSelected(nv,fps,threaded);
-   string action=!supported?"Unavailable":matches?(Dirty?"Selected":nv?"Active":"Video active"):nv?"Use preset":"Use video only";
-   var button=Btn(action,()=>{UseRecommended(nv,fps,threaded);Render(false);});
+ static void GeneralRow(GeneralPreset preset){
+   bool matches=preset.Matches(),supported=preset.hz>0;
+   string action=!supported?"Unavailable":matches?(Dirty?"Selected":preset.nv?"Active":"Video active"):preset.nv?"Use preset":"Use video only";
+   var button=Btn(action,()=>{preset.Apply();Render(false);});
    button.IsEnabled=supported&&!matches;
-   string hint="5120 × 2160 fullscreen at 165 Hz. Auto aspect, highest textures, character shadows on. VSync, AA, SSAO, blur and depth of field off. ";
-   hint+=!supported?"This display does not report this mode.":nv?"Applying this preset selects 60 FPS and default threading. Your present method stays unchanged.":"Set a 60 FPS limit separately in your GPU control panel.";
-   Row("Recommended 5K2K preset",hint,button);
-   Note("The 60 FPS preset kept audio clear and aiming responsive in a short test. Stutters remained. Keep high refresh and VSync off to reduce mouse delay.");
+   string hint;
+   if(!supported)hint="Windows does not list this resolution. Choose a supported fullscreen resolution below.";
+   else{
+     hint="Fullscreen at "+preset.hz+" Hz. ";
+     hint+=preset.nv?"NVIDIA limit "+preset.hz+" FPS. Driver default for threading"+(preset.present.HasValue?" and presentation. ":". "):"NVIDIA limit unavailable. ";
+     hint+="Highest textures, character shadows on. VSync, AA, SSAO, blur and depth of field off.";
+     if(preset.desktopHz>1&&preset.hz!=preset.desktopHz)hint+=" This resolution does not support "+preset.desktopHz+" Hz.";
+   }
+   Row("General preset",hint,button);
+ }
+ static void FullscreenRow(GeneralPreset preset){
+   string[] profiles={"1080p / 1920 × 1080","UW 1440p / 3440 × 1440","4K / 3840 × 2160","5K2K / 5120 × 2160"};
+   int[] widths={1920,3440,3840,5120},heights={1080,1440,2160,2160};
+   string selected=Desktop?"Choose resolution":preset.width+" × "+preset.height;
+   for(int i=0;!Desktop&&i<profiles.Length;i++)if(widths[i]==preset.width&&heights[i]==preset.height)selected=profiles[i];
+   Row("Fullscreen resolution","Keeps graphics and uses Auto aspect. The general preset matches the FPS cap to the supported refresh rate. Windows stays unchanged.",
+     Drop(selected,profiles,i=>preset.ChangeResolution(widths[i],heights[i],true),244));
  }
  static void Display(){
    int fps,threaded;int? present;bool nv=ReadDriver(out fps,out threaded,out present);
-   RecommendedRow(nv,fps,threaded,Rates(5120,2160).Contains(165));
+   var m=Screen(-1);var a=Mode();
+   var preset=new GeneralPreset(m,a,nv,fps,threaded,present);
+   GeneralRow(preset);
+   FullscreenRow(preset);
+   Note("Exit before changing resolution. In-game changes can shift or crop the image. Stutters may persist. If audio breaks up or gravity feels wrong, try a 60 FPS cap and keep VSync off.");
    Protection();
    if(nv)DriverPanel(fps,threaded,present);
    else {
@@ -137,8 +183,6 @@ partial class R {
      if(driverEdits.Count!=0)Row("Pending NVIDIA changes","Discard before saving without the driver.",Btn("Discard changes",()=>{ClearDriverEdits();Render(false);}));
    }
    Section("RESOLUTION");
-   Note("Exit the game first. Changing resolution or aspect in the game can shift, crop or stretch the image. Select a fullscreen preset here and relaunch.");
-   var m=Screen(-1);var a=Mode();
    Pick(options,"Window","Display mode",new[]{"Fullscreen","Windowed desktop","Borderless desktop"},"Keep Fullscreen. Borderless left a 59 px gap at 5K2K. Desktop modes use the Windows resolution.",i=>{if(i!=0&&video.Get("VID_MODE")!="desktop")options.Put("Exclusive",String.Join(" ",Mode()));if(i==0)ModeSet(int.Parse(a[0]),int.Parse(a[1]),int.Parse(a[3]));},risky:true);
    var log=Path.Combine(data,"Display.log");
    try{
@@ -147,19 +191,17 @@ partial class R {
        if(result.Success)Note("Last window check ("+result.Groups[1].Value.Replace('T',' ')+")   •   "+result.Groups[3].Value+" at "+result.Groups[4].Value+"  /  target "+result.Groups[5].Value+(result.Groups[2].Value=="Matched"?"   •   Matched":"   •   Check size and position. Try Fullscreen."));
      }
    }catch(IOException){}catch(UnauthorizedAccessException){}
-   string[] profiles={"1080p / 1920 × 1080","UW 1440p / 3440 × 1440","4K / 3840 × 2160","5K2K / 5120 × 2160"};
-   Row("Fullscreen presets","Use UW 1440p for 3440 × 1440 without changing Windows. Presets keep graphics and FPS, set Auto aspect and use desktop Hz or the highest supported rate.",Drop("Choose preset",profiles,i=>ApplyProfile(new[]{1920,3440,3840,5120}[i],new[]{1080,1440,2160,2160}[i],m==null?60:m[2])));
    if(!Desktop){
    Note("Keep Auto aspect. For 1080p or 4K on ultrawide, use aspect ratio scaling in your GPU settings. Side bars are expected. Alt+Tab may minimise the game.");
    string[] modes={"1280 × 720","1280 × 800","1280 × 1024","1366 × 768","1600 × 900","1680 × 1050","1920 × 1080","1920 × 1200","2560 × 1080","2560 × 1440","2560 × 1600","3440 × 1440","3840 × 1080","3840 × 1600","3840 × 2160","5120 × 1440","5120 × 2160","5120 × 2880"};
    modes=AllModes(modes);string[] names=modes.Select(x=>x=="5120 × 2160"?x+"   ·   5K2K":x).ToArray();
-   Row("Desktop",m==null?"Primary display":m[0]+" × "+m[1]+"  •  "+m[2]+" Hz",Btn("Use desktop",()=>{Native();Render(false);}),"\uE7F4");
-   RiskRow("Resolution","Use presets first. Unlisted modes can cause a black screen.",Drop(a[0]+" × "+a[1]+(a[0]=="5120"&&a[1]=="2160"?"   ·   5K2K":""),names,i=>{var xy=modes[i].Split('×');ModeSet(int.Parse(xy[0]),int.Parse(xy[1]),Preferred(int.Parse(xy[0]),int.Parse(xy[1]),int.Parse(a[3])));}));
+   Row("Desktop",m==null?"Primary display":m[0]+" × "+m[1]+"  •  "+m[2]+" Hz",Btn("Use desktop",()=>{Check(m!=null,"Could not read the desktop mode.");preset.ChangeResolution(m[0],m[1],true);Render(false);}),"\uE7F4");
+   RiskRow("Resolution","Use Fullscreen resolution above for common modes. Unlisted modes can cause a black screen.",Drop(a[0]+" × "+a[1]+(a[0]=="5120"&&a[1]=="2160"?"   ·   5K2K":""),names,i=>{var xy=modes[i].Split('×');preset.ChangeResolution(int.Parse(xy[0]),int.Parse(xy[1]),false);}));
    var rates=Rates(int.Parse(a[0]),int.Parse(a[1]));
    if(rates.Count==0)Note("Experimental preset. Windows does not list this mode.");else if(!rates.Contains(int.Parse(a[3])))Note("Selected refresh unavailable. Choose a listed rate or use desktop.");
    Flag(options,"KeepMode","Keep launcher resolution","Keep on. Turning this off lets in-game changes override your next launch.",true,risky:true);
    string[] hz=rates.Select(x=>x+" Hz").ToArray();
-   RiskRow("Refresh rate","Keep 165 Hz at 5K2K. Lower refresh can add input delay. Set FPS separately.",Drop(a[3]+" Hz",hz,i=>ModeSet(int.Parse(a[0]),int.Parse(a[1]),rates.ElementAt(i))));
+   RiskRow("Refresh rate","The general preset follows desktop Hz when supported. Manual refresh changes leave the FPS limit alone.",Drop(a[3]+" Hz",hz,i=>ModeSet(int.Parse(a[0]),int.Parse(a[1]),rates.ElementAt(i))));
    }else Note("Borderless is experimental. At 5120 × 2160 the game can leave 59 pixels uncovered or shift the image. Use Fullscreen if this happens.");
    Flag(options,"DPI","Application DPI scaling","Keep on. Windows scaling can crop or shift the image.",true,risky:true);
    Flag(video,"VID_VSYNC","Vertical sync","Keep off. VSync can add mouse delay, especially at 60 Hz. You may see tearing with it off.",risky:true);
@@ -169,7 +211,7 @@ partial class R {
    RiskRow("Safe video mode","Recovery only. 1080p at 60 Hz with VSync can add mouse lag. AA and SSAO off.",Btn("Use preset",()=>{ModeSet(1920,1080,60);video.Put("VID_VSYNC","1");video.Put("XR_SSAO","0");video.Put("R_ANTIALIAS","0");Render(false);}));
  }
  static void Graphics(){
-   Note("Keep AA and ambient occlusion off for 5K2K. The game supports only one at a time. Neither setting guarantees smooth motion.");
+   Note("The general preset keeps AA and ambient occlusion off at every resolution. The game supports only one at a time. Neither setting guarantees smooth motion.");
    Protection();
    RiskRow("Graphics comparison","Enabling either effect can increase frame times. VSync stays unchanged.",Drop("Choose effect",new[]{"Both off","AA 2×","AA 4×","SSAO medium","SSAO high"},i=>{
      video.Put("R_ANTIALIAS",i==1?"2":i==2?"4":"0");
