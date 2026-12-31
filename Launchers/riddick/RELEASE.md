@@ -1,14 +1,16 @@
-# The Chronicles of Riddick Toolkit Launcher 1.2.0 — SkyforgerPT
+# The Chronicles of Riddick Toolkit Launcher 1.2.1 — SkyforgerPT
 
 [Setup and controls](README.md) · [Display guide](README.md#display-and-performance) · [Screenshots](#screenshots)
 
-Play **Escape from Butcher Bay** and **Assault on Dark Athena** from the 2009 collection. Version 1.2.0 gives you one fullscreen resolution list and a general preset that adapts to your display. Both campaigns keep their profiles and progress in the portable `Saves` folder.
+Play **Escape from Butcher Bay** and **Assault on Dark Athena** from the 2009 collection. Choose a fullscreen resolution and apply a general preset that adapts to your display. Both campaigns keep their profiles and progress in the portable `Saves` folder.
+
+**New in 1.2.1** — The launcher now keeps `Environment.cfg` under `RiddickData/Config`. Leave `! Portable Config` in place until the first launch. The launcher backs up your settings, moves them and removes the old folder when empty. If both locations already contain settings, it stops so you can compare them safely. [Portable data and recovery](README.md#portable-data)
 
 **Getting started** — Close the game and launcher, back up your settings and extract the complete ZIP beside the game's `System` folder. Keep `LauncherUI` together with **Riddick Toolkit Launcher.exe**. The game is required and sold separately.
 
 **Upgrading in the launcher from 1.1** — After the first restart, open **Updates → Check for updates → Finish update** to install the new executable. The full ZIP does both steps in one go.
 
-## Changes
+## Display and update features introduced in 1.2
 
 - **Display** lists every resolution Windows reports for the primary display once. **Tested** marks 3440 × 1440 and 5120 × 2160 when available. Choose your resolution before starting the game.
 - **General preset** keeps that resolution and selects a supported refresh rate. On NVIDIA, the game’s FPS cap follows that rate. Threaded optimization and Vulkan / OpenGL presentation use the driver defaults.

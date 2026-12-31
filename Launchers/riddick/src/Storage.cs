@@ -15,7 +15,7 @@ partial class R {
  static string bin{get{return At(@"System\Win32_x86");}}
  static string exe{get{return Path.Combine(bin,"DarkAthena.exe");}}
  static string saves{get{return At("Saves");}}
- static string cfg{get{return At(@"! Portable Config\"+Title);}}
+ static string cfg{get{return Path.Combine(data,"Config");}}
  static string data{get{return At("RiddickData");}}
  static string backups{get{return Path.Combine(data,"Backups");}}
  static string profile,profileName;
@@ -50,11 +50,12 @@ partial class R {
    if(!Directory.Exists(backups))return new string[0];Plain(backups);
    return Directory.GetDirectories(backups,"20*").Where(s=>File.Exists(Path.Combine(s,"manifest.txt"))).OrderByDescending(x=>x).ToArray();
  }
- static string Snapshot(){
+ static string Snapshot(){return Snapshot(cfg);}
+ static string Snapshot(string configSource){
    Closed();Folder(data);Folder(backups);
    string dir=Path.Combine(backups,DateTime.Now.ToString("yyyy-MM-dd HH-mm-ss-fff"));
    Folder(dir);
-   CopyTree(saves,Path.Combine(dir,"Saves"),false);CopyTree(cfg,Path.Combine(dir,"Config"),false);
+   CopyTree(saves,Path.Combine(dir,"Saves"),false);CopyTree(configSource,Path.Combine(dir,"Config"),false);
    if(File.Exists(prefs))File.Copy(prefs,Path.Combine(dir,"Launcher.ini"));
    File.WriteAllLines(Path.Combine(dir,"manifest.txt"),Walk(dir).Select(p=>Hash(p)+" "+p.Substring(dir.Length+1)).ToArray(),Encoding.UTF8);
    return dir;
@@ -84,7 +85,7 @@ partial class R {
        return String.Equals(Encoding.Unicode.GetString(b,16+BitConverter.ToUInt16(b,8),BitConverter.ToUInt16(b,10)),@"\??\"+target,StringComparison.OrdinalIgnoreCase);
      }
    }
-   string Marker{get{return Path.Combine(data,alias?"path.session":Path.GetFileName(target)=="Saves"?"roaming.session":"local.session");}}
+   public string Marker{get{return Path.Combine(data,alias?"path.session":Path.GetFileName(target)=="Saves"?"roaming.session":"local.session");}}
    public void Recover(){
      if(!File.Exists(Marker))return;
      Check(File.ReadAllText(Marker)==link+"\n"+target,"A session needs recovery at its original path.");
@@ -108,16 +109,46 @@ partial class R {
    }
  }
  static Mount roam,local,shortPath;
+ static void MigrateConfig(string legacy){
+   string parent=Path.GetDirectoryName(legacy);
+   if(!Directory.Exists(parent))return;
+   Plain(parent);
+   if(Directory.Exists(legacy)){
+     Plain(legacy);
+     if(!Directory.EnumerateFileSystemEntries(legacy).Any()){
+       Directory.Delete(legacy,false);
+     }else{
+       Check(!File.Exists(cfg),"A file is blocking RiddickData\\Config.");
+       if(Directory.Exists(cfg)){
+         Plain(cfg);
+         Check(!Directory.EnumerateFileSystemEntries(cfg).Any(),"Both ! Portable Config and RiddickData\\Config contain settings. Back up and compare both folders before continuing. Nothing was replaced.");
+       }
+       Snapshot(legacy);
+       if(Directory.Exists(cfg))Directory.Delete(cfg,false);
+       Directory.Move(legacy,cfg);
+     }
+   }
+   if(!Directory.EnumerateFileSystemEntries(parent).Any())Directory.Delete(parent,false);
+ }
  static void InitPaths(){
    Plain(root);Closed();if(File.Exists(Path.Combine(data,"roaming.session"))&&Directory.Exists(At("! Portable Save")))throw new IOException("Finish recovery with the previous launcher before migrating saves.");MigrateSaves();foreach(string n in new[]{"Saves","! Portable Config","RiddickData"})if(Directory.Exists(At(n)))Plain(At(n));
    roam=new Mount(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),saves);
-   local=new Mount(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),cfg);
+   string localRoot=Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+   string legacy=Path.Combine(At("! Portable Config"),Title);
+   if(Directory.Exists(cfg))Plain(cfg);
+   local=new Mount(localRoot,cfg);
+   // Finish an interrupted session at its original target before moving any settings.
+   var oldLocal=new Mount(localRoot,legacy);
+   bool oldSession=File.Exists(oldLocal.Marker)&&File.ReadAllText(oldLocal.Marker)==oldLocal.link+"\n"+legacy;
+   if(oldSession)local=oldLocal;
    string parent=Directory.GetParent(root.TrimEnd('\\')).FullName;
    var name=Path.GetFileName(root.TrimEnd('\\'));string token;
    using(var h=SHA256.Create())token=BitConverter.ToString(h.ComputeHash(Encoding.UTF8.GetBytes(name))).Replace("-","").Substring(0,6);
    shortPath=new Mount(parent,root.TrimEnd('\\')){alias=true,link=Path.Combine(parent,".RD-"+token)};
    shortPath.held=shortPath.link+".held";
    Closed();Recover();
+   if(oldSession)local=new Mount(localRoot,cfg);
+   MigrateConfig(legacy);
  }
  static void ImportHost(){
    Closed();Recover();Snapshot();

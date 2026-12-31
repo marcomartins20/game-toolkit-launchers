@@ -4,7 +4,7 @@
 
 Play **Escape from Butcher Bay** and **Assault on Dark Athena** from the 2009 collection. Choose a fullscreen resolution from your display’s own list, apply the general preset and keep both campaigns’ profiles and progress under `Saves`. The launcher also manages graphics, startup logos, controller fallback, backups and optional fixes.
 
-**New in 1.2.0** · [Display and performance](#display-and-performance) · [Upgrade from 1.1](#updates) · [Screenshots](#screenshots)
+**Version 1.2.1** · [Portable configuration](#portable-data) · [Display and performance](#display-and-performance) · [Upgrade from 1.1](#updates) · [Screenshots](#screenshots)
 
 ## Graphics and startup
 
@@ -142,10 +142,12 @@ Connect a mapped controller before launch to unlock **Controller**. Start with n
 
 ## Portable data
 
+**First run after upgrading** — Leave the existing `! Portable Config` folder in place. The launcher backs up the old settings and moves them into `RiddickData/Config`. It removes the original parent only when empty. If both locations contain settings, compare the two copies and move the one you want to keep as a spare outside the game folder before reopening the launcher. Older snapshots still restore to the current location. Keep using 1.2.1 or later after the move.
+
 | Folder | Contents |
 | --- | --- |
 | `Saves/SaveGames` | Local profiles, chapters and checkpoints for both campaigns |
-| `! Portable Config` | English Environment.cfg and graphics settings |
+| `RiddickData/Config` | `Environment.cfg`, including language, display and graphics settings |
 | `RiddickData` | Local launcher preferences, SDL runtime, original mod files and session markers |
 | `RiddickData/Backups` | Verified snapshots before launch, settings changes, import and restore |
 
@@ -167,4 +169,4 @@ Launcher by **SkyforgerPT**. Original game by Starbreeze Studios. Game images an
 
 ## Build the WinUI 3 interface
 
-Publish UI/Hub.csproj with .NET 8 and Windows App SDK, or run `Build-Toolkit.ps1` against the extracted release runtime. Keep ToolkitUpdate.exe under LauncherUI. Run `build.cmd` to compile the matching `Riddick Toolkit Launcher.exe`. Check that the application and interface both report 1.2.0.
+Publish UI/Hub.csproj with .NET 8 and Windows App SDK, or run `Build-Toolkit.ps1` against the extracted release runtime. Keep ToolkitUpdate.exe under LauncherUI. Run `build.cmd` to compile the matching `Riddick Toolkit Launcher.exe`. Check that the application and interface both report 1.2.1.

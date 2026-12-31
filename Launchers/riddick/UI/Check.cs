@@ -24,7 +24,7 @@ public partial class Home{
  bool partialInstall;
  void Configure(string name,string adapter){
  game=name.Contains("Parallel")?0:name.Contains("Francisco")?1:name=="Pariah"?2:3;
- current=new[]{"1.3","1.4","1.3","1.2.0"}[game];
+ current=new[]{"1.3","1.4","1.3","1.2.1"}[game];
  // The 1.1 updater could replace the interface but left the original game adapter in place.
  partialInstall=game==3&&Parse(adapter)<Parse(current);
  repo="marcomartins20/game-toolkit-launchers";
@@ -161,7 +161,7 @@ public partial class Home{
  try{
  info.Text="Downloading and verifying toolkit...";
  using var packageClient=new HttpClient{Timeout=TimeSpan.FromMinutes(5),MaxResponseContentBufferSize=350000000};
- packageClient.DefaultRequestHeaders.UserAgent.ParseAdd("SkyforgerPT-Toolkit/1.2.0");
+ packageClient.DefaultRequestHeaders.UserAgent.ParseAdd("SkyforgerPT-Toolkit/1.2.1");
  var data=await packageClient.GetByteArrayAsync(asset);
  if(!Convert.ToHexString(SHA256.HashData(data)).Equals(digest,StringComparison.OrdinalIgnoreCase))throw new IOException("Package integrity check failed.");
  var stage=Path.GetFullPath(Path.Combine("LauncherUpdates",Guid.NewGuid().ToString("N")));Directory.CreateDirectory(stage);

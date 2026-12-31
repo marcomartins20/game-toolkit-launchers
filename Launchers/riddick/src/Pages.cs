@@ -313,7 +313,7 @@ partial class R {
    Row("Portable saves","Saves / SaveGames",Btn("Open folder",()=>{Folder(saves);Visit(saves);}),"\uE8B7");
    if(Directory.Exists(roam.link)||Directory.Exists(local.link))Row("Import Windows profile","Copy missing files only. Existing portable saves take priority.",Btn("Import",()=>{if(Ask("Copy missing files from the Windows profile? Pending settings will be discarded.")){ImportHost();Render();}}));
    Row("Campaign backup","A snapshot is also created before each launch.",Btn("Back up now",()=>{Snapshot();Render();}),"\uE74E");
-   var sets=Sets();Section("RESTORE  /  "+sets.Length+" SNAPSHOTS");
+   var sets=Sets();Section("RESTORE  /  "+sets.Length+(sets.Length==1?" SNAPSHOT":" SNAPSHOTS"));
    if(sets.Length==0)Note("Your first backup will appear here.");
    foreach(var p in sets){string dir=p;Row(Path.GetFileName(dir),"",Btn("Restore",()=>{if(Ask("Restore matching files and discard pending edits? Current data will be backed up. Newer extra files will be kept.")){Restore(dir);Render();}}));}
  }
