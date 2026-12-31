@@ -176,6 +176,7 @@ partial class R {
      var a=Mode();int w=int.Parse(a[0]),h=int.Parse(a[1]),hz=int.Parse(a[3]);
      if(launching){
        var rates=Rates(w,h);
+       Check(rates.Count>0||!DisplayModes().Any(),"This resolution is unavailable. Choose a fullscreen resolution in Display.");
        Check(rates.Count==0||rates.Contains(hz),"Refresh rate unavailable. Select a current rate in Display.");
      }
      ModeSet(w,h,hz);

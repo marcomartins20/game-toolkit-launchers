@@ -23,17 +23,34 @@ partial class R {
    return new[]{Marshal.ReadInt32(p,172),Marshal.ReadInt32(p,176),Marshal.ReadInt32(p,184)};
    }finally{Marshal.FreeHGlobal(p);}
  }
- static SortedSet<int> Rates(int w,int h){
-   var rates=new SortedSet<int>();
-   for(int i=0;i<4096;i++){var r=Screen(i);if(r==null)break;if(r[0]==w&&r[1]==h&&r[2]>1)rates.Add(r[2]);}
-   return rates;
+ static IEnumerable<int[]> DisplayModes(){
+   for(int index=0;;index++){
+     var mode=Screen(index);
+     if(mode==null)yield break;
+     if(mode[0]>0&&mode[1]>0&&mode[2]>1)yield return mode;
+   }
  }
- static int Preferred(int w,int h,int hz){
-   var rates=Rates(w,h);
-   if(rates.Contains(hz))return hz;
-   var m=Screen(-1);
-   if(m!=null&&rates.Contains(m[2]))return m[2];
-   return rates.Count==0?60:rates.Max;
+ sealed class DisplayResolution {
+   public readonly int width,height;
+   public readonly SortedSet<int> rates;
+   public DisplayResolution(int w,int h,IEnumerable<int> refresh){
+     width=w;height=h;rates=new SortedSet<int>(refresh);
+   }
+   public string Label{
+     get{
+       bool tested=(width==3440&&height==1440)||(width==5120&&height==2160);
+       return width+" × "+height+(tested?" / Tested":"");
+     }
+   }
+ }
+ static DisplayResolution[] Resolutions(IEnumerable<int[]> modes){
+   // Group by pixel dimensions, independently of refresh, bit depth and driver order.
+   return modes.GroupBy(m=>new{width=m[0],height=m[1]})
+     .OrderByDescending(group=>group.Key.width).ThenByDescending(group=>group.Key.height)
+     .Select(group=>new DisplayResolution(group.Key.width,group.Key.height,group.Select(m=>m[2]))).ToArray();
+ }
+ static SortedSet<int> Rates(int w,int h){
+   return new SortedSet<int>(DisplayModes().Where(m=>m[0]==w&&m[1]==h).Select(m=>m[2]));
  }
  static void Performance(bool restore){
    string[] keys={"R_ANTIALIAS","XR_SSAO","VID_VSYNC"};
@@ -110,12 +127,16 @@ partial class R {
    public readonly int width,height,hz,desktopHz,fps,threaded;
    public readonly int? present;
    public readonly bool nv;
-   public GeneralPreset(int[] screen,string[] mode,bool available,int cap,int threads,int? method){
+   public readonly DisplayResolution[] resolutions;
+   public readonly DisplayResolution current;
+   public GeneralPreset(int[] screen,string[] mode,bool available,int cap,int threads,int? method,DisplayResolution[] supported=null){
      nv=available;fps=cap;threaded=threads;present=method;
      width=Desktop&&screen!=null?screen[0]:int.Parse(mode[0]);
      height=Desktop&&screen!=null?screen[1]:int.Parse(mode[1]);
      desktopHz=screen==null?0:screen[2];
-     hz=ProfileRate(Rates(width,height),desktopHz);
+     resolutions=supported??Resolutions(DisplayModes());
+     current=resolutions.FirstOrDefault(c=>c.width==width&&c.height==height);
+     hz=current==null?0:ProfileRate(current.rates,desktopHz);
    }
    public bool Matches(){
      if(hz==0||Desktop||options.Get("KeepMode","1")!="1"||options.Get("DPI","1")!="1")return false;
@@ -137,13 +158,11 @@ partial class R {
      }
      advancedUnlocked=false;
    }
-   public void ChangeResolution(int w,int h,bool quick){
-     // Keep a custom configuration independent. Only a matching general preset follows a new refresh rate.
+   public void ChangeResolution(int w,int h){
+     // Recheck the device on selection in case the display changed while the menu was open.
      bool follow=Matches();
-     if(quick||(follow&&Rates(w,h).Count>0)){
-       int target=ApplyProfile(w,h,desktopHz);
-       if(follow&&nv)StageDriver(Nv.Fps,fps,target);
-     }else ModeSet(w,h,Preferred(w,h,int.Parse(Mode()[3])));
+     int target=ApplyProfile(w,h,desktopHz);
+     if(follow&&nv)StageDriver(Nv.Fps,fps,target);
    }
  }
  static void GeneralRow(GeneralPreset preset){
@@ -162,12 +181,20 @@ partial class R {
    Row("General preset",hint,button);
  }
  static void FullscreenRow(GeneralPreset preset){
-   string[] profiles={"1080p / 1920 × 1080","UW 1440p / 3440 × 1440","4K / 3840 × 2160","5K2K / 5120 × 2160"};
-   int[] widths={1920,3440,3840,5120},heights={1080,1440,2160,2160};
-   string selected=Desktop?"Choose resolution":preset.width+" × "+preset.height;
-   for(int i=0;!Desktop&&i<profiles.Length;i++)if(widths[i]==preset.width&&heights[i]==preset.height)selected=profiles[i];
-   Row("Fullscreen resolution","Keeps graphics and uses Auto aspect. The general preset matches the FPS cap to the supported refresh rate. Windows stays unchanged.",
-     Drop(selected,profiles,i=>preset.ChangeResolution(widths[i],heights[i],true),244));
+   var choices=preset.resolutions;
+   string selected=Desktop||preset.current==null?"Choose resolution":preset.current.Label;
+   if(choices.Length==0){
+     var unavailable=Btn("Unavailable",()=>{});unavailable.IsEnabled=false;
+     Row("Fullscreen resolution","No display modes found. Check the primary display and select Refresh.",unavailable);
+     return;
+   }
+   string hint=choices.Length+(choices.Length==1?" resolution":" resolutions")+" available on this display. “Tested” means we verified the fullscreen size in the game. Graphics settings stay the same.";
+   if(!Desktop&&preset.current==null)hint="The saved resolution is unavailable on this display. Choose a listed size before playing.";
+   if(Desktop)hint="Choosing a resolution switches the game to fullscreen. Windows keeps its desktop resolution.";
+   Row("Fullscreen resolution",hint,Drop(selected,choices.Select(c=>c.Label).ToArray(),i=>{
+     Check(i>=0&&i<choices.Length,"Refresh Display and choose a listed resolution.");
+     preset.ChangeResolution(choices[i].width,choices[i].height);
+   },244));
  }
  static void Display(){
    int fps,threaded;int? present;bool nv=ReadDriver(out fps,out threaded,out present);
@@ -182,7 +209,7 @@ partial class R {
      Note("NVIDIA profile unavailable. Use a per-game cap in your GPU control panel.");
      if(driverEdits.Count!=0)Row("Pending NVIDIA changes","Discard before saving without the driver.",Btn("Discard changes",()=>{ClearDriverEdits();Render(false);}));
    }
-   Section("RESOLUTION");
+   Section("DISPLAY OPTIONS");
    Pick(options,"Window","Display mode",new[]{"Fullscreen","Windowed desktop","Borderless desktop"},"Keep Fullscreen. Borderless left a 59 px gap at 5K2K. Desktop modes use the Windows resolution.",i=>{if(i!=0&&video.Get("VID_MODE")!="desktop")options.Put("Exclusive",String.Join(" ",Mode()));if(i==0)ModeSet(int.Parse(a[0]),int.Parse(a[1]),int.Parse(a[3]));},risky:true);
    var log=Path.Combine(data,"Display.log");
    try{
@@ -192,16 +219,13 @@ partial class R {
      }
    }catch(IOException){}catch(UnauthorizedAccessException){}
    if(!Desktop){
-   Note("Keep Auto aspect. For 1080p or 4K on ultrawide, use aspect ratio scaling in your GPU settings. Side bars are expected. Alt+Tab may minimise the game.");
-   string[] modes={"1280 × 720","1280 × 800","1280 × 1024","1366 × 768","1600 × 900","1680 × 1050","1920 × 1080","1920 × 1200","2560 × 1080","2560 × 1440","2560 × 1600","3440 × 1440","3840 × 1080","3840 × 1600","3840 × 2160","5120 × 1440","5120 × 2160","5120 × 2880"};
-   modes=AllModes(modes);string[] names=modes.Select(x=>x=="5120 × 2160"?x+"   ·   5K2K":x).ToArray();
-   Row("Desktop",m==null?"Primary display":m[0]+" × "+m[1]+"  •  "+m[2]+" Hz",Btn("Use desktop",()=>{Check(m!=null,"Could not read the desktop mode.");preset.ChangeResolution(m[0],m[1],true);Render(false);}),"\uE7F4");
-   RiskRow("Resolution","Use Fullscreen resolution above for common modes. Unlisted modes can cause a black screen.",Drop(a[0]+" × "+a[1]+(a[0]=="5120"&&a[1]=="2160"?"   ·   5K2K":""),names,i=>{var xy=modes[i].Split('×');preset.ChangeResolution(int.Parse(xy[0]),int.Parse(xy[1]),false);}));
-   var rates=Rates(int.Parse(a[0]),int.Parse(a[1]));
-   if(rates.Count==0)Note("Experimental preset. Windows does not list this mode.");else if(!rates.Contains(int.Parse(a[3])))Note("Selected refresh unavailable. Choose a listed rate or use desktop.");
+   Note("Keep Auto aspect. For 16:9 on ultrawide, use aspect ratio scaling in your GPU settings. Side bars are expected. Alt+Tab may minimise the game.");
+   if(m!=null)Row("Desktop",m[0]+" × "+m[1]+" • "+m[2]+" Hz",Btn("Use desktop",()=>{preset.ChangeResolution(m[0],m[1]);Render(false);}),"\uE7F4");
+   var rates=preset.current==null?new SortedSet<int>():preset.current.rates;
+   if(rates.Count>0&&!rates.Contains(int.Parse(a[3])))Note("Selected refresh unavailable. Choose a listed rate or use desktop.");
    Flag(options,"KeepMode","Keep launcher resolution","Keep on. Turning this off lets in-game changes override your next launch.",true,risky:true);
    string[] hz=rates.Select(x=>x+" Hz").ToArray();
-   RiskRow("Refresh rate","The general preset follows desktop Hz when supported. Manual refresh changes leave the FPS limit alone.",Drop(a[3]+" Hz",hz,i=>ModeSet(int.Parse(a[0]),int.Parse(a[1]),rates.ElementAt(i))));
+   if(hz.Length>0)RiskRow("Refresh rate","The general preset follows desktop Hz when supported. Manual refresh changes leave the FPS limit alone.",Drop(a[3]+" Hz",hz,i=>ModeSet(int.Parse(a[0]),int.Parse(a[1]),rates.ElementAt(i))));
    }else Note("Borderless is experimental. At 5120 × 2160 the game can leave 59 pixels uncovered or shift the image. Use Fullscreen if this happens.");
    Flag(options,"DPI","Application DPI scaling","Keep on. Windows scaling can crop or shift the image.",true,risky:true);
    Flag(video,"VID_VSYNC","Vertical sync","Keep off. VSync can add mouse delay, especially at 60 Hz. You may see tearing with it off.",risky:true);

@@ -6,7 +6,6 @@ using System.IO;
 using System.Linq;
 using System.Collections.Generic;
 using System.Diagnostics;
-using System.Runtime.InteropServices;
 using System.Security.Cryptography.X509Certificates;
 using System.Text;
 using System.Globalization;
@@ -17,17 +16,6 @@ partial class R {
  static readonly string homeDir=AppDomain.CurrentDomain.BaseDirectory;
  static string uiDir=Path.Combine(homeDir,"LauncherUI");
  static string NativeApp{get{return Path.Combine(uiDir,"Hub.exe");}}
- [DllImport("user32.dll",CharSet=CharSet.Unicode,EntryPoint="EnumDisplaySettingsW")]static extern bool ReadMode(string device,int index,IntPtr mode);
- static string[] AllModes(IEnumerable<string> defaults){
-   var list=defaults.ToList();var mem=Marshal.AllocHGlobal(220);
-   try{for(int i=0;i<4096;i++){
-     Marshal.WriteInt16(mem,68,220);Marshal.WriteInt16(mem,70,0);
-     if(!ReadMode(null,i,mem))break;
-     var name=Marshal.ReadInt32(mem,172)+" × "+Marshal.ReadInt32(mem,176);
-     if(!list.Any(x=>x.Split('•')[0].Trim()==name))list.Add(name);
-   }}finally{Marshal.FreeHGlobal(mem);}
-   return list.ToArray();
- }
  static void MigrateSaves(){
    string dest=Path.Combine(homeDir,"Saves");
    foreach(string n in new[]{"Save","! Portable Save"}){
