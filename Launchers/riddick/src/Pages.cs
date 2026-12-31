@@ -123,14 +123,19 @@ partial class R {
    var button=Btn(action,()=>{UseRecommended(nv,fps,threaded);Render(false);});
    button.IsEnabled=supported&&!matches;
    string hint="5120 × 2160 fullscreen at 165 Hz. Auto aspect, highest textures, character shadows on. VSync, AA, SSAO, blur and depth of field off. ";
-   hint+=!supported?"This display does not report this mode.":nv?"Save or Play sets 60 FPS and default threading in the NVIDIA game profile.":"Set a 60 FPS limit separately in your GPU control panel.";
+   hint+=!supported?"This display does not report this mode.":nv?"Applying this preset selects 60 FPS and default threading. Your present method stays unchanged.":"Set a 60 FPS limit separately in your GPU control panel.";
    Row("Recommended 5K2K preset",hint,button);
-   Note("In a short 5K2K test, sound was clear and the mouse felt responsive, but stutters remained. If audio crackles or drops out, check the 60 FPS cap. Keep high refresh and VSync off to reduce mouse delay.");
+   Note("The 60 FPS preset kept audio clear and aiming responsive in a short test. Stutters remained. Keep high refresh and VSync off to reduce mouse delay.");
  }
  static void Display(){
-   int fps,threaded;bool nv=ReadDriver(out fps,out threaded);
+   int fps,threaded;int? present;bool nv=ReadDriver(out fps,out threaded,out present);
    RecommendedRow(nv,fps,threaded,Rates(5120,2160).Contains(165));
    Protection();
+   if(nv)DriverPanel(fps,threaded,present);
+   else {
+     Note("NVIDIA profile unavailable. Use a per-game cap in your GPU control panel.");
+     if(driverEdits.Count!=0)Row("Pending NVIDIA changes","Discard before saving without the driver.",Btn("Discard changes",()=>{ClearDriverEdits();Render(false);}));
+   }
    Section("RESOLUTION");
    Note("Exit the game first. Changing resolution or aspect in the game can shift, crop or stretch the image. Select a fullscreen preset here and relaunch.");
    var m=Screen(-1);var a=Mode();
@@ -160,11 +165,6 @@ partial class R {
    Flag(video,"VID_VSYNC","Vertical sync","Keep off. VSync can add mouse delay, especially at 60 Hz. You may see tearing with it off.",risky:true);
    bool restore=options.Get("PerformanceBackup")=="1";
    RiskRow("Frame pacing test","AA "+video.Get("R_ANTIALIAS","0")+"× / SSAO "+video.Get("XR_SSAO","0")+" / VSync "+(video.Get("VID_VSYNC")=="1"?"on":"off")+(restore?". Restoring can bring back stutter or delay.":". Turns all three off. Tearing is possible."),Btn(restore?"Restore settings":"Try lower load",()=>{Performance(restore);Render(false);}));
-   if(nv)DriverPanel(fps,threaded);
-   else {
-     Note("NVIDIA profile unavailable. Use a per-game cap in your GPU control panel.");
-     if(driverEdits.Count!=0)Row("Pending NVIDIA changes","Discard before saving without the driver.",Btn("Discard changes",()=>{ClearDriverEdits();Render(false);}));
-   }
    Section("STARTUP PRESETS");
    RiskRow("Safe video mode","Recovery only. 1080p at 60 Hz with VSync can add mouse lag. AA and SSAO off.",Btn("Use preset",()=>{ModeSet(1920,1080,60);video.Put("VID_VSYNC","1");video.Put("XR_SSAO","0");video.Put("R_ANTIALIAS","0");Render(false);}));
  }

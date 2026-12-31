@@ -76,21 +76,37 @@ The toolkit checks stable GitHub releases and verifies the ZIP digest before upd
 
 ## Display and performance
 
-Select **Display → Recommended 5K2K preset → Use preset**, then **Save** or **Play**. **Active** means the stored video and game driver settings match. **Selected** means the settings match with edits pending. The preset requires 5120 × 2160 at 165 Hz in Windows' display mode list. If the NVIDIA profile is unavailable, **Use video only** applies the graphics choices. Set the 60 FPS limit separately.
+Select **Display → Recommended 5K2K preset → Use preset**, then **Save** or **Play**. **Active** means the video settings, frame limit and threading choice match the preset. The preset preserves your presentation method. **Selected** means the settings match with edits pending. The preset requires 5120 × 2160 at 165 Hz in Windows' display mode list. If the NVIDIA profile is unavailable, **Use video only** applies the graphics choices. Set the 60 FPS limit separately.
 
 | Setting | Recommended choice and reason |
 | --- | --- |
 | Display | Fullscreen, 165 Hz, automatic aspect, application DPI scaling and **Keep launcher resolution** on. Changing resolution or aspect during play can shift, stretch or crop the image. Exit first and relaunch after choosing a preset. |
 | Frame rate | One 60 FPS limit in the Riddick NVIDIA profile. A short play test had clear audio and responsive aiming. Higher rates can affect gravity in the Gravity Generator section of Dark Athena. If sound crackles, check the limit before changing volume. |
-| Threaded optimization | Keep **Driver default**. Forcing Off produced more long frames in a short comparison. [PCGamingWiki](https://www.pcgamingwiki.com/wiki/The_Chronicles_of_Riddick%3A_Assault_on_Dark_Athena) also reports stuttering with layered DXGI presentation. Check Auto or Prefer native manually if needed. |
+| Threaded optimization | Keep **Driver default**. Forcing Off produced more long frames in a short comparison. |
+| Vulkan / OpenGL present method | Choose **Prefer native** or **Auto**. [PCGamingWiki](https://www.pcgamingwiki.com/wiki/The_Chronicles_of_Riddick%3A_Assault_on_Dark_Athena) also reports stuttering with layered DXGI presentation. |
 | Vertical sync | Off. VSync at 60 Hz can add mouse delay. Tearing is possible with VSync off. |
 | Graphics | Highest textures, full game filtering and character shadows on. AA and SSAO are both off to reduce load. Blur and depth of field share one switch and are off for clarity. |
 
 **Limits of the preset.** Stutters were still visible. No setting guarantees smooth play. **Unlock risky settings** in Display or Graphics temporarily enables grayed controls on both pages. The padlock prevents accidental launcher changes. It cannot block in-game menus. Locking again keeps pending changes. Save, Play and reloading settings restore the lock. Reapply the preset to return to the tested choices.
 
-**Driver controls.** Use **Frame rate limit → Off / no cap** to disable this NVIDIA cap, or **Driver default** to inherit global settings. Use a single limiter. **Discard changes** in the NVIDIA group clears pending driver edits only. Save or Play writes to the game profile on this PC. Driver changes persist outside portable backups. The launcher leaves global settings alone.
+### NVIDIA game profile
 
-**Other resolutions.** Fullscreen presets cover 1920 × 1080, 3440 × 1440, 3840 × 2160 and 5120 × 2160. They preserve graphics and driver settings and prefer desktop Hz when supported. Select UW 1440p to play at 3440 × 1440 without changing the Windows desktop. For 16:9 on an ultrawide panel, use aspect ratio scaling in the GPU control panel and expect side bars. Manual modes outside the supported list may fail. Desktop modes use the current Windows resolution. Borderless is experimental. A 5K2K test returned a 5120 × 2101 client area, 59 pixels short.
+Open **Display**, enable **Unlock risky settings**, and choose **Vulkan / OpenGL present method** under **NVIDIA GAME PROFILE**. Use **Save** or **Play** to apply the choice for DarkAthena.exe. This option is independent of the frame limit, refresh rate and resolution presets.
+
+| Choice | Effect |
+| --- | --- |
+| Driver default | Removes the Riddick override and inherits the driver setting. |
+| Auto | Explicitly lets NVIDIA choose a presentation method for Riddick. |
+| Prefer native | Requests native OpenGL presentation for this game. |
+| Layered DXGI | Requests presentation through a DXGI swap chain. This can cause stutter in Riddick. |
+
+The dropdown shows the selected value. A pending edit also shows the previously saved value below the label. Select the saved value again to undo one pending edit, or use **Discard changes** to undo all pending NVIDIA edits. **Refresh** reads the profile again. Unsupported drivers show **Unavailable** when the other NVIDIA controls are available.
+
+Use **Frame rate limit → Off / no cap** to disable this NVIDIA cap, or **Driver default** to inherit global settings. Use a single limiter. Save or Play writes to the game profile on this PC. Driver changes persist outside portable backups. The launcher leaves global settings alone.
+
+### Other resolutions
+
+Fullscreen presets cover 1920 × 1080, 3440 × 1440, 3840 × 2160 and 5120 × 2160. They preserve graphics and driver settings and prefer desktop Hz when supported. Select UW 1440p to play at 3440 × 1440 without changing the Windows desktop. For 16:9 on an ultrawide panel, use aspect ratio scaling in the GPU control panel and expect side bars. Manual modes outside the supported list may fail. Desktop modes use the current Windows resolution. Borderless is experimental. A 5K2K test returned a 5120 × 2101 client area, 59 pixels short.
 
 - The system check compares six engine files to one reference GOG installation. A different build can still work. Never replace a game executable simply because the hash differs.
 
@@ -133,13 +149,13 @@ On the reference Windows PC, the original long path produced a Solidshield modul
 
 Earlier gameplay checks matched the fullscreen client size at all four presets. A 20-second 5K2K sample at 165 Hz with a 60 FPS cap, VSync off, AA off and default threading averaged 59.6 FPS with a 30.95 ms 99th percentile frame time. Three displayed intervals exceeded 33.33 ms, compared with 24 with threading forced off. Scenes differed. These observations cannot isolate a single cause. The launcher now suspends repeated page draws during play and scans for controllers during play only when fallback is enabled. An isolated test verified the hub resumes after simulated exit. Gameplay timings predate this change.
 
-Local tests covered config and profile restoration, junction cleanup, shader and menu round trips, controller translation with simulated input, and reading the NVIDIA profile. The new driver controls were tested for staging and cancellation. Physical gamepads, additional ultrawide modes, all mod combinations in live gameplay and third-party installers remain unverified.
+Local tests covered config and profile restoration, junction cleanup, shader and menu round trips, controller translation with simulated input, and reading the NVIDIA profile. Isolated tests verified all four presentation choices in an unsaved NVIDIA session, the unsupported state, staging, cancellation and retention across preset changes. Physical gamepads, additional ultrawide modes, all mod combinations in live gameplay and third-party installers remain unverified.
 
 ## Build and credits
 
 Run **build.cmd** on Windows with the .NET Framework 4.8 compiler and WPF. The unsigned executable embeds [SDL 3.4.22](https://github.com/libsdl-org/SDL/releases/tag/release-3.4.22) and its [license](SDL-LICENSE.txt). Game artwork loads from the user's own LauncherContent folder. No game files or player profiles are distributed.
 
-Launcher by **SkyforgerPT**. Original game by Starbreeze Studios. Game images and trademarks belong to their respective owners. Independent community project. Technical references include [PCGamingWiki](https://www.pcgamingwiki.com/wiki/The_Chronicles_of_Riddick%3A_Assault_on_Dark_Athena), [Modern Drivers Fix](https://www.nexusmods.com/chroniclesofriddickassaultondarkathena/mods/6), [CUbe UW by mvico](https://www.nexusmods.com/chroniclesofriddickassaultondarkathena/mods/7) and the [NVIDIA settings API](https://github.com/NVIDIA/nvapi).
+Launcher by **SkyforgerPT**. Original game by Starbreeze Studios. Game images and trademarks belong to their respective owners. Independent community project. Technical references include [PCGamingWiki](https://www.pcgamingwiki.com/wiki/The_Chronicles_of_Riddick%3A_Assault_on_Dark_Athena), [Modern Drivers Fix](https://www.nexusmods.com/chroniclesofriddickassaultondarkathena/mods/6), [CUbe UW by mvico](https://www.nexusmods.com/chroniclesofriddickassaultondarkathena/mods/7), the [NVIDIA settings API](https://github.com/NVIDIA/nvapi) and the [NVIDIA Profile Inspector setting definitions](https://github.com/Orbmu2k/nvidiaProfileInspector/blob/master/nvidiaProfileInspector/CustomSettingNames.xml).
 
 ## Build the WinUI 3 interface
 

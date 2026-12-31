@@ -14,6 +14,7 @@ partial class R{
    [UnmanagedFunctionPointer(CallingConvention.Cdecl)]delegate int Create(out IntPtr s);
    [UnmanagedFunctionPointer(CallingConvention.Cdecl)]delegate int Session(IntPtr s);
    [UnmanagedFunctionPointer(CallingConvention.Cdecl,CharSet=CharSet.Unicode)]delegate int Find(IntPtr s,string name,out IntPtr profile,IntPtr app);
+   [UnmanagedFunctionPointer(CallingConvention.Cdecl)]delegate int SettingName(uint key,IntPtr name);
    [UnmanagedFunctionPointer(CallingConvention.Cdecl)]delegate int Read(IntPtr s,IntPtr p,uint key,IntPtr value);
    [UnmanagedFunctionPointer(CallingConvention.Cdecl)]delegate int Set(IntPtr s,IntPtr p,IntPtr value);
    [UnmanagedFunctionPointer(CallingConvention.Cdecl)]delegate int Profile(IntPtr s,IntPtr value,out IntPtr p);
@@ -24,7 +25,9 @@ partial class R{
    }
    static void Ok(int r){if(r!=0)throw new IOException("NVIDIA driver returned "+r+". No global settings were requested.");}
    IntPtr session,profile,buffer;
-   public const uint Fps=0x10835002,Threaded=0x20C1221E;
+   public const uint Fps=0x10835002,Threaded=0x20C1221E,PresentMethod=0x20D690F8;
+   // NVAPI values for the game profile. -1 removes the override, while 0 explicitly requests native.
+   public const int NativePresent=0,LayeredPresent=1,AutoPresent=2;
    public string Name="DarkAthena.exe";
    void Blank(int len){
      Marshal.Copy(new byte[len],0,buffer,len);
@@ -41,6 +44,11 @@ partial class R{
      Name=Marshal.PtrToStringUni(IntPtr.Add(buffer,4));
      Check(!String.IsNullOrWhiteSpace(Name)&&Name.IndexOf("global",StringComparison.OrdinalIgnoreCase)<0,"Global profile refused.");
    }
+   public bool HasPresentMethod(){
+     // NVAPI_DRS_GetSettingNameFromId checks support even without a game override.
+     Blank(4096);
+     return Api<SettingName>(0xd61cbe6e)(PresentMethod,buffer)==0;
+   }
    public int Value(uint key){
      if(profile==IntPtr.Zero)return -1;
      Blank(12320);int r=Api<Read>(0x73bf8338)(session,profile,key,buffer);
@@ -50,6 +58,10 @@ partial class R{
    }
    void SetValue(uint key,int value){
      Closed();
+     if(key==PresentMethod){
+       Check(HasPresentMethod(),"This NVIDIA driver does not expose a present method. Refresh Display.");
+       Check(value==-1||value==NativePresent||value==AutoPresent||value==LayeredPresent,"Unsupported NVIDIA present method.");
+     }
      if(profile==IntPtr.Zero){
        if(value<0)return;
        Blank(4116);NameAt(4,"Riddick Launcher - DarkAthena.exe");
@@ -79,10 +91,13 @@ partial class R{
    if(current==value){driverEdits.Remove(key);driverBefore.Remove(key);return;}
    driverBefore[key]=current;driverEdits[key]=value;
  }
- static bool ReadDriver(out int fps,out int threaded){
-   fps=threaded=-1;
+ static bool ReadDriver(out int fps,out int threaded,out int? present){
+   fps=threaded=-1;present=null;
    try{using(var n=new Nv()){
-     n.Open();fps=n.Value(Nv.Fps);threaded=n.Value(Nv.Threaded);return true;
+     n.Open();fps=n.Value(Nv.Fps);threaded=n.Value(Nv.Threaded);
+     try{if(n.HasPresentMethod())present=n.Value(Nv.PresentMethod);}
+     catch(IOException){present=null;} // Keep independent profile controls usable on older drivers.
+     return true;
    }}catch(Exception){return false;}
  }
  static void WriteDriver(Dictionary<uint,int> expected,Dictionary<uint,int> changes){
@@ -97,17 +112,31 @@ partial class R{
      foreach(var item in changes)Check(check.Value(item.Key)==item.Value,"Cannot verify NVIDIA changes. Check the Riddick profile before playing.");
    }
  }
- static void DriverPick(uint key,string title,int[] values,string[] labels,int current){
+ static void DriverPick(uint key,string title,string hint,int[] values,string[] labels,int current){
    int value=DriverValue(key,current),i=Array.IndexOf(values,value);
-   RiskRow(title,key==Nv.Fps?"Keep 60 FPS for audio stability. Above 60, gravity can break in the Gravity Generator section. Off disables this cap.":"Keep Driver default. Off had more long frames in the 5K2K test.",Drop(i<0?"Custom ("+value+")":labels[i],labels,j=>StageDriver(key,current,values[j])));
+   string label=i<0?"Custom ("+value+")":labels[i];
+   if(value!=current){
+     int old=Array.IndexOf(values,current);
+     hint="Pending / Saved value is "+(old<0?current.ToString():labels[old])+". "+hint;
+   }
+   RiskRow(title,hint,Drop(label,labels,j=>StageDriver(key,current,values[j])));
  }
- static void DriverPanel(int fps,int threaded){
+ static void DriverPanel(int fps,int threaded,int? present){
    Section("NVIDIA GAME PROFILE");
-   Note("Save or Play writes only to the Riddick profile on this PC. Backups exclude driver settings. Driver default inherits global settings. Use just one FPS limiter.");
+   const string title="Vulkan / OpenGL present method";
+   if(present.HasValue){
+     DriverPick(Nv.PresentMethod,title,"Try Prefer native or Auto. Layered DXGI may cause stutter. Presets keep this choice.",
+       new[]{-1,Nv.AutoPresent,Nv.NativePresent,Nv.LayeredPresent},new[]{"Driver default","Auto","Prefer native","Layered DXGI"},present.Value);
+   }else{
+     var unavailable=Btn("Unavailable",()=>{});unavailable.IsEnabled=false;
+     Row(title,"This NVIDIA driver did not report a supported presentation setting.",unavailable);
+   }
    var rates=new[]{-1,0,30,40,45,50,60,72,75,90,100,120,144,162,165,175,180,200,240,330,360};
-   DriverPick(Nv.Fps,"Frame rate limit",rates,rates.Select(x=>x==-1?"Driver default":x==0?"Off / no cap":x+" FPS").ToArray(),fps);
-   DriverPick(Nv.Threaded,"Threaded optimization",new[]{-1,0,1,2},new[]{"Driver default","Auto","On","Off"},threaded);
-   Note("PCGamingWiki recommends Auto or Prefer native for the Vulkan/OpenGL present method. Forcing layered DXGI can cause stutter. This launcher leaves that setting unchanged.");
+   DriverPick(Nv.Fps,"Frame rate limit","Try 60 FPS for audio dropouts. Higher rates can affect gravity in the Gravity Generator section.",
+     rates,rates.Select(x=>x==-1?"Driver default":x==0?"Off / no cap":x+" FPS").ToArray(),fps);
+   DriverPick(Nv.Threaded,"Threaded optimization","Keep Driver default. Off had more long frames in the 5K2K test.",
+     new[]{-1,0,1,2},new[]{"Driver default","Auto","On","Off"},threaded);
+   Note("Save or Play applies changes to Riddick only. Driver default removes a game override. Driver settings stay on this PC and are outside save backups. Use one FPS limiter.");
    if(driverEdits.Count!=0)Row("Pending NVIDIA changes","Keep the settings currently stored in the driver.",Btn("Discard changes",()=>{ClearDriverEdits();Render(false);}));
  }
 }

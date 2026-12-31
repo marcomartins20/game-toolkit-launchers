@@ -6,6 +6,7 @@ Manage both campaigns, portable profiles under `Saves`, ultrawide settings, grap
 
 ## Changes
 
+- Added **Vulkan / OpenGL present method** in **Display → NVIDIA Game Profile**. Enable **Unlock risky settings** to select Driver default, Auto, Prefer native or Layered DXGI. Presets preserve this choice. Pending edits show the saved value.
 - Added a recommended 5120 × 2160 fullscreen preset at 165 Hz with a 60 FPS target. It keeps textures and shadows high and disables VSync, AA, ambient occlusion, motion blur and depth of field.
 - Added warnings for audio dropouts, frame pacing, mouse latency, cropping, aspect ratio and borderless windows. **Unlock risky settings** enables advanced edits until Save or Play.
 - Added four fullscreen presets and a last window check. Exit before changing modes. Borderless remains experimental and can leave a 59 px gap at 5K2K.
@@ -16,7 +17,7 @@ Manage both campaigns, portable profiles under `Saves`, ultrawide settings, grap
 
 Close the game and launcher. Keep the existing interface, saves, configuration and game files beside **Riddick Toolkit Launcher.exe**. See the [display guide](README.md#display-and-performance) before changing settings.
 
-Earlier play tests covered fullscreen size at all four resolutions. Stutters remained at 5K2K. The new interface and temporary locks were checked separately. The background workload change was tested with a simulated game exit and still needs gameplay measurements.
+Earlier play tests covered fullscreen size at all four resolutions. Stutters remained at 5K2K. The new interface and temporary locks were checked separately. All four presentation choices were verified in an unsaved driver session. The background workload change was tested with a simulated game exit and still needs gameplay measurements.
 
 ## Screenshots
 
