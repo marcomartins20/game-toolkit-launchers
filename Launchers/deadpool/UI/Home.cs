@@ -54,7 +54,7 @@ public partial class Home:Window {
  AppWindow.Changed+=(_,ev)=>{if(ev.DidSizeChange&&AppWindow.Presenter is OverlappedPresenter p&&p.State==OverlappedPresenterState.Restored){var sz=AppWindow.Size;int minW=Math.Min(area.Width,(int)(1030*scale)),minH=Math.Min(area.Height,(int)(660*scale));if(sz.Width<minW||sz.Height<minH)AppWindow.Resize(new Windows.Graphics.SizeInt32(Math.Max(sz.Width,minW),Math.Max(sz.Height,minH)));}};
  AppWindow.Closing+=(_,e)=>{if(!quit){e.Cancel=true;if(!installing&&!waiting&&last?.busy!=true)Send("quit");}};
  liveTimer.Tick+=(_,_)=>Live();liveTimer.Start();
- main.Loaded+=async(_,_)=>{await Dispatch("init");};
+ main.Loaded+=async(_,_)=>{await Dispatch("init");if(ready&&!demo&&Environment.GetCommandLineArgs().Contains("--play"))await Dispatch("play");};
  }
  [System.Runtime.InteropServices.DllImport("user32.dll")]static extern uint GetDpiForWindow(IntPtr hwnd);
  async void Send(string cmd){await Dispatch(cmd);}
@@ -66,6 +66,7 @@ public partial class Home:Window {
  enc.SetPixelData(BitmapPixelFormat.Bgra8,BitmapAlphaMode.Straight,(uint)b.PixelWidth,(uint)b.PixelHeight,96,96,pixels.ToArray());await enc.FlushAsync();}
  shot++;if(shot==last.pages.Length)OpenUpdates();else Send(shot>last.pages.Length?"quit":"page "+shot);
  }
+ readonly Dictionary<string,ComboBox> choices=new();
  int generation;
  void Draw(State s,bool top){
  generation++;
@@ -79,10 +80,12 @@ public partial class Home:Window {
  Configure(s.game);Title=s.game+" Toolkit Launcher by SkyforgerPT";try{var exe=Directory.GetFiles(Environment.CurrentDirectory,"* Toolkit Launcher.exe").FirstOrDefault();if(exe!=null)AppWindow.SetIcon(exe);}catch{}brand.Text=Title;version.Text="TOOLKIT LAUNCHER "+current;
  }
  if(art!=s.art){art=s.art;if(!string.IsNullOrEmpty(art)&&File.Exists(art))image.Source=new BitmapImage(new Uri(art));}
- left.Children.Clear();var hero=new Grid{Height=154,CornerRadius=new CornerRadius(10),Margin=new Thickness(0,0,0,12),Background=Brush(90,50,53,60)};
+ if(init){var hero=new Grid{Height=152,CornerRadius=new CornerRadius(10),Margin=new Thickness(0,0,0,12),Background=Brush(90,50,53,60)};
  hero.Background=new LinearGradientBrush{StartPoint=new Windows.Foundation.Point(0,0),EndPoint=new Windows.Foundation.Point(1,1),GradientStops={new GradientStop{Color=Color.FromArgb(255,214,21,49)},new GradientStop{Offset=1,Color=Color.FromArgb(255,55,5,21)}}};
  for(int i=0;i<8;i++){var stripe=new Border{Width=i==3?35:4,Background=Brush(45,255,161,142),RenderTransform=new CompositeTransform{SkewX=-28,TranslateX=i*17+5}};hero.Children.Add(stripe);}
  var mark=T("DP",93,Brush(242,255,239,217),true);mark.FontFamily=new FontFamily("Impact");mark.RenderTransform=new CompositeTransform{SkewX=-10,TranslateX=25,TranslateY=-18};hero.Children.Add(mark);
+ var poster=Path.GetFullPath(@"Flawless Widescreen\PluginCache\FWS_Plugins\Modules\Deadpool\Dependencies\Images\Background.jpg");
+ if(File.Exists(poster)){image.Source=new BitmapImage(new Uri(poster));hero.Children.Add(image);}
  hero.Children.Add(new Border{Background=new LinearGradientBrush{StartPoint=new Windows.Foundation.Point(0,0),EndPoint=new Windows.Foundation.Point(0,1),GradientStops={new GradientStop{Color=Color.FromArgb(0,0,0,0)},new GradientStop{Offset=1,Color=Color.FromArgb(248,8,10,15)}}}});
  var logo=T(s.game.Replace("Driver: ","DRIVER\n").Replace("The Chronicles of ",""),23,null,true);logo.VerticalAlignment=VerticalAlignment.Bottom;logo.Margin=new Thickness(14,0,8,13);hero.Children.Add(logo);left.Children.Add(hero);
  for(int i=0;i<s.pages.Length;i++){
@@ -90,12 +93,21 @@ public partial class Home:Window {
  var b=Btn("",()=>Send("page "+n));b.HorizontalAlignment=HorizontalAlignment.Stretch;b.HorizontalContentAlignment=HorizontalAlignment.Stretch;b.Padding=new Thickness(0);b.Height=s.pages.Length>9?34:39;b.IsEnabled=s.enabled[i];if(!b.IsEnabled)b.Opacity=.6;b.BorderThickness=new Thickness(0);
  b.Background=a?Brush(27,255,255,255):Brush(0,0,0,0);
  var row=GridOf(4,44,0);
- if(a)Put(row,new Border{CornerRadius=new CornerRadius(2),Background=accent,Height=19});
+ Put(row,new Border{CornerRadius=new CornerRadius(2),Background=accent,Height=19});
  Put(row,new FontIcon{Glyph=Icon(s.pages[i]),FontSize=16,Foreground=a?accent:muted},1);
  Put(row,T(s.pages[i],14,a?accent:null,a),2);b.Content=row;left.Children.Add(b);
  }
  var update=Btn("",OpenUpdates);update.HorizontalAlignment=HorizontalAlignment.Stretch;update.HorizontalContentAlignment=HorizontalAlignment.Stretch;update.Padding=new Thickness(0);update.Height=s.pages.Length>9?35:39;update.Background=onUpdates?Brush(27,255,255,255):Brush(0,0,0,0);update.BorderThickness=new Thickness(0);
- var nav=GridOf(4,44,0);if(onUpdates)Put(nav,new Border{Background=accent,Height=19,CornerRadius=new CornerRadius(2)});Put(nav,new FontIcon{Glyph="\uE895",FontSize=16,Foreground=onUpdates?accent:muted},1);Put(nav,T("Updates",14,onUpdates?accent:null,onUpdates),2);update.Content=nav;left.Children.Add(update);
+ var nav=GridOf(4,44,0);Put(nav,new Border{Background=accent,Height=19,CornerRadius=new CornerRadius(2)});Put(nav,new FontIcon{Glyph="\uE895",FontSize=16,Foreground=onUpdates?accent:muted},1);Put(nav,T("Updates",14,onUpdates?accent:null,onUpdates),2);update.Content=nav;left.Children.Add(update);}
+ for(int i=0;i<=s.pages.Length;i++){
+ var button=(Button)left.Children[i+1];bool selected=onUpdates?i==s.pages.Length:i==s.page;
+ button.Background=Brush(selected?(byte)27:(byte)0,255,255,255);
+ var grid=(Grid)button.Content;grid.Children[0].Opacity=selected?1:0;
+ ((FontIcon)grid.Children[1]).Foreground=selected?accent:muted;
+ ((TextBlock)grid.Children[2]).FontWeight=selected?Microsoft.UI.Text.FontWeights.SemiBold:Microsoft.UI.Text.FontWeights.Normal;
+ ((TextBlock)grid.Children[2]).Foreground=selected?accent:Brush(255,244,244,244);
+ button.IsEnabled=i==s.pages.Length||s.enabled[i];button.Opacity=button.IsEnabled?1:.5;}
+ choices.Clear();restoreButton=null;refreshFov=null;
  title.Text=onUpdates?"Updates":s.pages[s.page];info.Text=s.busy?"Game running / Waiting for exit":Clean(s.status);
  left.IsHitTestVisible=view.IsHitTestVisible=bar.IsHitTestVisible=!s.busy;
  play.IsEnabled=save.IsEnabled=view.IsEnabled=!s.busy;
@@ -105,23 +117,8 @@ public partial class Home:Window {
  content.Children.Add(T(tip,13,muted));}
  foreach(var row in s.rows)AddRow(row);}
  main.UpdateLayout();view.ChangeView(null,top?0:y,null,true);
- if(top&&new Windows.UI.ViewManagement.UISettings().AnimationsEnabled){
-   Move(content,0,10,190);Move(title,0,5,160);
-   if(!onUpdates&&last!=null&&left.Children[s.page+1] is Button item&&item.Content is Grid g)
-     Move(g.Children[0],0,Math.Sign(last.page-s.page)*19,155);
  }
- }
- static void Move(UIElement element,float x,float y,int ms){
- var v=Microsoft.UI.Xaml.Hosting.ElementCompositionPreview.GetElementVisual(element);
- var comp=v.Compositor;var duration=TimeSpan.FromMilliseconds(ms);
- var easing=comp.CreateCubicBezierEasingFunction(new System.Numerics.Vector2(.16f,1f),new System.Numerics.Vector2(.3f,1f));
- var translation=comp.CreateVector3KeyFrameAnimation();translation.Duration=duration;
- translation.InsertKeyFrame(0,new System.Numerics.Vector3(x,y,0));translation.InsertKeyFrame(1,System.Numerics.Vector3.Zero,easing);
- Microsoft.UI.Xaml.Hosting.ElementCompositionPreview.SetIsTranslationEnabled(element,true);
- v.StartAnimation("Translation",translation);
- var fade=comp.CreateScalarKeyFrameAnimation();fade.Duration=duration;fade.InsertKeyFrame(0,.35f);fade.InsertKeyFrame(1,1,easing);v.StartAnimation("Opacity",fade);
- }
- static string Icon(string s)=>s.Split(' ')[0] switch{"Controller"=>"\uE7FC","System" or "Dependencies"=>"\uE9D9","Overview"=>"\uE80F","Saves" or "Profiles"=>"\uE74E","Mods" or "Components"=>"\uE945","Audio"=>"\uE767","Display" or "Resolutions"=>"\uE7F4","Mouse" or "Wheel" or "Driving"=>"\uE765","Weapons"=>"\uE71E",_=>"\uE790"};
+ static string Icon(string s)=>s.Split(' ')[0] switch{"Game"=>"\uE8B7","Controller"=>"\uE7FC","System" or "Dependencies"=>"\uE9D9","Overview"=>"\uE80F","Saves" or "Profiles"=>"\uE74E","Mods" or "Components"=>"\uE945","Audio"=>"\uE767","Display" or "Resolutions"=>"\uE7F4","Mouse" or "Wheel" or "Driving"=>"\uE765","Weapons"=>"\uE71E",_=>"\uE790"};
  void AddRow(List<Field> fields){
  
 
@@ -133,16 +130,18 @@ public partial class Home:Window {
  foreach(var f in labels)words.Children.Add(T(f.text,words.Children.Count==0?14:12,words.Children.Count==0?null:muted,words.Children.Count==0));Put(row,words);
  var buttons=new StackPanel{Spacing=7,Orientation=Orientation.Horizontal,VerticalAlignment=VerticalAlignment.Center};
  foreach(var f in inputs){
- var c=Make(f);c.IsEnabled=f.enabled;
+ if(f.kind=="camera"){buttons.Children.Add(CameraControls((TextBlock)words.Children[1],false,f.text=="aim"));continue;}
+ var c=Make(f);if(c is ComboBox choice)choices[labels[0].text]=choice;c.IsEnabled=f.enabled;
  Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(c,labels.FirstOrDefault()?.text??f.text);
  if(c is Button btn){if(f.text=="Restore")restoreButton=btn;btn.Width=inputs.Length>=4?119:156;
  if(f.text.Length==1){btn.Width=42;ToolTipService.SetToolTip(btn,"Reset");}
  else if(f.text.Length>18)btn.Width=210;}
  if(c is ToggleSwitch toggle){var status=T(toggle.IsOn?"On":"Off",13,muted,true);status.Width=30;toggle.Toggled+=(_,_)=>status.Text=toggle.IsOn?"On":"Off";buttons.Children.Add(status);}
- if(f.kind=="slider"||f.kind=="drop"||f.kind=="edit"){
+ if(f.kind=="number"||f.kind=="slider"||f.kind=="drop"||f.kind=="edit"){
  var reset=Btn("↶",()=>{
  if(c is ComboBox cb){int index=f.items.Length-1;if(!f.items[index].EndsWith("FPS"))index=0;cb.SelectedIndex=index;if(cb.IsEditable)cb.Text=f.items[index];}
- else if(c is ContentControl ctl&&ctl.Content is StackPanel sp&&sp.Children[1] is NumberBox n)n.Value=f.min==2?12:20;
+ else if(c is NumberBox direct)direct.Value=100;
+ else if(c is ContentControl ctl&&ctl.Content is StackPanel sp&&sp.Children[1] is NumberBox n)n.Value=f.min==2?12:f.min==5?20:0;
  });reset.Width=42;ToolTipService.SetToolTip(reset,"Reset");buttons.Children.Add(reset);}
  buttons.Children.Add(c);}
  Put(row,buttons,1);
@@ -155,7 +154,7 @@ public partial class Home:Window {
  Send("set "+f.id+" "+Convert.ToBase64String(Encoding.UTF8.GetBytes(value)));}
  string N(double v)=>v.ToString(System.Globalization.CultureInfo.InvariantCulture);
  switch(f.kind){
- case "toggle":var sw=new ToggleSwitch{OnContent="",OffContent="",MinWidth=0,Width=48,IsOn=f.val!=0};sw.Toggled+=(_,_)=>Set();return sw;
+ case "toggle":var sw=new ToggleSwitch{OnContent="",OffContent="",MinWidth=0,Width=48,IsOn=f.val!=0};sw.Toggled+=(_,_)=>Set(sw.IsOn?"1":"0");return sw;
  case "drop":case "edit":
  string selected=Clean(f.text);var cb=new ComboBox{Width=244,ItemsSource=f.items?.Select(Clean).ToArray(),IsEditable=f.kind=="edit",SelectedIndex=(int)f.val,PlaceholderText=f.text};
  if(cb.IsEditable){cb.Text=Clean(f.text);cb.TextSubmitted+=(_,e)=>{e.Handled=true;if(cb.IsLoaded&&!string.IsNullOrWhiteSpace(e.Text)){var text=Clean(e.Text);if(selected!=text){try{Size(text);selected=text;Set(text);}catch(Exception err){info.Text=err.Message;}}cb.Text=selected;}};}
@@ -163,7 +162,7 @@ public partial class Home:Window {
  case "key":var key=Btn(f.text,()=>{});key.Width=160;key.KeyDown+=(_,e)=>{if(e.Key!=Windows.System.VirtualKey.Tab){e.Handled=true;Set(((int)e.Key).ToString());}};return key;
  case "number":case "slider":
  var nb=new NumberBox{Width=128,Minimum=f.min,Maximum=f.max,SmallChange=f.step,Value=f.val,SpinButtonPlacementMode=NumberBoxSpinButtonPlacementMode.Inline};
- if(f.step<=0||f.min>=f.max||f.kind=="number"&&f.max>500){nb.ValueChanged+=(_,e)=>{if(!double.IsNaN(e.NewValue)&&e.NewValue!=f.val)Set(N(e.NewValue));};return nb;}
+ if(f.kind=="number"){nb.ValueChanged+=(_,e)=>{if(double.IsNaN(e.NewValue))return;double x=Math.Clamp(Math.Round(e.NewValue),f.min,f.max);if(x!=e.NewValue)nb.Value=x;else Set(N(x));};return nb;}
 
  var slider=new Slider{Minimum=f.min,Maximum=f.max,StepFrequency=f.step,SmallChange=f.step,Value=f.val,Width=151,VerticalAlignment=VerticalAlignment.Center};
  double nbLast=f.val;bool syncing=false;
