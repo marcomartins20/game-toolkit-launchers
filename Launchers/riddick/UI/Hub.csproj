@@ -4,7 +4,10 @@
 <UseWinUI>true</UseWinUI><WindowsPackageType>None</WindowsPackageType>
 <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained><SelfContained>true</SelfContained>
 <ApplicationManifest>app.manifest</ApplicationManifest>
+<ApplicationIcon>..\src\Riddick.ico</ApplicationIcon>
 </PropertyGroup><ItemGroup>
+<EmbeddedResource Include="..\src\Riddick.ico" LogicalName="ToolkitIcon" />
+<EmbeddedResource Include="..\AppMark.png" LogicalName="AppMark" />
 <PackageReference Include="Microsoft.Windows.SDK.BuildTools.MSIX" Version="1.7.261119100">
   <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
   <PrivateAssets>all</PrivateAssets>

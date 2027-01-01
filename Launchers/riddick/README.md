@@ -12,6 +12,8 @@ The experimental **Skip studio logos** option sends compatible installations to 
 
 ## Windows 11 interface
 
+The shared skull icon now appears on the launcher executable, in the title bar and on the Windows taskbar. The sidebar keeps Riddick’s artwork and amber accents. Both campaigns use the same launcher.
+
 Extract the complete ZIP into the game folder. Keep **Riddick Toolkit Launcher.exe** beside **LauncherUI**. When upgrading, close the previous version and move its old launcher executable out of the game folder. Preserve Saves, profiles, mod originals and game files. The WinUI 3 interface includes synchronized sliders, numeric fields, explicit On and Off labels, game artwork and controller instructions.
 
 ## Updates
@@ -169,4 +171,4 @@ Launcher by **SkyforgerPT**. Original game by Starbreeze Studios. Game images an
 
 ## Build the WinUI 3 interface
 
-Publish UI/Hub.csproj with .NET 8 and Windows App SDK, or run `Build-Toolkit.ps1` against the extracted release runtime. Keep ToolkitUpdate.exe under LauncherUI. Run `build.cmd` to compile the matching `Riddick Toolkit Launcher.exe`. Check that the application and interface both report 1.2.1.
+Publish UI/Hub.csproj with .NET 8 and Windows App SDK, or run `Build-Toolkit.ps1` against the extracted release runtime. Keep ToolkitUpdate.exe under LauncherUI. Run `build.cmd` to compile the matching `Riddick Toolkit Launcher.exe`. Check that the application and interface both report 1.2.2.

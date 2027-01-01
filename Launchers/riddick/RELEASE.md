@@ -1,10 +1,12 @@
-# The Chronicles of Riddick Toolkit Launcher 1.2.1 — SkyforgerPT
+# The Chronicles of Riddick Toolkit Launcher 1.2.2 — SkyforgerPT
 
 [Setup and controls](README.md) · [Display guide](README.md#display-and-performance) · [Screenshots](#screenshots)
 
 Play **Escape from Butcher Bay** and **Assault on Dark Athena** from the 2009 collection. Choose a fullscreen resolution and apply a general preset that adapts to your display. Both campaigns keep their profiles and progress in the portable `Saves` folder.
 
-**New in 1.2.1** — The launcher now keeps `Environment.cfg` under `RiddickData/Config`. Leave `! Portable Config` in place until the first launch. The launcher backs up your settings, moves them and removes the old folder when empty. If both locations already contain settings, it stops so you can compare them safely. [Portable data and recovery](README.md#portable-data)
+**New in 1.2.2** — The shared skull icon now appears on the launcher executable, in the title bar and on the Windows taskbar. The sidebar keeps Riddick’s artwork and amber accents. Both campaigns use the same launcher. The icon is embedded so upgrades from 1.2.1 work without copying extra files. Saves and game settings stay in place.
+
+**Upgrading from before 1.2.1** — The launcher keeps `Environment.cfg` under `RiddickData/Config`. Leave `! Portable Config` in place until the first launch. The launcher backs up your settings, moves them and removes the old folder when empty. If both locations already contain settings, it stops so you can compare them safely. [Portable data and recovery](README.md#portable-data)
 
 **Getting started** — Close the game and launcher, back up your settings and extract the complete ZIP beside the game's `System` folder. Keep `LauncherUI` together with **Riddick Toolkit Launcher.exe**. The game is required and sold separately.
 

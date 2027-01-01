@@ -16,8 +16,8 @@ using System.Diagnostics;
 using System.Reflection;
 [assembly:AssemblyTitle("The Chronicles of Riddick Toolkit Launcher")]
 [assembly:AssemblyCompany("SkyforgerPT")]
-[assembly:AssemblyVersion("1.2.1.0")]
-[assembly:AssemblyInformationalVersion("1.2.1")]
+[assembly:AssemblyVersion("1.2.2.0")]
+[assembly:AssemblyInformationalVersion("1.2.2")]
 partial class R{
  static Window win;static Grid shell;static StackPanel rows,nav;static ScrollViewer scroll;
  static TextBlock status,foot;static Button play,apply;static int page;static Process running;

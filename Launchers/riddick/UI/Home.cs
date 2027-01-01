@@ -32,13 +32,38 @@ public partial class Home:Window {
  static Grid GridOf(params double[] sizes){var g=new Grid();foreach(var v in sizes)g.ColumnDefinitions.Add(new ColumnDefinition{Width=v<0?GridLength.Auto:v==0?new GridLength(1,GridUnitType.Star):new GridLength(v)});return g;}
  static TextBlock T(string s,double size,Brush color=null,bool bold=false){var t=new TextBlock{Text=Clean(s),FontSize=size,TextWrapping=TextWrapping.Wrap,VerticalAlignment=VerticalAlignment.Center,Foreground=color??Brush(255,249,249,251)};if(bold)t.FontWeight=Microsoft.UI.Text.FontWeights.SemiBold;return t;}
  Button Btn(string label,Action action){var b=new Button{Content=Clean(label),Height=36,VerticalAlignment=VerticalAlignment.Center,CornerRadius=new CornerRadius(6),Padding=new Thickness(9,4,9,4)};b.Click+=(_,_)=>action();return b;}
+ void SetToolkitIcon(){
+  try{
+   using var resource=typeof(Home).Assembly.GetManifestResourceStream("ToolkitIcon");
+   using var data=new MemoryStream();resource.CopyTo(data);
+   byte[] icon=data.ToArray();
+   string path="Toolkit.ico";
+   bool Match(string file)=>File.Exists(file)&&new FileInfo(file).Length==icon.Length&&File.ReadAllBytes(file).SequenceEqual(icon);
+   // The previous in-app updater replaces the host and interface but leaves old project assets intact.
+   if(!Match(path)){
+    path=Path.Combine("LauncherUI","Toolkit-"+current+".ico");
+    if(new DirectoryInfo("LauncherUI").LinkTarget!=null||new FileInfo(path).LinkTarget!=null)return;
+    if(!File.Exists(path)){
+     using var output=new FileStream(path,FileMode.CreateNew,FileAccess.Write);
+     output.Write(icon);
+    }
+    if(!Match(path))return;
+   }
+   AppWindow.SetIcon(Path.GetFullPath(path));
+  }catch(IOException){}catch(UnauthorizedAccessException){}catch(System.Runtime.InteropServices.COMException){}
+ }
  public Home(){
  Title="SkyforgerPT Launcher";SystemBackdrop=new MicaBackdrop{Kind=Microsoft.UI.Composition.SystemBackdrops.MicaKind.BaseAlt};
  main=GridOf(248,0);main.RequestedTheme=ElementTheme.Dark;
  foreach(int n in new[]{40,0,72})main.RowDefinitions.Add(new RowDefinition{Height=n==0?new GridLength(1,GridUnitType.Star):new GridLength(n)});
  Content=main;ExtendsContentIntoTitleBar=true;
  var header=GridOf(0,-1);header.Background=Brush(1,0,0,0);Grid.SetColumnSpan(header,2);Put(main,header);SetTitleBar(header);
- brand=T("SkyforgerPT",12,muted,true);brand.Margin=new Thickness(23,0,0,0);Put(header,brand);
+ var markImage=new BitmapImage();
+ using(var stream=typeof(Home).Assembly.GetManifestResourceStream("AppMark")){
+  using var png=new MemoryStream();stream.CopyTo(png);png.Position=0;markImage.SetSource(png.AsRandomAccessStream());
+ }
+ Put(header,new Image{Source=markImage,Width=22,Height=22,Margin=new Thickness(14,0,0,0),HorizontalAlignment=HorizontalAlignment.Left});
+ brand=T("SkyforgerPT",12,muted,true);brand.Margin=new Thickness(45,0,0,0);Put(header,brand);
  var side=new ScrollViewer{Content=left,Margin=new Thickness(12,2,12,4),VerticalScrollBarVisibility=ScrollBarVisibility.Hidden};Put(main,side,0,1);
  var panel=new Grid{CornerRadius=new CornerRadius(12,0,0,12),Background=Brush(94,8,10,14),BorderBrush=Brush(22,255,255,255),BorderThickness=new Thickness(1)};
  panel.RowDefinitions.Add(new RowDefinition{Height=new GridLength(74)});panel.RowDefinitions.Add(new RowDefinition());
@@ -116,7 +141,7 @@ public partial class Home:Window {
  main.Background=Brush(138,(byte)(c.R/8),(byte)(c.G/8),(byte)(c.B/8));
  foreach(string k in new[]{"AccentFillColorDefaultBrush","AccentFillColorSecondaryBrush","AccentFillColorTertiaryBrush","AccentTextFillColorPrimaryBrush","SliderTrackValueFill","ToggleSwitchFillOn"})main.Resources[k]=accent;
  play.Background=accent;play.Foreground=Brush(255,12,14,17);
- Configure(s.game,s.version);Title=s.game+" Toolkit Launcher by SkyforgerPT";try{var exe=Directory.GetFiles(Environment.CurrentDirectory,"* Toolkit Launcher.exe").FirstOrDefault();if(exe!=null)AppWindow.SetIcon(exe);}catch{}brand.Text=Title;version.Text=partialInstall?"UPDATE INCOMPLETE":"TOOLKIT LAUNCHER "+current;
+ Configure(s.game,s.version);Title=s.game+" Toolkit Launcher by SkyforgerPT";SetToolkitIcon();brand.Text=Title;version.Text=partialInstall?"UPDATE INCOMPLETE":"TOOLKIT LAUNCHER "+current;
  }
  if(art!=s.art){art=s.art;if(!string.IsNullOrEmpty(art)&&File.Exists(art))image.Source=new BitmapImage(new Uri(art));}
  left.Children.Clear();var hero=new Grid{Height=154,CornerRadius=new CornerRadius(10),Margin=new Thickness(0,0,0,12),Background=Brush(90,50,53,60)};
