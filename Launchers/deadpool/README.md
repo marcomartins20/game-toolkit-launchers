@@ -2,7 +2,7 @@
 
 [Game Toolkit Launchers](https://github.com/marcomartins20/game-toolkit-launchers) · SkyforgerPT · Windows 11 x64 · [Latest release](https://github.com/marcomartins20/game-toolkit-launchers/releases/tag/deadpool-v1.2.1) · [Download ZIP](https://github.com/marcomartins20/game-toolkit-launchers/releases/download/deadpool-v1.2.1/Deadpool-Toolkit-Launcher-1.2.1.zip)
 
-Set the camera for exploration and aiming, skip the startup logos and keep your checkpoints beside the game. Version **1.2.1** adds the shared Toolkit skull icon to the executable, Windows taskbar and title bar. The Deadpool artwork stays in the sidebar. Live camera settings, the backup picker and public build check work as before.
+Version **1.2.2** shows the original field of view beside both camera controls and prevents a black screen with forced 8× MSAA at 5120 × 2160 in borderless mode. The launcher keeps portable saves, live camera adjustments and reversible startup logo skipping.
 
 [Setup](#installation) · [Camera controls](#ultrawide) · [Save recovery](#saves-and-recovery) · [Screenshots](#screenshots)
 
@@ -22,15 +22,19 @@ Turn on **Display → Ultrawide fix** and choose an ultrawide resolution. **Mods
 | --- | --- | --- |
 | Exploration FOV | 65° to 130° horizontal | A 65° camera reached 92° |
 | Aiming FOV | 40° to 120° horizontal | A 40° camera reached 78° |
-| ↶ | Return that control to automatic aspect correction | Uses the viewport reported by the game |
+| ↶ Auto | Return that control to automatic aspect correction | Uses the viewport reported by the game |
 
-Start with **92° and 78°** for a wider view while aiming. These are example targets. A fresh installation uses automatic correction. The aiming angle cannot exceed the exploration angle. Press **Alt + Tab** while playing to adjust both sliders in the toolkit. **Live camera** displays the latest input and output angles. Settings are saved when you exit the game.
+**Stock FOV** is 65° in standard exploration and 40° when aiming, measured horizontally before correction. Turn **Ultrawide fix** off for the original camera. **↶ Auto** adjusts each angle for the viewport. At 5120 × 2160 the two automatic angles are about 80.7° and 51.8°.
+
+Try **92° and 78°** for a wider view while aiming. These are example targets. A fresh installation uses automatic correction. The aiming angle cannot exceed the exploration angle. Press **Alt + Tab** while playing to adjust both sliders in the toolkit. **Live camera** displays the latest input and output angles. Settings are saved when you exit the game.
 
 The targets correspond to two camera angles observed during gameplay. The game also uses other views, including a wider 75° camera. The toolkit interpolates zoom transitions and scales other angles. Scripted cameras, other weapons and cutscenes can differ. The built-in module uses DxWrapper during the session and leaves the original HUD layout in place. It runs without a second widescreen application.
 
 **Flawless Widescreen** and its Deadpool module are included in the complete ZIP. The built-in camera runs independently. If the app is missing, **Dependencies → Download** opens the official ZIP. Extract it into the Flawless Widescreen directory and refresh. Its **Mods** controls let you switch FOV and experimental HUD correction independently and set the module’s fine adjustment from 0 to 200. Its neutral position is 100. Only the built-in camera uses degree targets. The first managed launch may ask for license acceptance and Windows elevation. The toolkit starts the portable helper minimized, selects Deadpool and closes its own instance when the game exits. A helper you started yourself stays open and keeps its settings. Close it before using the built-in camera. Turn off the HUD fix if interface elements disappear or drift.
 
 ## Graphics and startup
+
+**Black screen during gameplay** — Set **Display → MSAA** to **Native**, save and relaunch. At 5120 × 2160 in Borderless mode, the toolkit resets 8× MSAA to Native, including when you load older settings. This keeps your resolution, FOV, texture filtering and FPS counter. Other MSAA levels remain experimental.
 
 - **Match desktop** selects borderless mode, the desktop resolution and a cap of up to 60 FPS. **Game → Use native** clears graphics and widescreen overrides. Save or play to keep changes.
 - **Display** offers 2× to 16× anisotropic filtering and experimental 2×, 4× or 8× MSAA. Choose **Native** to remove either override. **Mods** includes VSync, counter position, experimental Direct3D 9Ex and a choice of two DxWrapper versions.
@@ -95,7 +99,7 @@ The updater checks the exact Deadpool release ZIP against the GitHub SHA-256 dig
 
 ## Verification
 
-The 1.2.1 icon was checked in Windows Explorer, on the running app’s taskbar button and in the title bar. All eight tabs were captured with demonstration data. This update leaves the game and native camera module unchanged.
+A copied checkpoint rendered at 5120 × 2160 in Borderless mode after changing only forced 8× MSAA to Native. Automatic FOV, 16× filtering and the FPS counter stayed enabled. Launcher checks covered 80 display combinations and the two standard angles at 16:9 and 5120 × 2160. All eight tabs were captured with demonstration data.
 
 The native camera was measured in a separate game session using a campaign checkpoint. The managed Flawless Widescreen test confirmed activation and automatic shutdown. Launcher checks covered repeated control changes, both live sliders, local settings, snapshot selection, logo reversal, component checks and all eight tabs. HUD placement across scenes, physical controller input, image quality and performance across graphics combinations remain unverified.
 

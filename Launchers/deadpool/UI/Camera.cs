@@ -57,7 +57,7 @@ public partial class Home{
      !live&&opt.WideMode=="Flawless Widescreen"?"Flawless Widescreen selected. Use its controls in Mods.":
      ratio<=1.9?"Choose an ultrawide resolution to enable camera correction.":
      aim&&target>normal+.01?$"Limited to {normal:F1}° by exploration FOV.":
-     mode+(aim?" • Standard weapon zoom.":live?" • The game can widen this angle.":" • Built-in camera. Adjust live with Alt + Tab.");
+     mode+(aim?" • Standard weapon zoom.":live?" • The game can widen this angle.":" • Alt + Tab to adjust live.");
    }finally{syncing=false;}
   }
   void Set(double value){
@@ -67,7 +67,10 @@ public partial class Home{
    if(live){liveCamera?.Set(opt.Fov,opt.AimFov);refreshLive?.Invoke();}
    else{info.Text=msg="Unsaved changes";refreshFov?.Invoke();}
   }
-  var reset=Btn("↶",()=>Set(0));reset.Width=42;ToolTipService.SetToolTip(reset,"Use automatic aspect correction");
+  var reset=Btn("↶ Auto",()=>Set(0));reset.Width=76;
+  string resetHint=$"Use automatic ultrawide correction. Stock {low}° before correction.";
+  ToolTipService.SetToolTip(reset,resetHint);
+  Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(reset,(aim?"Aiming":"Exploration")+" FOV. "+resetHint);
   slider.ValueChanged+=(_,e)=>Set(e.NewValue);number.ValueChanged+=(_,e)=>Set(e.NewValue);
   line.Children.Add(reset);line.Children.Add(slider);line.Children.Add(number);line.Children.Add(T("°",16,muted));
   if(live)refreshLive+=Show;else refreshFov+=Show;
@@ -77,16 +80,16 @@ public partial class Home{
   liveCamera=session;
   var stack=new StackPanel{Spacing=16,VerticalAlignment=VerticalAlignment.Center,HorizontalAlignment=HorizontalAlignment.Center};
   stack.Children.Add(T("Live camera",28,null,true));
-  stack.Children.Add(T("Exploration FOV",16,null,true));
+  stack.Children.Add(T("Exploration FOV  ·  Stock 65°",16,null,true));
   var hint=T("",14,muted);
   stack.Children.Add(CameraControls(hint,true));stack.Children.Add(hint);
-  stack.Children.Add(T("Aiming FOV",16,null,true));
+  stack.Children.Add(T("Aiming FOV  ·  Stock 40°",16,null,true));
   var aimHint=T("",14,muted);
   stack.Children.Add(CameraControls(aimHint,true,true));stack.Children.Add(aimHint);
   cameraSample=T("Waiting for the first ultrawide frame…",16,accent,true);
   stack.Children.Add(cameraSample);
   stack.Children.Add(T("Return to the game to see changes. Your target is saved when the game closes.",13,muted));
-  stack.Children.Add(T("Use ↶ for automatic correction. Other zooms and cutscenes can vary.",13,muted));
+  stack.Children.Add(T("Stock angles are horizontal, before correction. Other cameras can use 75° or vary by scene.",13,muted));
   cameraPanel=new Border{Child=stack,Background=Brush(255,18,11,14),CornerRadius=new CornerRadius(14),Padding=new Thickness(22)};
   left.IsHitTestVisible=view.IsEnabled=bar.IsHitTestVisible=false;
   Put(main,cameraPanel,1,1);

@@ -70,7 +70,16 @@ public partial class Home{
  Field ControlFor(string kind,string t,Action<string> fn,string[] choices=null,int val=0,int lo=0,int hi=1,bool enabled=true){int i=actions.Count+1;actions[i]=fn;return new(i,kind,t,choices,enabled,lo,hi,1,val);}
  void Row(string title,string sub,params Field[] controls)=>rows.Add(new[]{Label(title),Label(sub)}.Concat(controls).ToList());
  void ActionRow(string title,string sub,string text,Action a,bool enabled=true)=>Row(title,sub,ControlFor("button",text,_=>a(),enabled:enabled));
- void Edit(Action a){a();refreshFov?.Invoke();msg="Unsaved changes";info.Text=msg;}
+ const string MsaaNotice="MSAA reset to Native to prevent a black screen.";
+ bool ProtectDisplay(){
+  if(opt.Msaa!="8×"||opt.Mode!="Borderless")return false;
+  string resolution=opt.Resolution=="Game default"?Desktop().size:opt.Resolution;
+  if(string.IsNullOrEmpty(resolution)||Size(resolution) is not [5120,2160])return false;
+  opt.Msaa="Native";
+  if(choices.TryGetValue("MSAA",out var box))box.SelectedIndex=0;
+  return true;
+ }
+ void Edit(Action a){a();refreshFov?.Invoke();msg=ProtectDisplay()?MsaaNotice:"Unsaved changes";info.Text=msg;}
  void Switch(string title,string sub,bool v,Action<bool> apply,bool enabled=true){
  Row(title,sub,ControlFor("toggle","",value=>Edit(()=>apply(value=="1")),val:v?1:0,enabled:enabled));}
  void Choice(string name,string hint,string value,string[] items,Action<string> set,bool edit=false)=>Row(name,hint,ControlFor(edit?"edit":"drop",value,x=>Edit(()=>set(x)),items,Array.IndexOf(items,value)));
@@ -82,20 +91,20 @@ public partial class Home{
  switch(page){
  case 0:
  var display=Desktop();
- if(display.hz>0)ActionRow("Match desktop",display.size+" / "+display.hz+" Hz • Borderless, up to 60 FPS. Keeps your quality settings.","Use preset",()=>{
+ if(display.hz>0)ActionRow("Match desktop",display.size+" / "+display.hz+" Hz • Borderless, up to 60 FPS. Keeps compatible quality settings.","Use preset",()=>{
  opt.Resolution=display.size;opt.Mode="Borderless";opt.Frame=display.hz<=30?"30 FPS":display.hz==59?"57 FPS":"60 FPS";
  painting=true;
  try{foreach(var pair in choices){string value=pair.Key switch{"Resolution"=>opt.Resolution,"Window mode"=>opt.Mode,"Frame rate limit"=>opt.Frame,_=>null};
  if(value!=null){pair.Value.SelectedItem=value;if(pair.Value.IsEditable)pair.Value.Text=value;}}}
- finally{painting=false;}refreshFov?.Invoke();msg="Desktop preset applied / Unsaved changes";});
+ finally{painting=false;}refreshFov?.Invoke();msg=ProtectDisplay()?MsaaNotice:"Desktop preset applied / Unsaved changes";});
  Choice("Resolution","Choose a preset or type dimensions and press Enter.",opt.Resolution,modes,s=>{Size(s);opt.Resolution=s;},true);
- Switch("Ultrawide fix","Automatic uses the built-in camera fix on supported copies. Choose the method in Mods.",opt.Wide,x=>opt.Wide=x);
- Row("Exploration FOV","Horizontal degrees.",ControlFor("camera","",_=>{}));
- Row("Aiming FOV","Horizontal degrees.",ControlFor("camera","aim",_=>{}));
+ Switch("Ultrawide fix","Off uses stock FOV. Auto adjusts horizontal angles for your screen. Some scenes use 75°.",opt.Wide,x=>opt.Wide=x);
+ Row("Exploration FOV  ·  Stock 65°","Horizontal degrees.",ControlFor("camera","",_=>{}));
+ Row("Aiming FOV  ·  Stock 40°","Horizontal degrees.",ControlFor("camera","aim",_=>{}));
  Choice("Window mode","Borderless uses the bundled Direct3D wrapper.",opt.Mode,new[]{"Game default","Fullscreen","Windowed","Borderless"},s=>opt.Mode=s);
  Choice("Frame rate limit","60 FPS recommended. Higher rates can change game speed. Native removes the toolkit limit, but the game may still cap at 59 FPS.",opt.Frame,new[]{"Native","30 FPS","57 FPS","60 FPS"},s=>opt.Frame=s);
  Choice("Anisotropic filtering","DxWrapper / sharper textures at an angle.",opt.Filtering,samples,s=>opt.Filtering=s);
- Choice("MSAA","Experimental / select Native if artifacts appear.",opt.Msaa,samples.Take(4).ToArray(),s=>opt.Msaa=s);
+ Choice("MSAA","If gameplay goes black, choose Native. At 5120 × 2160 borderless, 8× resets to Native.",opt.Msaa,samples.Take(4).ToArray(),s=>opt.Msaa=s);
  Switch("Show FPS counter","Use the DxWrapper overlay during play.",opt.Counter,x=>opt.Counter=x);
  Switch("Silent launch","Use the game's -silent option for smoother frame pacing.",opt.Quiet,x=>opt.Quiet=x);
  Row("Ultrawide and 5K2K","Custom modes and 5120 × 2160 are experimental. High resolutions can affect textures and subtitles.");
@@ -141,6 +150,7 @@ public partial class Home{
  opt.Mode=opt.Resolution="Game default";opt.Frame=opt.Msaa=opt.Filtering="Native";opt.VSync="Game default";opt.Fov=opt.AimFov=0;opt.WideMode="Automatic";opt.Counter=opt.Wide=opt.Quiet=opt.Modern=false;msg="Native preset applied / Unsaved changes";});
  break;
  case 5:
+ Row("1.2.2 / Camera and display","Stock FOV labels, automatic correction buttons and a safeguard for black gameplay with 8× MSAA at 5120 × 2160 borderless.");
  Row("1.2.1 / Toolkit icon","A shared skull icon for the executable, taskbar and title bar. The Deadpool artwork stays in the sidebar.");
  Row("1.2.0 / Game hub","Built-in FOV, managed Flawless Widescreen, graphics overrides, desktop presets and build checks.");
  Row("Camera correction / SkyforgerPT","Based on HaYDeN’s Deadpool camera research. Built with SafetyHook and Zydis.");
@@ -212,10 +222,12 @@ public partial class Home{
  if(opt.AimFov<40||opt.AimFov>120)opt.AimFov=0;
  opt.FwsFine=Math.Clamp(opt.FwsFine,0,200);
  if(demo){opt.Wide=true;opt.Resolution="3440 × 1440";opt.Mode="Borderless";}
+ if(ProtectDisplay())msg=MsaaNotice;
  }
  void SaveOptions(){
  if(Running())throw new IOException("Close Deadpool first.");
  Size(opt.Resolution);
+ ProtectDisplay();
  var changes=new List<(string from,string to)>();string tmp=prefs+Guid.NewGuid().ToString("N");
  File.WriteAllText(tmp,JsonSerializer.Serialize(opt));
  try{
@@ -229,6 +241,7 @@ public partial class Home{
  if(Running()||Directory.Exists(held)||Link(held)||Link(doc))throw new IOException("Close the game and check the existing Documents save path.");
  var size=Size(opt.Resolution);
  int fps=opt.Frame switch{"30 FPS"=>30,"57 FPS"=>57,"60 FPS"=>60,_=>0};
+ ProtectDisplay();
  int af=Quality(opt.Filtering,4),aa=Quality(opt.Msaa,3);bool border=opt.Mode=="Borderless",use=border||fps>0||opt.Counter||af>0||aa>0||opt.Modern||opt.VSync is "Force on" or "Force off";
  var screen=Desktop();
  bool wide=opt.Wide&&(opt.Resolution=="Game default"?screen.hz>0&&Ultra(screen.size):Ultra(opt.Resolution));
@@ -312,7 +325,7 @@ public partial class Home{
  var answer=await new ContentDialog{Title="Restore a snapshot?",Content=details,PrimaryButtonText="Restore",CloseButtonText="Cancel",XamlRoot=main.XamlRoot,RequestedTheme=ElementTheme.Dark}.ShowAsync();
  if(answer!=ContentDialogResult.Primary||select.SelectedIndex<0)return;
  var snapshot=all[select.SelectedIndex];if(Running()||!Snapshots().Contains(snapshot))throw new IOException("Check the selected snapshot and close Deadpool.");
- Backup();CopyTree(snapshot,"Saves",true);LoadOptions();msg="Restored snapshot";}
+ Backup();CopyTree(snapshot,"Saves",true);msg="Restored snapshot";LoadOptions();}
  else{actions[id](Encoding.UTF8.GetString(Convert.FromBase64String(a[2])));info.Text=msg;
  if(f.text=="Back up"&&restoreButton!=null)restoreButton.IsEnabled=true;return;}}
  if(cmd=="refresh"){modes=Modes();if(msg!="Unsaved changes"&&!msg.EndsWith("Unsaved changes"))msg="Local checks refreshed";}
