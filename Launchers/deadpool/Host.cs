@@ -3,7 +3,7 @@ using System.IO;
 using System.Threading;
 using System.Diagnostics;
 using System.Windows.Forms;
-[assembly:System.Reflection.AssemblyVersion("1.2.0.0")]
+[assembly:System.Reflection.AssemblyVersion("1.2.1.0")]
 class Host{
  // A separate lifetime for the elevated FWS instance keeps the game at its normal privilege level.
  internal static int WideSession(string token){

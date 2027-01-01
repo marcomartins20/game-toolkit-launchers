@@ -2,7 +2,7 @@
 
 [Game Toolkit Launchers](https://github.com/marcomartins20/game-toolkit-launchers) · SkyforgerPT · Windows 11 x64 · [Latest release](https://github.com/marcomartins20/game-toolkit-launchers/releases/tag/deadpool-v1.2.0) · [Download ZIP](https://github.com/marcomartins20/game-toolkit-launchers/releases/download/deadpool-v1.2.0/Deadpool-Toolkit-Launcher-1.2.0.zip)
 
-Set the camera for exploration and aiming, skip the startup logos and keep your checkpoints beside the game. Version **1.2.0** adds live camera controls, a dated backup picker and a public game build check.
+Set the camera for exploration and aiming, skip the startup logos and keep your checkpoints beside the game. Version **1.2.1** adds the shared Toolkit skull icon to the executable, Windows taskbar and title bar. The Deadpool artwork stays in the sidebar. Live camera settings, the backup picker and public build check work as before.
 
 [Setup](#installation) · [Camera controls](#ultrawide) · [Save recovery](#saves-and-recovery) · [Screenshots](#screenshots)
 
@@ -57,7 +57,7 @@ A temporary junction points Documents/My Games/Deadpool to Saves during play. An
 
 Local checks work offline. **Updates → Check for updates** compares the toolkit, DxWrapper, Flawless Widescreen, the Deadpool module and the public Steam build for [app 224060](https://steamdb.info/app/224060/depots/). Local build IDs come from installation metadata. [SteamCMD.net](https://api.steamcmd.net/v1/info/224060) supplies the public ID. A match does not verify game files. Steam manages game downloads. Runtime checks are local and new upstream components may require testing.
 
-The updater checks the exact Deadpool release ZIP against the GitHub SHA-256 digest. Version 1.2.0 backs up the executable, Hub.dll and ToolkitUpdate.exe under LauncherUpdates for future updates. The previous 1.1 updater transfers only the interface and updater. On first launch the new interface restores missing camera and module components from its embedded bundle. Use the complete ZIP to update all runtime files and the startup executable. Existing customized files are preserved by the in-app update.
+The updater checks the exact Deadpool release ZIP against the GitHub SHA-256 digest. Since 1.2.0 the updater backs up the executable, Hub.dll and ToolkitUpdate.exe under LauncherUpdates for future updates. The previous 1.1 updater transfers only the interface and updater. On first launch the new interface restores missing camera and module components from its embedded bundle. Use the complete ZIP to update all runtime files and the startup executable. Existing customized files are preserved by the in-app update.
 
 ## Screenshots
 
@@ -94,6 +94,8 @@ The updater checks the exact Deadpool release ZIP against the GitHub SHA-256 dig
 ![Updates](docs/images/updates.png)
 
 ## Verification
+
+The 1.2.1 icon was checked in Windows Explorer, on the running app’s taskbar button and in the title bar. All eight tabs were captured with demonstration data. This update leaves the game and native camera module unchanged.
 
 The native camera was measured in a separate game session using a campaign checkpoint. The managed Flawless Widescreen test confirmed activation and automatic shutdown. Launcher checks covered repeated control changes, both live sliders, local settings, snapshot selection, logo reversal, component checks and all eight tabs. HUD placement across scenes, physical controller input, image quality and performance across graphics combinations remain unverified.
 

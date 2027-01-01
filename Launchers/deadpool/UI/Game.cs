@@ -141,6 +141,7 @@ public partial class Home{
  opt.Mode=opt.Resolution="Game default";opt.Frame=opt.Msaa=opt.Filtering="Native";opt.VSync="Game default";opt.Fov=opt.AimFov=0;opt.WideMode="Automatic";opt.Counter=opt.Wide=opt.Quiet=opt.Modern=false;msg="Native preset applied / Unsaved changes";});
  break;
  case 5:
+ Row("1.2.1 / Toolkit icon","A shared skull icon for the executable, taskbar and title bar. The Deadpool artwork stays in the sidebar.");
  Row("1.2.0 / Game hub","Built-in FOV, managed Flawless Widescreen, graphics overrides, desktop presets and build checks.");
  Row("Camera correction / SkyforgerPT","Based on HaYDeN’s Deadpool camera research. Built with SafetyHook and Zydis.");
  Row("26 December 2026 / 1.1.0","Anisotropic filtering, experimental MSAA and verified startup logos.");Row("26 December 2026 / 1.0.0","Portable profiles, frame pacing, reversible startup logos, borderless mode, controller detection and update checks.");

@@ -22,7 +22,7 @@ public partial class Home{
 
  static string Clean(string s)=>Regex.Replace(Regex.Replace(s??"","[ ]+/[ ]+"," / "),"[ ]{2,}"," ").Trim();
  void Configure(string name){
- current="1.2.0";repo="marcomartins20/game-toolkit-launchers";prefix="Deadpool-Toolkit-Launcher-";host="Deadpool Toolkit Launcher.exe";
+ current="1.2.1";repo="marcomartins20/game-toolkit-launchers";prefix="Deadpool-Toolkit-Launcher-";host="Deadpool Toolkit Launcher.exe";
  }
  void OpenUpdates(){if(waiting||installing)return;refreshUpdates=true;Send("page "+Array.IndexOf(last.pages,"Dependencies"));}
  const string GH="https://github.com/",DX="https://www.microsoft.com/en-us/download/details.aspx?id=35",VC="https://www.microsoft.com/en-us/download/details.aspx?id=26999";
