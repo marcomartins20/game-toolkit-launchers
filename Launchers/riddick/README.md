@@ -1,10 +1,10 @@
 # The Chronicles of Riddick Toolkit Launcher
 
-[Game Toolkit Launchers](../../README.md) · SkyforgerPT · Windows x64 · [Latest release](https://github.com/marcomartins20/game-toolkit-launchers/releases/tag/riddick-v1.2.1)
+[Game Toolkit Launchers](../../README.md) · SkyforgerPT · Windows x64 · [Latest release](https://github.com/marcomartins20/game-toolkit-launchers/releases/tag/riddick-v1.2.2)
 
 Play **Escape from Butcher Bay** and **Assault on Dark Athena** from the 2009 collection. Choose a fullscreen resolution from your display’s own list, apply the general preset and keep both campaigns’ profiles and progress under `Saves`. The launcher also manages graphics, startup logos, controller fallback, backups and optional fixes.
 
-**Version 1.2.1** · [Portable configuration](#portable-data) · [Display and performance](#display-and-performance) · [Upgrade from 1.1](#updates) · [Screenshots](#screenshots)
+**Version 1.2.2** · [Portable configuration](#portable-data) · [Display and performance](#display-and-performance) · [Upgrade from 1.1](#updates) · [Screenshots](#screenshots)
 
 ## Graphics and startup
 

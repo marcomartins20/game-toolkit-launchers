@@ -13,7 +13,7 @@ Choose your game to find setup instructions, screenshots and compatibility notes
 | [Need for Speed: Most Wanted (2005) · Black Edition](Launchers/nfsmw/) | Adjust widescreen rendering and HD reflections, compare mods and back up your progress. | [Latest release](https://github.com/marcomartins20/game-toolkit-launchers/releases/tag/nfsmw-v1.1.0) |
 | [Pariah](Launchers/pariah/) | Adjust camera and weapon FOV independently, scale the HUD and configure dgVoodoo. | [Latest release](https://github.com/marcomartins20/game-toolkit-launchers/releases/tag/pariah-v1.4.0) |
 | [Psi-Ops: The Mindgate Conspiracy](Launchers/psi-ops/) | Configure widescreen play, camera settings and Direct3D compatibility. | [Latest release](https://github.com/marcomartins20/game-toolkit-launchers/releases/tag/psi-ops-v1.1.0) |
-| [The Chronicles of Riddick](Launchers/riddick/) | Play both campaigns with portable saves, ultrawide fullscreen, a refresh-aware preset and optional studio logo skip. | [Latest release](https://github.com/marcomartins20/game-toolkit-launchers/releases/tag/riddick-v1.2.1) |
+| [The Chronicles of Riddick](Launchers/riddick/) | Play both campaigns with portable saves, ultrawide fullscreen, a refresh-aware preset and optional studio logo skip. | [Latest release](https://github.com/marcomartins20/game-toolkit-launchers/releases/tag/riddick-v1.2.2) |
 
 ## Launcher previews
 
