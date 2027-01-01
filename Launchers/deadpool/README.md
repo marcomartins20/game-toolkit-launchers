@@ -1,6 +1,6 @@
 # Deadpool Toolkit Launcher
 
-[Game Toolkit Launchers](https://github.com/marcomartins20/game-toolkit-launchers) · SkyforgerPT · Windows 11 x64 · [Releases](https://github.com/marcomartins20/game-toolkit-launchers/releases)
+[Game Toolkit Launchers](https://github.com/marcomartins20/game-toolkit-launchers) · SkyforgerPT · Windows 11 x64 · [Latest release](https://github.com/marcomartins20/game-toolkit-launchers/releases/tag/deadpool-v1.2.0) · [Download ZIP](https://github.com/marcomartins20/game-toolkit-launchers/releases/download/deadpool-v1.2.0/Deadpool-Toolkit-Launcher-1.2.0.zip)
 
 Set the camera for exploration and aiming, skip the startup logos and keep your checkpoints beside the game. Version **1.2.0** adds live camera controls, a dated backup picker and a public game build check.
 

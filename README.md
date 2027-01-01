@@ -7,7 +7,7 @@ Choose your game to find setup instructions, screenshots and compatibility notes
 | Game and setup guide | What you can do | Downloads |
 | --- | --- | --- |
 | [Black & White 2](Launchers/black-white-2/) | Switch between the base game and Battle of the Gods, with shared display settings and separate compatibility options. | [Latest release](https://github.com/marcomartins20/game-toolkit-launchers/releases/tag/black-white-2-v1.1.0) |
-| [Deadpool](Launchers/deadpool/) | Set a frame cap, correct ultrawide framing and keep campaign saves beside the game. | [Latest release](https://github.com/marcomartins20/game-toolkit-launchers/releases/tag/deadpool-v1.1.0) |
+| [Deadpool](Launchers/deadpool/) | Adjust ultrawide exploration and aiming FOV live, keep portable saves, skip studio logos and try 16× filtering or experimental MSAA. | [Latest release](https://github.com/marcomartins20/game-toolkit-launchers/releases/tag/deadpool-v1.2.0) |
 | [Driver: Parallel Lines](Launchers/driver-parallel-lines/) | Configure wheel input, camera behaviour, audio and widescreen fixes. | [Latest release](https://github.com/marcomartins20/game-toolkit-launchers/releases/tag/driver-parallel-lines-v1.3.0) |
 | [Driver: San Francisco](Launchers/driver-san-francisco/) | Tune steering, set frame limits and manage five supported mod imports. | [Latest release](https://github.com/marcomartins20/game-toolkit-launchers/releases/tag/driver-san-francisco-v1.4.1) |
 | [Need for Speed: Most Wanted (2005) · Black Edition](Launchers/nfsmw/) | Adjust widescreen rendering and HD reflections, compare mods and back up your progress. | [Latest release](https://github.com/marcomartins20/game-toolkit-launchers/releases/tag/nfsmw-v1.1.0) |
