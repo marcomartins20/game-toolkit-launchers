@@ -1,6 +1,6 @@
 # Deadpool Toolkit Launcher
 
-[Game Toolkit Launchers](https://github.com/marcomartins20/game-toolkit-launchers) · SkyforgerPT · Windows 11 x64 · [Latest release](https://github.com/marcomartins20/game-toolkit-launchers/releases/tag/deadpool-v1.2.1) · [Download ZIP](https://github.com/marcomartins20/game-toolkit-launchers/releases/download/deadpool-v1.2.1/Deadpool-Toolkit-Launcher-1.2.1.zip)
+[Game Toolkit Launchers](https://github.com/marcomartins20/game-toolkit-launchers) · SkyforgerPT · Windows 11 x64 · [Latest release](https://github.com/marcomartins20/game-toolkit-launchers/releases/tag/deadpool-v1.2.2) · [Download ZIP](https://github.com/marcomartins20/game-toolkit-launchers/releases/download/deadpool-v1.2.2/Deadpool-Toolkit-Launcher-1.2.2.zip)
 
 Version **1.2.2** shows the original field of view beside both camera controls and prevents a black screen with forced 8× MSAA at 5120 × 2160 in borderless mode. The launcher keeps portable saves, live camera adjustments and reversible startup logo skipping.
 
